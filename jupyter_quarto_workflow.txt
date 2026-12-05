@@ -1,0 +1,149 @@
+GUNLUK CALISMA AKISI: JUPYTERLAB, POSITRON VE QUARTO
+setup_python.txt dosyasındaki kurulumların yapıldığı varsayılmaktadır.
+
+YOL GÖSTERİMİ
+  <work_path> : setup_python.txt, W1'de belirlenen klasör
+                Windows: $env:WORK_PATH  (örn. C:\work)
+                macOS  : ~/work
+Komutlar farklıysa önce Windows (PowerShell), sonra macOS (Terminal)
+için verilmiştir. Tek satır verilen komutlar ikisinde de aynıdır.
+
+
+BOLUM 0: DERS KLASÖRÜ VE ORTAM (YALNIZCA BİR KEZ)
+
+1. Ders klasörünü oluşturun ve içine girin:
+   Windows:
+   New-Item -ItemType Directory -Force "$env:WORK_PATH\vm529"
+   cd "$env:WORK_PATH\vm529"
+   macOS:
+   mkdir -p ~/work/vm529
+   cd ~/work/vm529
+
+2. Ders sayfasından pyproject.toml ve uv.lock dosyalarını indirip
+   bu klasöre koyun.
+
+3. Ortamı kurun:
+   uv sync
+   (Klasörde .venv alt klasörü oluşturulur ve paketler kurulur.
+   İlk seferde birkaç dakika sürebilir.)
+
+4. Kontrol:
+   uv run python -c "import sys; print(sys.executable)"
+   Beklenen:
+   Windows: <work_path>\vm529\.venv\Scripts\python.exe
+   macOS  : /Users/<adınız>/work/vm529/.venv/bin/python
+
+Ders sayfasındaki pyproject.toml / uv.lock güncellenirse, yenilerini
+bu klasöre koyup tekrar "uv sync" çalıştırın.
+
+
+BOLUM 1: KLASÖRÜ POSITRON'DA AÇMA
+
+1. Positron'da File -> Open Folder... ile <work_path>\vm529
+   klasörünü açın.
+2. Terminal -> New Terminal ile terminal açın. Terminal ders
+   klasöründe açılır; aşağıdaki komutları burada çalıştırın.
+
+
+BOLUM 2: JUPYTERLAB (TARAYICIDA)
+
+1. Terminalde:
+   uv run jupyter lab
+   JupyterLab tarayıcıda açılır (http://localhost:8888/lab).
+
+2. "Notebook" satırından "Python 3 (ipykernel)" seçeneğine tıklayın.
+
+3. İlk kod hücresine aşağıdakini yapıştırıp Shift+Enter ile
+   çalıştırın:
+import os, sys
+print("Working Directory:", os.getcwd())
+print("Python Executable:", sys.executable)
+
+KONTROL: "Python Executable" çıktısı mutlaka
+   Windows: .venv\Scripts\python.exe
+   macOS  : .venv/bin/python
+ile bitmelidir. Başka bir yol görüyorsanız (örn. Anaconda veya
+C:\Python3x\...), JupyterLab'i kapatıp ders klasöründe
+"uv run jupyter lab" ile yeniden başlatın.
+
+Kapatmak için: JupyterLab'de File -> Shut Down.
+
+
+BOLUM 3: POSITRON İÇİNDE NOTEBOOK
+
+1. Positron'un dosya gezgininde yeni bir dosya oluşturup adını
+   ilk_deneme.ipynb yapın (veya JupyterLab'de oluşturduğunuz
+   dosyayı açın).
+
+2. Notebook'un sağ üst köşesindeki kernel/yorumlayıcı seçimine
+   tıklayın. Listeden ders klasörünüzdeki .venv ortamını seçin:
+   Windows: <work_path>\vm529\.venv\Scripts\python.exe
+   macOS  : ~/work/vm529/.venv/bin/python
+
+3. Bölüm 2'deki kontrol hücresini çalıştırın; aynı KONTROL geçerlidir.
+
+
+BOLUM 4: MARKDOWN HUCRELERI (METIN, BASLIK, DENKLEM)
+
+1. Hücreye tıklayın -> Esc tuşuna basın (Sol kenar mavi olur,
+   Command Mode).
+2. Klavyeden M tuşuna basın (veya araç çubuğundaki açılır listede
+   "Code" yerine "Markdown" seçin).
+3. İçeriği yazın:
+   - Başlıklar: # Ana Başlık, ## Bölüm, ### Alt Bölüm (# sonrası boşluk şart)
+   - Satır içi matematik: $y_i = \beta_0 + \beta_1 x_i + u_i$
+   - Blok matematik:
+     $$\hat{\beta}_1 = \frac{\sum (x_i-\bar{x})(y_i-\bar{y})}{\sum (x_i-\bar{x})^2}$$
+4. Shift + Enter ile render edin. (Code moduna geri dönmek için Esc -> Y)
+
+- Esc + Y  -> Code cell     
+- Esc + M  -> Markdown cell  
+- Esc + R  -> Raw cell      
+
+
+BOLUM 5: DISA AKTARMA (HTML, PDF, DOCX)
+
+Dışa aktarmadan ÖNCE: kernel'i yeniden başlatıp tüm hücreleri
+çalıştırın (JupyterLab: Kernel -> Restart Kernel and Run All Cells).
+Notebook'u kaydedin.
+
+YONTEM 1: Quarto (ÖNERİLEN; HTML, PDF ve DOCX)
+uv run quarto render ilk_deneme.ipynb --to html
+uv run quarto render ilk_deneme.ipynb --to pdf
+uv run quarto render ilk_deneme.ipynb --to docx
+
+YONTEM 2: JupyterLab Menüsü (YALNIZCA HTML)
+File -> Save and Export Notebook As... -> HTML
+(Bu menüdeki PDF ve diğer seçenekler bu kurulumda çalışmaz;
+onlar için Yöntem 1'i kullanın.)
+
+
+BOLUM 6: JUPYTERLAB CALISIRKEN YENI PAKET EKLEME
+
+JupyterLab çalışırken terminal meşguldür. Positron'da yeni bir
+terminal sekmesi açın (+) ve ders klasöründe:
+uv add <paket-adi>
+
+NOT: Paket eklendikten sonra JupyterLab'de Kernel -> Restart Kernel
+yapmayı unutmayın.
+
+
+BOLUM 7: QMD DOSYALARINI RENDER ETME
+
+.qmd dosyalarındaki Python kodunun ders klasöründeki .venv ortamıyla
+çalışması için Quarto komutlarını her zaman "uv run" ile başlatın.
+
+RENDER: Çıktı dosyasını bir kez üretir.
+uv run quarto render dosya.qmd                (varsayılan: HTML)
+uv run quarto render dosya.qmd --to pdf
+uv run quarto render dosya.qmd --to docx
+Çıktı, .qmd dosyasıyla aynı klasöre yazılır (dosya.html, dosya.pdf ...).
+
+PREVIEW: Çalışırken canlı önizleme sağlar.
+uv run quarto preview dosya.qmd
+Çıktı tarayıcıda açılır. .qmd dosyasını her kaydettiğinizde
+önizleme kendiliğinden yenilenir. Durdurmak için terminalde Ctrl+C.
+
+Hangisini ne zaman kullanmalı:
+  - Yazarken ve düzeltirken     -> preview
+  - Teslim / paylaşım için son çıktı -> render

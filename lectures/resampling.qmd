@@ -1,0 +1,292 @@
+---
+title: "Resampling methods"
+author: "Ozan Bakış"
+lang: en
+---
+
+```{python}
+#| label: setup
+import math
+from itertools import combinations
+
+import numpy as np
+import polars as pl
+import statsmodels.formula.api as smf
+import matplotlib.pyplot as plt
+
+pl.Config.set_tbl_rows(20)
+```
+
+# Overview
+
+## Definition
+
+Resampling refers to the creation of new samples from our data (also a sample). There are 3 different resampling methods:
+
+- Permutation (or re-randomization) tests: Permutation tests create new samples assuming that the null hypothesis is true. The goal is to know the probability of observing the observed data under the null hypothesis. In permutation test sampling is done **without replacement**.
+- Bootstrapping: Bootstrapping is the process of sampling **with replacement** from the original data. The goal is to estimate the sampling distribution (standard errors and confidence intervals) of an estimator.
+- Cross validation: In cross-validation subsets of the original data are used to validate our model. There are different versions, but typically a model is fit to the one part of the data (training data / set), and then this model is used to make predictions for the other part of the data (validation data / set).
+
+  There are two differences compared to the bootstrapping: resample size is smaller than the original sample size and sampling is done without replacement.
+
+# Permutation tests
+
+## Permutation tests
+
+- The following example is from the book "Mathematical Statistics with Resampling and R", by Laura M. Chihara and Tim C. Hesterberg (2018, 2nd ed.).
+- See also: <http://strata.uga.edu/8370/lecturenotes/resampling.html>
+- Suppose scientists invent a new drug that supposedly will inhibit a mouse's ability to run through a given path.
+  - Drug: $20, 25, 30$
+  - Control: $18, 21, 22$
+- Average time for drug group: $25$; Average time for control group: $20.3$
+
+```{python}
+drug = np.array([20, 25, 30])
+ctrl = np.array([18, 21, 22])
+mu_drug = drug.mean()
+mu_ctrl = ctrl.mean()
+print(mu_drug)
+print(mu_ctrl)
+mean_dif = mu_drug - mu_ctrl
+print(mean_dif)
+```
+
+- Is the difference between Drug and Control groups random or real?
+- Idea: how easy it is to observe such a difference in a completely random way? This is our null hypothesis.
+- If that probability is small, then we conclude there is something other than pure random chance at work, and conclude that there is a real effect.
+- If the null hypothesis is true, then, the split of these two groups would be truly random.
+- There are $20$ ways to distribute $6$ numbers into two sets of size $3$ (ignoring ordering).
+- Remember: When the order doesn't matter, it is a Combination, when it matters it is permutation. So actually we are looking for combinations even if the name is *permutation test*.
+$$
+P(n,r)=\frac{n!}{(n-r)!}
+$$
+$$
+C(n,r)=\frac{n!}{(n-r)!r!}
+$$
+
+```{python}
+def n_perm(n, m):
+    return math.factorial(n) / math.factorial(n - m)
+
+def n_comb(n, m):
+    return math.factorial(n) / (math.factorial(n - m) * math.factorial(m))
+
+print(n_perm(n=6, m=3))
+print(n_comb(n=6, m=3))
+```
+
+```{python}
+all_values = np.concatenate([drug, ctrl])
+# combinations(range(6), 3): all sets of 3 positions among 6
+# each set of positions is the "drug" group; the remaining 3 are "control"
+rows = []
+for idx in combinations(range(6), 3):
+    rest = [j for j in range(6) if j not in idx]
+    rows.append({
+        "Drug": all_values[list(idx)].tolist(),
+        "Control": all_values[rest].tolist(),
+        "XD": all_values[list(idx)].mean(),
+        "XC": all_values[rest].mean(),
+    })
+all_difs = pl.DataFrame(rows).with_columns(
+    (pl.col("XD") - pl.col("XC")).alias("Difference")
+)
+all_difs
+```
+
+```{python}
+print((all_difs["Difference"] >= mean_dif).sum() / all_difs.height)
+```
+
+- Among these $20$ possible differences in means, only 3 are equal or larger than the observed difference of $4.67$. So, the probability that pure chance would give a difference this large is $3/20$ or $15$ percent.
+- The probability that pure chance would give a difference this large is also called as "p-value". More formally, p-value is the probability that chance alone would produce a test statistic as extreme as the observed one if the null hypothesis were true.
+- Since p-value is 15%, we can not reject the null-hypothesis of no difference between control and treatment group. So, the effect of the drug is not significant at the 5%.
+- Now, imagine that the pool we sample from is larger such as 30. And say we randomly select 15 of them. This means we have more than 155 million combinations.
+
+```{python}
+print(n_comb(n=30, m=15))
+```
+
+- Since this is not practical, we resort to resampling methods. For this, we create a permutation resample, by drawing $m = 15$ observations without replacement from the pooled data, so that the remaining ones are the other half.
+
+```{python}
+Beerwings = pl.read_csv("../data/Beerwings.csv")
+Beerwings.head()
+```
+
+```{python}
+Beerwings.group_by("Gender").agg(pl.col("Hotwings").mean()).sort("Gender")
+```
+
+```{python}
+# store observed mean difference
+observed = (
+    Beerwings.filter(pl.col("Gender") == "M")["Hotwings"].mean()
+    - Beerwings.filter(pl.col("Gender") == "F")["Hotwings"].mean()
+)
+print(observed)
+```
+
+```{python}
+hotwings = Beerwings["Hotwings"].to_numpy()  # get data as vector
+rng = np.random.default_rng(529)
+Ni = 10**3                # number of times to repeat the process
+result = np.empty(Ni)     # space to save the random differences
+for i in range(Ni):
+    # sample of size 15, from 30 positions, without replacement
+    inds = rng.choice(30, size=15, replace=False)
+    mask = np.zeros(30, dtype=bool)
+    mask[inds] = True
+    result[i] = hotwings[mask].mean() - hotwings[~mask].mean()
+
+fig, ax = plt.subplots()
+ax.hist(result, bins=8)
+ax.axvline(observed, linestyle="dashed")
+plt.show()
+
+print((result >= observed).sum() / Ni)  # P-value
+```
+
+# Bootstrapping
+
+## Bootstrapping
+
+- Given a linear regression
+$$
+y = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + u
+$$
+There are two ways to compute standard errors, t statistics or p-values. The first one is the usual way that assumes normal distribution for $u$, the second one is the bootstrapping approach
+
+```{python}
+mtcars = pl.read_csv("../data/mtcars.csv").rename({"": "model"})
+mtcars.head()
+```
+
+```{python}
+mtcars_pd = mtcars.to_pandas()
+reg = smf.ols("mpg ~ vs + disp", data=mtcars_pd).fit()
+print(reg.summary())
+```
+
+```{python}
+rng = np.random.default_rng(529)
+Ni = 1000
+Nd = mtcars.height
+bootcoefs = np.empty((Ni, 3))
+for i in range(Ni):
+    inds = rng.choice(Nd, size=Nd, replace=True)
+    reg_boot = smf.ols("mpg ~ vs + disp", data=mtcars_pd.iloc[inds]).fit()
+    bootcoefs[i, :] = reg_boot.params.to_numpy()
+bootcoefs[:6]
+```
+
+```{python}
+# bootstrap percentile
+CI_pct = np.percentile(bootcoefs, [2.5, 97.5], axis=0).T
+CI_pct
+```
+
+```{python}
+# t-distribution: the usual way
+CI_t = reg.conf_int().to_numpy()
+CI_t
+```
+
+```{python}
+CIdat = pl.DataFrame({
+    "lower": np.concatenate([CI_t[:, 0], CI_pct[:, 0]]),
+    "upper": np.concatenate([CI_t[:, 1], CI_pct[:, 1]]),
+    "estimate": np.tile(reg.params.to_numpy(), 2),
+    "parameter": ["b0", "b1", "b2"] * 2,
+    "method": ["t-based"] * 3 + ["bootstrap"] * 3,
+})
+CIdat
+```
+
+```{python}
+fig, axes = plt.subplots(1, 3, figsize=(9, 3.5))
+for ax, par in zip(axes, ["b0", "b1", "b2"]):
+    d = CIdat.filter(pl.col("parameter") == par)
+    for k, row in enumerate(d.iter_rows(named=True)):
+        ax.errorbar(
+            x=k, y=row["estimate"],
+            yerr=[[row["estimate"] - row["lower"]], [row["upper"] - row["estimate"]]],
+            fmt="o", capsize=6, label=row["method"],
+        )
+    ax.set_title(par)
+    ax.set_xticks([])
+    ax.set_xlim(-1, 2)
+handles, labels = axes[0].get_legend_handles_labels()
+fig.legend(handles, labels, loc="upper center", ncol=2)
+plt.tight_layout(rect=(0, 0, 1, 0.9))
+plt.show()
+```
+
+# Cross-Validation
+
+## Cross-Validation
+
+- There are 3 approaches for cross-validation: Validation set, Leave-One-Out Cross-Validation, k-Fold Cross-Validation
+- **Validation set approach**: This involves randomly dividing the data into two parts: a training set and a validation set (also called hold-out set). The model that is fit on the training data is used to predict the outcome variable in the validation set (test data).
+
+```{python}
+rng = np.random.default_rng(529)
+N = mtcars.height
+inds = rng.choice(N, size=int(0.2 * N), replace=False)
+validation = mtcars_pd.iloc[inds]
+training = mtcars_pd.drop(mtcars_pd.index[inds])
+mod_val = smf.ols("mpg ~ vs + disp", data=training).fit()
+fit_valset = mod_val.predict(validation)
+fit_valset
+```
+
+```{python}
+def MSE(y, yhat):
+    return np.sum((np.asarray(y) - np.asarray(yhat))**2) / len(y)
+
+print(MSE(y=validation["mpg"], yhat=fit_valset))
+```
+
+- **Leave-One-Out Cross-Validation** (LOOCV): Each observation is used as validation set separately while all remaining $n-1$ observations are used to estimate the model.
+
+```{python}
+N = mtcars.height
+fit_1 = np.empty(N)
+for i in range(N):
+    validation = mtcars_pd.iloc[[i]]
+    training = mtcars_pd.drop(mtcars_pd.index[i])
+    mod_cv1 = smf.ols("mpg ~ vs + disp", data=training).fit()
+    fit_1[i] = mod_cv1.predict(validation).iloc[0]
+fit_1
+```
+
+```{python}
+print(MSE(y=mtcars_pd["mpg"], yhat=fit_1))
+```
+
+- **k-Fold Cross-Validation** (k-fold CV): In this approach, we randomly divide the set of observations into $k$ groups (folds) of approximately equal size. The first group is used as a validation set while others serve as training set.
+
+```{python}
+N = mtcars.height
+# Randomly shuffle the row positions
+rng = np.random.default_rng(35)
+new_ord = rng.permutation(N)
+# Create k (approximately) equally sized folds/groups
+k = 3
+folds = np.array_split(new_ord, k)
+fit_k = np.empty(N)
+for inds in folds:
+    validation = mtcars_pd.iloc[inds]
+    training = mtcars_pd.drop(mtcars_pd.index[inds])
+    mod_cvk = smf.ols("mpg ~ vs + disp", data=training).fit()
+    fit_k[inds] = mod_cvk.predict(validation).to_numpy()
+pl.DataFrame({"mpg": mtcars["mpg"], "fit_1": fit_1, "fit_k": fit_k}).head(5)
+```
+
+```{python}
+print(MSE(y=mtcars_pd["mpg"], yhat=fit_k))
+```
+
+# Lab
+
+The exercises for this lecture are in `lab/lab_resampling.ipynb`.

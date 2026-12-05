@@ -1,0 +1,138 @@
+\PassOptionsToPackage{svgnames}{xcolor}
+\documentclass[12pt,a4paper]{article}
+\usepackage{ob}
+\fontselect{fira}
+
+\title{İzlence \\
+VM 529 - Veri Bilimi İçin Uygulamalı Regresyon Analizi}
+%\author{Ozan Bakış \ Galatasaray Üniversitesi}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Ders Sorumlusu}
+\begin{itemize}
+\item Prof. Ozan Bakış, \href{mailto:obakis@gsu.edu.tr}{obakis@gsu.edu.tr}
+\item Web sayfası ve Özgeçmiş: \url{https://obakis.github.io/}
+\item Ofis Yeri ve Saatleri: Saray Binası No: C314; Pazartesi 14:00--16:00 (veya randevu ile)
+\end{itemize}
+
+\section*{Ders Bilgileri}
+\begin{itemize}
+\item Yıl / Dönem: 2026--2027 / 2. Dönem.
+\item Derslik / Zaman: H3XX / 18:30--22:30 (Salı??)
+\item Kredi / AKTS:  3/8
+\item Ders Türü: Seçmeli
+%%\item AKTS Sayfası: \url{https://ects.gsu.edu.tr/tr/program/coursedetails/16703}
+\end{itemize}
+
+%\section*{Ön Koşul}
+%Yoktur.
+
+\section*{Dersin Amacı}
+Bu ders, istatistiksel çıkarım ve regresyon analizi temellerini Python ekosistemi üzerinden uygulamalı olarak öğretmeyi amaçlamaktadır. Çok değişkenli regresyon, istatistiksel çıkarım (inference), lojistik regresyon, zaman serileri ile basit tahmin ve panel veri analizi gibi konulara odaklanır. Dersin nihai hedefi, öğrencilerin veriyi yükleyip temizleyebilmelerini, OLS temelli regresyon tekniklerini uygulayabilmelerini, elde edilen sonuçların istatistiksel güvenilirliğini test edebilmelerini ve bu bulguları ampirik kanıtlara dönüştürebilmelerini sağlamaktır.
+
+\section*{Dersin İçeriği}
+Ders, Jupyter  ortamında tekrarlanabilir veri analizi sürecinin kurulması ve farklı kaynaklardan veri yüklenmesiyle başlar. Devamında Polars kütüphanesi ile veri dönüştürme, temizleme ve keşifsel veri analizi ele alınır. Daha sonra çoklu doğrusal regresyon, nedensellik-korelasyon farkı ve ``kontrol etmek'' kavramının ne anlama geldiği anlatılır. İstatistiksel çıkarımın klasik (t, F, p-değeri) ve modern (bootstrap, permutasyon testleri) yöntemleri işlenir. Dönemin sonunda zaman serileri ile basit tahmin (trend ve mevsimsellik), lojistik regresyon ve panel veri analizi konuları ele alınır.
+
+\section*{Ders Çıktıları}
+Dersin sonunda şunları yapabileceksiniz:
+\begin{enumerate}
+\item Python/Jupyter ortamında tekrarlanabilir veri analizi yapmak
+\item Farklı kaynaklardan veri yüklemek
+\item Polars ile veri dönüştürmek, temizlemek ve keşifsel veri analizi yapmak
+\item Çoklu regresyon analizi kurmak ve katsayıları yorumlamak
+\item Klasik ve modern (bootstrap, permutasyon) istatistiksel çıkarım yöntemlerini uygulamak
+\item Zaman serilerini mevsimsel etkilerden arındırmak ve basit tahmin yapmak
+\item Lojistik regresyon ile marjinal etkileri hesaplamak ve yorumlamak
+\item Panel veri analizi yapmak
+\end{enumerate}
+
+\section*{Ders Kaynakları}
+Ders için çevrimiçi olarak ücretsiz erişilebilen başlıca kaynaklar şunlardır:
+\begin{itemize}
+\item Heiss, F. and D. Brunner (2024). \textit{Using Python for Introductory Econometrics}, 2nd ed., \url{https://www.urfie.net/}
+\item Rodríguez-Arelis, G. A., Tai, A., Chen, B., \& Nickchi, P. (2026). \textit{The Regression Cookbook}. \url{https://alexrod61.github.io/regression-cookbook/}
+\item Polars Resmi Dokümantasyonu: \url{https://docs.pola.rs/}
+\end{itemize}
+
+\section*{Değerlendirme}
+Bu dersin başarı değerlendirmesi, ezberci yaklaşımlardan uzak, uygulamalı ve kavramsal derinliği ölçen bir yöntemle yapılacaktır. Dersin dönem projesi, öğrencilerin \textbf{dönem boyunca yürüteceği bir araştırma tasarımı projesi} olarak kurgulanmıştır. Bu proje kapsamında öğrenciler, seçtikleri bir konuya ilişkin araştırma sorusunu ve kullanacakları veri setini \textbf{ilk 4 hafta içinde} (5. dersten önce) belirleyecek, ardından bu tasarımı dönem sonunda yazılı rapor ve sözlü sunum ile bütünleştireceklerdir. Proje iki kişilik gruplar halinde yürütülür. Zorunlu hallerde tek kalan öğrenciler öğretim üyesinin kararıyla bir gruba dahil edilir veya bireysel çalışabilir.
+
+\textbf{Araştırma sorusu ve veri seçimi için örnek:} ``Türkiye'de kadınların istihdam ve işgücüne katılımındaki son eğilimler nelerdir, bu eğilimler erkeklerle nasıl karşılaştırılır ve bölgesel farklılıklar var mıdır?'' Bu tür soruları cevaplamak için \url{https://veriportali.tuik.gov.tr/} adresindeki veriler kullanılabilir.
+
+\textbf{Kaggle gibi platformlarda bulunan hazır verilerin kabul edilmeyeceğini lütfen unutmayın.}
+
+\subsection*{Yarıyıl İçi Değerlendirmesi: Ara Teslim (\%40)}
+Ara teslim, dönem boyunca yürütülen araştırma tasarımı projesinin \textbf{ara raporlamasıdır}. Ara teslim iki bileşenden oluşur:
+\begin{enumerate}
+\item \textbf{Araştırma tasarımı raporu (2--3 sayfa):} Jupyter Notebook veya Quarto ile hazırlanmış rapor çıktısı. Çıktısı alınan rapor, \textbf{sunum günü, sunum başlamadan hemen önce} dersin hocasına elden teslim edilir. Bu raporda aşağıdaki başlıklar yer almalıdır:
+\begin{itemize}
+\item Başlık ve araştırma sorusu
+\item Veri kaynakları (kapsam ve dönem belirtilmeli)
+\item Veriye ilk bakış: bir özet tablo ve bir grafik
+\item Kullanılması düşünülen değişkenler
+\item Planlanan yöntem
+\item Katkı beyanı ve sonraki adımlar
+\end{itemize}
+\item \textbf{Sunum ve sözlü savunma} (En fazla 5 dakika): Her grup, araştırma tasarımı için kısa bir sunum yapar. Sunum, rapordaki başlıkları izleyen en fazla 6 slayt ile yapılır.
+\end{enumerate}
+
+Veriye ilk bakış bölümünde öğrencilerin ilk haftalarda öğrendikleri veri yönetimi ve betimleyici analiz araçlarını kullanmaları beklenir; regresyon veya nedensel analiz beklenmez. Veriye ilk bakış için kullanılan kısa Python kodları raporda veya eklerde yer almalıdır.
+
+Ara teslim notu, teslim edilen yazılı rapor ve sözlü savunma birlikte değerlendirilerek oluşturulur. \textit{Bu değerlendirme, öğrencilerin grup içinde bir araştırma sürecini kurgulama, uygun veriyi seçme ve istatistiksel araçları bağlamsal olarak gerekçelendirme becerilerini ölçer.} Ara teslimde tespit edilecek yöntemsel veya veriye dayalı eksiklikler, öğrencilere geri bildirim olarak iletilerek final projesi öncesinde düzeltme imkânı tanınacaktır.
+
+\subsection*{Yarıyıl Sonu Değerlendirmesi: Final (\%60)}
+Final değerlendirmesi iki bileşenden oluşur:
+\begin{enumerate}
+\item \textbf{Sunum ve sözlü savunma (10 dakika):} Dönem projesi sunumları, dersin son haftasında gerçekleştirilecektir. Her öğrenci, katkı beyanında üstlendiği bölümleri bizzat sunar. Öğrenciler, sunum sırasında öğretim elemanı ve sınıf arkadaşlarının veri, yöntem ve bulgulara ilişkin sorularına cevap vererek sözlü savunmayı gerçekleştirir.
+\item \textbf{Nihai raporun teslimi:} Sunum sonrası öğrenciler, dersin hocası ve akranlardan aldıkları geri bildirimleri dikkate alarak raporlarını nihai hale getirirler. İlan edilen final sınavı tarihinde, \textbf{tüm grup üyelerinin} sınıfa gelerek çıktısı alınan raporu imza karşılığı dersin hocasına elden teslim etmesi zorunludur. Her grup için tek rapor yeterlidir. Raporda kullanılan Python kodları açıkça yer almalıdır. Tablo, grafik ve regresyon gibi kısa kodlar metin içinde; veri hazırlama ve dönüştürme gibi daha uzun kodlar raporun ekinde yer almalıdır. Raporun kapak sayfasında yazar isimleriyle birlikte \textbf{katkı beyanı} da bulunmalıdır.
+\end{enumerate}
+
+Final notu; dönem sonu sunum performansı, sözlü savunma ve teslim edilen nihai rapor birlikte değerlendirilerek oluşturulur.
+
+\subsection*{Değerlendirme Tablosu}
+\begin{center}
+\begin{tabular}{|l|l|c|}
+\hline
+\textbf{Değerlendirme}  & \textbf{Bileşenler}  & \textbf{Ağırlık (\%)} \\
+\hline
+Ara Teslim  & Yazılı araştırma tasarımı raporu + sunum  & 40 \\
+Final  & Yazılı rapor + sunum + sözlü savunma  & 60 \\
+\hline
+\textbf{Toplam}  &  & \textbf{100} \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Önemli not 1:} Proje bilgilerini (öğrenci isimleri, araştırma sorusu ve veri/veri bağlantısı) dersin hocasına e-posta ile göndermek için son tarih, 5. ders gününden önceki gece yarısıdır.
+
+\textbf{Önemli not 2:} Final sınavı haftasında yapılacak fiziksel rapor teslimi zorunludur. Teslim edilmeyen veya imza karşılığı alınmayan raporlar değerlendirme dışı kalacaktır.
+
+\textbf{Önemli not 3:} Ara teslimde verilen geri bildirimler dikkate alınarak nihai raporda, geri bildirimler sonrasında yapılan değişiklikler kısaca açıklanmalıdır.
+
+\section*{Ders Takvimi}
+\begin{center}
+\begin{tabular}{|c|l|}
+\hline
+\textbf{Hafta}  & \textbf{Ders Konusu}   \\
+\hline
+1  & Jupyter ile dinamik doküman oluşturma; veri yükleme  \\
+2  & Polars ile veri dönüştürme ve temizleme  \\
+3  & Keşifsel veri analizi  \\
+4  & Çoklu regresyon analizi  \\
+5  & Klasik çıkarım: teori ve uygulama  \\
+6  & \textbf{Ara Teslim Sunumları}  \\
+7  & Modern çıkarım: Bootstrap ve permutasyon testleri  \\
+8  & Zaman serileri ile basit tahmin (trend ve mevsimsellik)  \\
+9  & Lojistik regresyon  \\
+10 & Panel veri analizi  \\
+11 & Dönem projesi sunumları  \\
+\hline
+\end{tabular}
+\end{center}
+
+\vfill
+\noindent Hazırlayan: Ozan Bakış \ 02 Aralık 2026
+%\today
+\end{document}
