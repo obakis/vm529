@@ -25,5 +25,5 @@ desktop.ini
 solutions/
 
 # management files
-#_create.sh
-#_update.sh
+_create.sh
+_update.sh
