@@ -6,17 +6,13 @@
 #########################################################
 
 # Define the repository URL and branch name
-REPO_URL="https://github.com/obakis/vm529.git"
-
 echo "--- Starting Initial Git Setup and Commit for vm529 ---"
-echo "Repository URL: $REPO_URL"
-echo ""
 
 # 1. Initialize Git Locally 
 git init
 
 # 2. Add Your GitHub Repository as the "Remote" 
-git remote add origin "$REPO_URL"
+git remote set-url origin git@github.com:obakis/vm529.git
 
 # 3. Verify the Remote is Set
 echo "3. Verifying remote configuration"
