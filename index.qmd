@@ -1,0 +1,51 @@
+---
+title: "VM529"
+toc: false
+number-sections: false
+---
+
+[Ders izlencesi (syllabus)](syllabus_tr.pdf)
+
+## Başlarken
+
+İlk derste aşağıdaki adımları birlikte yapacağız.
+
+1. [setup_python.txt](setup_python.txt){download="setup_python.txt"}
+   dosyasını indirin ve adımları sırayla uygulayın
+   (uv, Python, Quarto, TinyTeX, Positron). Hızlı kurulum için:
+   Windows'ta [setup_python.ps1](setup_python.ps1){download="setup_python.ps1"},
+   macOS/Linux'ta [setup_python.sh](setup_python.sh){download="setup_python.sh"}.
+2. [pyproject.toml](pyproject.toml){download="pyproject.toml"} ve
+   [uv.lock](uv.lock){download="uv.lock"} dosyalarını indirip
+   ders klasörünüze (`<work_path>\vm529`) koyun.
+3. [jupyter_quarto_workflow.txt](jupyter_quarto_workflow.txt){download="jupyter_quarto_workflow.txt"}
+   dosyasını indirin; Bölüm 0'dan başlayarak uygulayın.
+
+## İlk ders: Jupyter ve Quarto
+
+Kurulum bittikten sonra kullanacağımız dosyalar:
+
+- [first.ipynb](test/first.ipynb){download="first.ipynb"}
+- [test_jupyter.ipynb](test/test_jupyter.ipynb){download="test_jupyter.ipynb"}
+- [adv_jupyter.ipynb](test/adv_jupyter.ipynb){download="adv_jupyter.ipynb"}
+- [test_quarto.qmd](test/test_quarto.qmd){download="test_quarto.qmd"}
+
+## Ders notları
+
+Ders notlarına sol menüden ulaşabilirsiniz.
+
+## Lab
+
+Her dersin lab dosyası (`.ipynb`) ve gereken veri dosyaları
+bu bölüme eklenecektir.
+
+| Ders | Lab dosyası | Veri |
+|------|-------------|------|
+| Resampling | [lab_resampling.ipynb](lab/lab_resampling.ipynb){download="lab_resampling.ipynb"} | [Auto.csv](data/Auto.csv), [Beerwings.csv](data/Beerwings.csv) |
+
+
+## Kaynaklar
+
+- [Python-for-Data-Analysis.pdf](references/Python-for-Data-Analysis.pdf)
+- [python_introduction_2020.pdf](references/python_introduction_2020.pdf)
+- [UPfIE_web.pdf](references/UPfIE_web.pdf)

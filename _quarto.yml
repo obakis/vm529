@@ -1,0 +1,45 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - index.qmd
+    - lectures/*.qmd
+  resources:
+    - data/
+    - graphs/
+    - lab/*.ipynb
+    - test/
+    - references/
+    - syllabus_tr.pdf
+    - setup_python.txt
+    - setup_python.ps1  
+    - setup_python.sh
+    - jupyter_quarto_workflow.txt
+    - pyproject.toml
+    - uv.lock
+
+lang: tr
+
+website:
+  title: "VM529"
+  navbar:
+    left:
+      - text: "Ana sayfa"
+        href: index.qmd
+  sidebar:
+    style: docked
+    contents:
+      - section: "Ders notları"
+        contents: "lectures/*.qmd"
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    number-sections: true
+    code-copy: true
+    code-overflow: wrap
+
+execute:
+  freeze: auto
+  warning: false

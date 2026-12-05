@@ -1,0 +1,29 @@
+# Python / uv
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# Quarto
+/.quarto/
+/_site/
+
+# Editor
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# LaTeX
+*.aux
+*.log
+*.out
+*.synctex.gz
+
+# solution files
+solutions/
+
+# management files
+#_create.sh
+#_update.sh
