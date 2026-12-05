@@ -1,0 +1,98 @@
+================================================================================
+EDİTÖR SEÇİMİ: GOOGLE COLAB vs. POSITRON vs. VS CODE
+================================================================================
+
+1. HANGİSİNİ SEÇMELİYİM? (ÖZET)
+--------------------------------------------------------------------------------
+Günlük ders akışı, yazacağımız Python kodları, istatistiksel analizler ve grafikler 
+açısından üç ortam arasında HİÇBİR FARK YOKTUR. Hepsi standart `pyproject.toml` 
+dosyasını kullanır ve aynı Python kütüphaneleri (pandas, polars, statsmodels, 
+linearmodels vb.) birebir aynı sonuçları üretir.
+
+Ancak dönem sonundaki NİHAİ PROJE veya raporlar Quarto ile hazırlanabileceği 
+için üç seçeneğin avantaj ve dezavantajlarını bilerek karar vermelisiniz:
+
+- Kendi bilgisayarınızda sıfırdan kurulum yapacaksanız -> POSITRON + UV (Önerilen)
+- Bilgisayarınızda zaten VS Code kuruluysa -> VS CODE + UV (Mevcut düzeninizi 
+  bozmadan sadece Quarto ve eklentileri ekleyerek devam edebilirsiniz)
+- Bilgisayarınız yavaşsa, kurulumda sorun yaşıyorsanız veya tablet/farklı bir 
+  cihazdan bağlanıyorsanız -> GOOGLE COLAB
+
+
+2. KARŞILAŞTIRMA TABLOSU
+--------------------------------------------------------------------------------
+Özellik            Positron + uv          VS Code + uv           Google Colab
+--------------------------------------------------------------------------------
+Kurulum            Python, uv, Positron   Python, uv, Quarto     Kurulum gerekmez; 
+                   ve Quarto kurulur.     CLI ve eklentiler.     tarayıcıda açılır.
+
+İnternet           Kurulumdan sonra       Kurulumdan sonra       Sürekli aktif 
+Bağlantısı         internetsiz çalışır.   internetsiz çalışır.   internet gerekir.
+
+Dosya ve Veri      Yerel klasördeki       Yerel klasördeki       Oturum kapanınca 
+Okuma              Excel/CSV dosyaları    Excel/CSV dosyaları    yüklenen dosyalar 
+                   doğrudan okunur.       doğrudan okunur.       silinir.
+
+Çalışma Kaydı      Dosyalar otomatik      Dosyalar otomatik      Google Drive'a veya 
+                   bilgisayarınıza        bilgisayarınıza        GitHub'a manuel 
+                   kaydedilir.            kaydedilir.            kaydedilmelidir.
+
+Rapor/Proje        Quarto yerleşiktir.    Quarto CLI + VS Code   Quarto yerleşik 
+(Quarto)           Tek tuşla HTML, PDF    Quarto eklentisi       değildir. Rapor 
+                   ve Word üretilir.      kurulmalıdır.          derlemek için yerelde 
+                                                                 kurulum gerekir.
+
+
+3. GÜNLÜK DERS AKIŞI VE PAKET KURULUMU
+--------------------------------------------------------------------------------
+Ders notlarımız standart `pyproject.toml` dosyasına göre hazırlanmıştır.
+
+* Positron + uv kullananlar:
+  Proje klasöründe terminalden `uv sync` komutunu çalıştırmanız yeterlidir. 
+  Tüm ders paketleri otomatik kurulur.
+
+* VS Code + uv kullananlar:
+  Bilgisayarında halihazırda VS Code kurulu olan öğrenciler yeni bir editör 
+  kurmak zorunda değildir (Positron zaten VS Code altyapısı üzerine kuruludur). 
+  Ancak `.qmd` dosyalarında "Preview" (önizleme) butonunu görebilmek ve 
+  rapor derleyebilmek için şu 3 adımı tamamlamanız şarttır:
+  1. Quarto CLI Kurulumu: quarto.org adresinden sisteminize Quarto ana 
+     programını indirin (Positron'da gömülüdür, VS Code'da ayrıca kurulmalıdır).
+  2. VS Code Eklentileri: Extensions (Ctrl+Shift+X) sekmesinden şu 3 eklentiyi 
+     kurun:
+     - Python (Microsoft)
+     - Jupyter (Microsoft)
+     - Quarto (Quarto — Preview butonu ve rapor derleme komutları için şarttır)
+  3. Paket Kurulumu: Proje klasöründe terminalden `uv sync` çalıştırın ve 
+     VS Code'da Python yorumlayıcısı (Interpreter) olarak `.venv` ortamını seçin.
+
+* Google Colab kullananlar:
+  Colab'da `.venv` oluşturulmaz; paketler doğrudan bulut oturumuna kurulur. 
+  Yeni bir Colab defteri açtığınızda en üstteki hücreye dersin `pyproject.toml` 
+  içeriğini `%%writefile pyproject.toml` ile yazdırıp ardından `!pip install .` 
+  (veya `!pip install uv && !uv pip install --system .`) komutunu çalıştırarak 
+  aynı paketleri saniyeler içinde yükleyebilirsiniz.
+
+
+4. RAPOR OLUŞTURMA
+--------------------------------------------------------------------------------
+Dönem boyunca kod yazımını Google Colab üzerinden `.ipynb` (Jupyter Notebook) 
+formatında sorunsuzca yapabilirsiniz. Ancak proje ya da rapor hazırlamak ve 
+(HTML / PDF / DOCX) formatında çıktı üretmek gerektiğinde:
+- Positron ve VS Code kullananlar bu adımı doğrudan kendi bilgisayarlarında 
+  tamamlar.
+- Dönem boyu Colab kullanan öğrenciler ise rapor/proje aşamasında kendi 
+  bilgisayarlarına Quarto kurarak Colab'dan indirdikleri `.ipynb` dosyasını 
+  `quarto render dosya_adi.ipynb` komutuyla rapora dönüştürebilirler.
+- PDF çıktısı alacaklar için ek not: Hangi editörü seçerseniz seçin, Quarto'dan 
+  doğrudan PDF üretebilmek için terminalde bir kez `quarto install tinytex` 
+  komutunu çalıştırmanız gerekir (HTML veya Word çıktısı için gerekmez).
+
+
+5. ÖĞRENCİLERE TAVSİYE
+--------------------------------------------------------------------------------
+Mümkünse ilk haftadan Positron + uv (veya mevcut VS Code kurulumunuzla) yola 
+devam edin; dönem sonunda ek bir geçiş süreci yaşamazsınız. Kurulumda teknik 
+bir engel yaşarsanız zaman kaybetmeden Google Colab ile derse başlayın; dersi 
+takip etme konusunda hiçbir eksiklik yaşamayacaksınız.
+================================================================================
