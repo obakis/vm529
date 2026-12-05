@@ -43,6 +43,11 @@ fi
 # 3. Push to GitHub
 echo "3. Pushing changes to remote..."
 git push origin main
+## If some files are more recent on GH part we can do
+## git pull --rebase origin main
+## before git push, or if we want to overwrite the remote with our local changes we can do
+## git push --force origin main
+
 # Above commnds mean: Upload the commits that are on my local computer's main 
 # branch to the remote server (named origin, which is your GitHub repository)
 ### USEFUL GIT COMMANDS:
