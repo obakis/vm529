@@ -6,7 +6,7 @@
 
 
 # Default commit message (used if not provided via command line)
-COMMIT_MSG="Added new funded project"
+COMMIT_MSG="Updates to workflow"
 
 # Use command line argument if provided, otherwise use default
 if [ $# -ge 1 ] && [ -n "$1" ]; then
@@ -14,7 +14,7 @@ if [ $# -ge 1 ] && [ -n "$1" ]; then
     echo "Using commit message from command line argument"
 else
     MSG="$COMMIT_MSG" 
-    echo "Using default commit message"
+    echo "Using commit message"
 fi
 
 # Check if commit message is empty (should not happen with default)
