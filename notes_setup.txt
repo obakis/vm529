@@ -318,42 +318,35 @@ Ayrica Positron acilabiliyor olmali.
 =====================================================================
  SAHA TECRUBESI:
 =====================================================================
-Sorun: Okul bilgisayarlarında Windows'un "Device Guard" uygulama denetimi politikası açık. uv, Quarto ve Positron kuruldu; ancak TinyTeX'in kurulum dosyası ve Python çalışırken yüklenen bazı imzasız dosyalar (şimdiye kadar libffi ve pandas'ın bir dosyası) engellendi. Hangi dosyanın engelleneceği önceden bilinemiyor.
+Sorun: Okul bilgisayarlarında Windows'un "Device Guard" uygulama denetimi politikası açık. 
+uv, Quarto ve Positron kuruldu; ancak TinyTeX'in kurulum dosyası ve Python çalışırken yüklenen 
+bazı imzasız dosyalar (şimdiye kadar libffi ve pandas'ın bir dosyası) engellendi. 
+Hangi dosyanın engelleneceği önceden bilinemiyor.
 
 Çözüm:
 
-Okul bilgisayarları: Ya bilgi işlem belirli klasörlere izin verir, ya da okulda Colab kullanılır.
-Kişisel bilgisayarlar: Bu politika normalde yok, kurulum çalışmalı.
-
-COLAB ILE NELER YAPILABILIR?
-
-Uygun:
-  - Lab dosyalari (.ipynb), Jupyter
-  - Markdown hucreleri: baslik, metin, matematik
-  - Python kodu, veri analizi, grafik
-
-Uygun degil:
-  - Quarto (.qmd -> HTML/PDF)
-  - Positron
-  - uv, .venv ve kendi bilgisayarinizdaki ders klasoru (<work_path>\vm529)
-  - Goreli veri yollari ("data/...")
+Okul bilgisayarlarında Colab kullanılabilir. 
 
 HER OTURUMDA YAPILACAKLAR
 1. https://colab.research.google.com adresine Google hesabinizla girin.
 2. Dosya > Not defteri yukle ile lab dosyasini (lab_xx.ipynb) acin.
 3. Ilk hucrede eksik paketleri kurun:
-       !pip install polars linearmodels wooldridge
+    !wget -q https://obakis.github.io/vm529/pyproject.toml
+    !pip install .
+  yapabilirsiniz. Veya uv kullanmak istersek
+  	!pip install uv && uv pip install --system -r pyproject.toml
+
+Eğer bu yol çalışmazsa en üstteki hücreye dersin `pyproject.toml` 
+  içeriğini `%%writefile pyproject.toml` ile yazdırıp ardından `!pip install .`
+
+
 4. Veriyi okuyun. Iki yol var:
    - Dogrudan ders sayfasindan:
        pl.read_csv("https://obakis.github.io/vm529/data/<dosya>")
    - Ya da soldaki Dosyalar panelinden dosyayi yukleyip:
        pl.read_csv("<dosya>")
 
-NE KALIR, NE SILINIR?
-  Kalir   : Notebook, Google Drive'a kaydederseniz  (Dosya > Drive'a kopya kaydet).
-  Silinir : Kurulan paketler, yuklenen veri dosyalari, bellekteki
-            degiskenler ve notebook'un urettigi dosyalar (grafik, csv).
-            Oturum kapaninca ya da uzun sure islem yapilmayinca bunlar
-            gider. Yeni oturumda 3. ve 4. adimlari tekrarlayin ve
-            Calisma zamani > Tumunu calistir ile hucreleri yeniden
-            calistirin. Saklamak istediginiz ciktilari indirin.
+NOT: Açılan defterlere Google Drive'a kaydedilirse diğer oturumlarda da erişilebilir. Fakat,
+"Kurulan paketler, yuklenen veri dosyalari, bellekteki degiskenler ve notebook'un 
+urettigi dosyalar (grafik, csv)" oturum kapaninca ya da uzun sure islem yapilmayinca silinir. 
+Dolayısı ile her oturumda 3. ve 4. adimlari tekrarlanmalı. 
