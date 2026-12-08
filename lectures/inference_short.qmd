@@ -1,0 +1,530 @@
+---
+title: "Statistical inference"
+author: "Ozan Bakış"
+lang: en
+---
+
+```{python}
+#| label: setup
+import numpy as np
+import polars as pl
+import matplotlib.pyplot as plt
+import seaborn as sns
+from scipy import stats
+import statsmodels.formula.api as smf
+from statsmodels.stats.anova import anova_lm
+import wooldridge as woo
+
+pl.Config.set_tbl_rows(20)
+```
+
+# Sampling distributions of the OLS estimators
+
+## Normality assumption
+
+- Up to here, we showed that the OLS estimators are BLUE. This is useful in describing the
+  precision (mean and variance) of the OLS estimators but not sufficient for **statistical inference**,
+  which requires the full sampling distribution.
+- Gauss-Markov assumptions do not imply a distribution for the OLS estimators.
+  The shape of the distribution of the OLS estimators is determined by the distribution of the error term, $u$.
+- **Assumption 6**: We assume that the unobserved error is **normally distributed**.
+- The error is independent of independent variables and is normally distributed with zero mean and variance $\sigma^2$: $u\sim \mathrm{Normal}(0,\sigma^2)$
+- Assumption 6 (normality) is much stronger than our previous assumptions. It implies also assumption 4 (zero conditional mean) and assumption 5 (homoskedasticity).
+- For cross-sectional data, Assumptions 1-6 are called **the classical linear model (CLM) assumptions**.
+- Gauss-Markov assumptions $+$ normality $=$ CLM
+- How is it justifiable to assume normality for $u$?
+  - **central limit theorem:** the arithmetic mean of a sufficiently large number of independent random variables, each with a well-defined (finite) expected value and finite variance, will be approximately normally distributed, regardless of the underlying distribution.
+  - Since $u$ is the sum of many factors affecting $y$, one may conclude that $u$ should have
+    an approximate normal distribution.
+  - The central limit theorem suggests that each component of $u$ affects $y$ in an additive
+    fashion. This may not be true in practice.
+- Normality of $u$ is an empirical matter: using $wage$ vs $\log(wage)$ and other transformations where necessary.
+- When we have large samples, nonnormality of the errors may not be a serious problem (asymptotic normality !!!).
+- Normality is about the distribution of $u$ not $y$ or $x$. In general neither
+  $y$, nor $x$ would be normally distributed in practice. But it is OK to say that
+  conditional on $x$, $y$ has a normal distribution.
+
+![](../graphs/fig4_1.JPG){width=60%}
+
+## Normal sampling distributions
+
+**Theorem (Normal sampling distributions):**
+$$
+\hat \beta_j\sim \mathrm{Normal}[\beta_j,\mathrm{Var}(\hat\beta_j)]
+\quad \Rightarrow
+\frac{\hat\beta_j-\beta_j}{\mathrm{sd}(\hat\beta_j)}\sim \mathrm{Normal}(0,1)
+$$
+
+- The standardized estimator makes use of $\mathrm{sd}$ which relies on the unknown constant $\sigma$.
+  When we use the estimate $\hat \sigma$, we get the $t$ distribution with $n-(k+1)$ degrees of freedom ($df$) instead of standard normal distribution (SND)
+  $$
+  \frac{\hat\beta_j-\beta_j}{\mathrm{se}(\hat\beta_j)}\sim t_{n-k-1}
+  $$
+  A $t$ distribution is similar to a SND, it is heavier
+  in the tails, flatter near the center, and its exact dispersion is dictated by $df$.
+  When the number of observations is large ($n\ge 40$) the $t$ distribution is
+  well approximated by the SND.
+- What does it mean "normally distributed" with a given mean and sd? Ex. What is the probability that a number we draw from a random process with $mean = 70$ and $sd = 4$ is between $62$ and $78$ (within 2 standard deviations of the mean)?
+
+```{python}
+rng = np.random.default_rng(1279)
+x = rng.normal(loc=70, scale=4, size=10)
+print(np.round(x, 1))
+print(((x >= 62) & (x <= 78)).sum() / 10)
+
+x2 = rng.normal(loc=70, scale=4, size=20)
+# print(np.round(x2, 1))
+print(((x2 >= 62) & (x2 <= 78)).sum() / 20)
+
+x3 = rng.normal(loc=70, scale=4, size=50)
+print(((x3 >= 62) & (x3 <= 78)).sum() / 50)
+
+x4 = rng.normal(loc=70, scale=4, size=1000)
+print(((x4 >= 62) & (x4 <= 78)).sum() / 1000)
+```
+
+```{python}
+sns.histplot(x4, color="darkturquoise")
+plt.show()
+```
+
+- Standardization is just a rescaling:
+
+```{python}
+val = np.array([62, 70, 78])  # mean=70, sd=4
+vals = (val - 70) / 4         # mean=0, sd=1
+vals  # How many std deviations each number is far from the mean?
+```
+
+- The probability that a number drawn from a normal distribution lies within $2$ standard deviations of the mean is approximately 95%.
+  This is always true, whether the random variable is standardized or not does not matter.
+- For $x$ these values are $mean = 70$ and $sd = 4$. So, the boundary values are
+  $62=70-2\times 4$ and $78=70+2\times 4$. For standardized $x$ these values are
+  $mean = 0$ and $sd = 1$. And the boundary values are $-2=0-2\times 1$ and $2=0+2\times 1$.
+  $$
+  P(62\le x \le 78) = P\left(-2\le \frac{x-\mu}{\sigma} \le 2\right)\approx 0.95
+  $$
+
+If we use a continuous density function we get the following:
+
+![](../graphs/standardisation.png){width=70%}
+
+# Hypothesis testing about a single parameter
+
+## $t$ test
+
+- It is important to remember that we do not observe $\beta$, we compute $\hat \beta$ under Gauss-Markov assumptions and we
+  would like to **infer** the value of $\beta$ using our estimate $\hat \beta$. Since knowing the exact value of
+  $\beta$ would be difficult we try to assess, at least, the likelihood of particular values such as $H_0:\beta_j=a$.
+- Imagine for a moment we know $\beta_j$ (the unknown population parameter). Even if
+  we know $\beta_j$ it is rarely the case that we get **exactly** $\hat \beta_j=\beta_j$
+  because of **sampling distribution**. We will have a distribution
+  for $\hat \beta_j$: $\hat \beta_j\sim \mathrm{Normal}[\beta_j,\mathrm{Var}(\hat\beta_j)]$
+- And usually, in practice, $\hat \beta_j\neq \beta_j$.
+  But we know that approximately 95% of the time
+  $\hat \beta_j$ will be between $\beta_j -2 \times se(\hat \beta_j)$ and $\beta_j +2 \times se(\hat \beta_j)$,
+  or equivalently,
+  $\frac{\hat\beta_j-\beta_j}{\mathrm{sd}(\hat\beta_j)}$ is between $-2$ and $2$
+  $$
+  P\left(-2\le \frac{\hat \beta_j-\beta_j}{se(\hat \beta_j)} \le 2\right) \approx 0.95
+  $$
+- The problem is that we do not know $\beta_j$ !!! One idea is to assume a given value
+  for it, $H_0:\beta_j=a$, and then decide whether the observed $\hat \beta_j$ is consistent
+  with $H_0:\beta_j=a$ or not. Thus, we are inferring the value of unobserved parameter $\beta_j$ from the observed estimate $\hat \beta_j$.
+- This is where **$t$ statistic** intervenes.
+  It measures how many standard errors $\hat \beta_j$ is away from $a$, the "hypothesized value"
+  of the unknown parameter.
+  $$
+  t_{\hat \beta_j}=\frac{\hat\beta_j-a}{\mathrm{se}(\hat\beta_j)}
+  $$
+- If $H_0:\beta_j=a$ is true, then
+  the **expected value** for the $t$ statistic would be zero and
+  95% of the time the $t$ statistic will be between $-2$ and $2$.
+  This means that we are confident in $H_0$.
+- If $H_0$ is wrong ($\beta_j\neq a$) then $t$ statistic will move away from zero.
+  The farther the $t$ statistic is from the zero the less confident we are
+  that $H_0$ is likely to be true. **The question is how far?**
+
+![](../graphs/norm_dist_2s.png){width=60%}
+
+- We need such a rule: if observed $t$ statistic is higher than $c$ in absolute value,
+  $|t|>c$, we reject $H_0$. In practice, one frequently used value for $c$ is $2$ which corresponds
+  to a 5% significance level.
+- Actually by deciding on a critical value, we also decide on **significance level**.
+  Even if we reject $H_0$ (because $|t|>c$), it is still possible that $H_0$ is true. This probability is equal to the significance level we use.
+- Thus, the **significance level** is **the probability of rejecting $H_0:\beta_j=a$ when it is in fact true.** $\Rightarrow$ The risk we are taking in rejecting $H_0$ when it is in fact true!
+- **Remark:** By default, $a=0$ and
+  the reported $t$ statistic is equal to $\frac{\hat\beta_j}{\mathrm{se}(\hat\beta_j)}$,
+  in all(?) modern econometrics software programs.
+
+## $t$ test: a simulation
+
+- **Example:** Assume that there is a normally distributed random series with
+  $mean=4$ and $sd=1.5$
+
+```{python}
+rng = np.random.default_rng(1270)
+x = rng.normal(loc=4, scale=1.5, size=1000)
+```
+
+- We assume that the
+  true mean is unknown to us (econometrician). We want to infer the true mean
+  through the usual $t$ statistic. We try two different values for $a$:
+  $H_0:\; \text{mean} =3.5$ and $H_0:\; \text{mean} =0$.
+
+```{python}
+t1 = (x - 3.5) / 1.5
+print(t1.mean())       # mean of t1, should be close to 0 if null is true
+print(t1.std(ddof=1))
+t2 = (x - 0) / 1.5
+print(t2.mean())       # mean of t2, should be close to 0 if null is true
+print(t2.std(ddof=1))
+```
+
+- **Remark:** In reality, we do not have as many $t$ statistics as above.
+  We have only an estimate and a $t$ statistic for it. We can think that we draw
+  randomly 1 $t$ statistic from both $t_1$ and $t_2$, this would be our "observed $t$ statistic".
+- When $H_0:\; \text{mean} =3.5$ (case of $t_1$) most realizations of $t$ statistics
+  are centered around `{python} f"{t1.mean():.2f}"` (close to zero; the theoretical value is $(4-3.5)/1.5\approx 0.33$), this is why we are likely to observe a $t$ statistic
+  between $-2$ and $2$ (95%). Thus, we are confident in $H_0:\; \text{mean} =3.5$.
+
+```{python}
+print(((t1 >= -2.0) & (t1 <= 2.0)).sum() / 1000)
+```
+
+- But when $H_0:\; \text{mean} =0$ (case of $t_2$) most
+  realizations of $t$ statistics are centered around `{python} f"{t2.mean():.2f}"` (theoretical value $4/1.5\approx 2.7$), which should not happen if
+  $H_0$ is true. So, we will most likely reject $H_0:\; \text{mean} =0$ because only a small
+  part of "observed $t$ statistic" values is between $-2$ and $2$ (`{python} f"{((t2 >= -2) & (t2 <= 2)).mean():.0%}"`; theoretical value $\approx 25\%$).
+
+```{python}
+print(((t2 >= -2.0) & (t2 <= 2.0)).sum() / 1000)
+print((t2 >= 2.0).sum() / 1000)
+```
+
+- As a result, we reject easily $H_0:\; \text{mean} =0$ while $H_0:\; \text{mean} =3.5$ cannot be rejected.
+- Graphs for $t_1$ and $t_2$
+
+```{python}
+fig, ax = plt.subplots()
+sns.histplot(t2, color="yellow", alpha=0.5, label="t2", ax=ax)
+sns.histplot(t1, color="cyan", alpha=0.5, label="t1", ax=ax)
+ax.set_xlim(-3, 6)
+ax.set_xlabel("")
+ax.legend()
+plt.show()
+```
+
+## $t$ test: critical values
+
+- In practice, we use 10% or 5% or 1% as **significance level** ($\alpha$). Most studies prefer
+  5%, which means choosing to mistakenly reject $H_0$, when it is true, 5% of the time.
+- 2 factors that will determine the precise rejection rule are the alternative hypothesis and the chosen **significance level** of the test.
+- The widely used alternative hypothesis is $H_1:\beta_j\neq 0$ (2-sided alternative), but $H_1:\beta_j > 0$ and $H_1:\beta_j < 0$ are used as well (1-sided alternative).
+- Say, our alternative hypothesis is two-sided, $H_1:\beta_j\neq 0$ and we choose 5%
+  as significance level ($\alpha$). This $\alpha$ and $H_1$ imply a critical value $c$,
+  given df. Then we reject $H_0$ only if $|t_{\hat \beta_j}| > c$.
+- The values of $c$ are traditionally published in statistical tables.
+- In modern times, all we need is a call to the `stats.t.ppf()` function (from `scipy`).
+- We want to know for which positive number $c$ the area under
+  the **$t$ distribution** between $-c$ and $c$ is $0.95$, $P(-c \le X\le c)=0.95$.
+  - If 95% of the area lies between $-c$ and $c$, then 5% of the area must lie
+    outside of this range. Given that the $t$ distribution is symmetric, half of this amount,
+    2.5%, must lie before $-c$.
+    Then the area under the curve before $c$ must be: $0.025+0.95=0.975$, thus $P(X\le c)=0.975$.
+  - The boundary value that gives an area of 97.5%, under the $t$ distribution, is $1.98$ (we assume $df=120$)
+
+```{python}
+# stats.t.ppf(0.975, df=120)  # stats.norm.ppf(0.975, loc=0, scale=1)
+alfa = 5 / 100
+print(stats.t.ppf(1 - alfa / 2, df=120))  # stats.norm.ppf(0.975, loc=0, scale=1)
+```
+
+## Two-sided alternative: example
+
+Econometric model: $\log(wage) = \beta_0 +\beta_1 educ +\beta_2 exper +\beta_3 tenure +u$
+
+```{python}
+wage1 = woo.data("wage1")
+```
+
+```{python}
+reg1 = smf.ols("lwage ~ educ + exper + tenure", data=wage1).fit()
+print(reg1.summary())
+```
+
+- $n-(k+1)= 526 - (3+1)=522$;
+
+```{python}
+df_ex1 = int(reg1.df_resid)
+print(df_ex1)
+```
+
+- 5% significance level: $c=$ `{python} f"{stats.t.ppf(0.975, df=reg1.df_resid):.2f}"`;
+
+```{python}
+alfa = 0.05
+# alfa/2 for 2-sided, alfa for 1-sided
+c_ex1 = stats.t.ppf(1 - alfa / 2, df=df_ex1)
+print(c_ex1)
+```
+
+- $t_{exper} =$ `{python} f"{reg1.params['exper']:.4f}"` / `{python} f"{reg1.bse['exper']:.4f}"` $\cong$ `{python} f"{reg1.tvalues['exper']:.1f}"` $> 1.96$, etc.
+
+```{python}
+t_ex1 = reg1.tvalues
+t_ex1 > c_ex1
+```
+
+- Thus, $H_0:\beta_{j}=0$ is rejected at the 5% significance level for all covariates and constant.
+- Interpretation: $exper$ (or $\hat \beta_{exper}$) is **statistically significant at the 5% significance level**
+- **Remark:** $n-(k+1)\ge 120$, which implies that we can use Normal distribution
+  instead of $t$ distribution.
+
+## Some remarks on testing
+
+1. Either we reject $H_0$ or fail to reject it. We never "accept" $H_0$. When we cannot reject $H_0:\beta=0$, it is unlikely that
+   we can reject $H_0:\beta=\epsilon$ where $\epsilon$ is an arbitrary small number.
+   Since all of these non-rejected values of
+   $\epsilon$ cannot be true at the same time, we say "we fail to reject $H_0$" instead of "we accept
+   $H_0$".
+2. Only **UNDER** $H_0$, the $t$ statistic has a $t$ distribution
+   with $n-(k+1)$ $df$. We never know what the true distribution of $\hat \beta$ under $H_1$ !!!
+3. When we have large number of observations (in practice this means $\ge 40$) $t$ distribution
+   converges to a std. normal distr. whose $97.5^{th}$ percentile is very close to 2 so that we use
+   the following simple rule
+   of thumb $|t_{\hat \beta_j}| \ge2$ for $t$ tests.
+4. $H_0:\hat \beta_j=0$ is not meaningful. Why? Because hypotheses are about the population parameter $\beta_j$, not about the sample estimate $\hat\beta_j$ (which varies across samples).
+5. If we cannot reject $H_0$, we say: $x_j$ has no partial (ceteris paribus) effect on $y$.
+
+## Two-sided alternative: rejection rule
+
+Two-sided alternative: if $|t_{\hat \beta_j}| > 2.06$ we reject $H_0$ in favor of $H_1$ at the
+5% level, when $df=25$.
+
+![](../graphs/fig4_4.JPG){width=60%}
+
+## $p$-value
+
+- Remember that for two-sided alternative and for a chosen significance level
+  we reject $H_0$ only if $|t_{\hat \beta_j}| > c$.
+- It is evident that the lower is $c$, the higher is the probability of rejection for $H_0$.
+- The value of $c$ is inversely correlated
+  with significance level, for instance
+  $$
+  c_{10\%} < c_{5\%} < c_{1\%}
+  $$
+- Then one could choose a relatively high significance level (say 10%) and low $c$ values for
+  increasing the chances of rejection.
+- Assume that we reject $H_0$ at the 10% level.
+  Again assume that we cannot reject $H_0$ at the 1% level. Can we say anything about values between
+  1% and 10%?
+- An interesting question is: **What is the lowest significance level at which we can reject $H_0$?** This is what $p$-value does.
+- $0\le p \le 1$ because $p$-value is a probability rate.
+- One interpretation: the
+  $p$-value is the probability of observing a $t$ statistic as extreme as we did if the null hypothesis
+  is true.
+- As a result, we reject $H_0$ if $p<\alpha$, where $\alpha$ is the significance level we want to use.
+- Ex. $p=0.5$ means that we would observe a value of the $t$ statistic as extreme as
+  we did in 50% of all random samples when the null hypothesis is true; this is pretty weak
+  evidence against $H_0$.
+- Mathematically, for 2-sided alternative, $p$-value is defined as $P(|X| > |t|)$
+  where $X$ is a random variable
+  following a $t$ distribution with $n-(k+1)$ df; $t$ is the value of the $t$ statistic. Say $t=2$,
+  since there are two tails,
+  the above is $P(X > 2)+P(X < -2)$.
+- Small $p$-values provide evidence against $H_0$ while large $p$-values
+  provide little evidence against it.
+- Econometric software reports $p$-values for two-sided alternatives by default.
+  For one-sided alternatives we need to divide the $p$-value by 2.
+
+## $p$-value: example
+
+![](../graphs/fig4_6.jpg){width=60%}
+
+**Note:**
+$p$-value$=P(|X| > 1.85)=2\,P(X > 1.85)=
+2\times 0.036\cong 0.072$.
+The probability of observing a $t$ statistic at least as extreme as $1.85$ is 7.2% if $H_0$ is true. So, one can reject $H_0$ at the 10% level but not at the 5%.
+
+```{python}
+print(2 * stats.t.sf(1.85, df=40))  # df=40 as in the figure
+```
+
+# Confidence intervals
+
+## Confidence intervals
+
+- If we repeat the process and get a fairly large number of estimates for $\beta_j$
+  we could construct a confidence interval (CI) for the **unknown population parameter** $\beta_j$ directly. But we have only one sample!
+- Once we compute $\hat \sigma$ (an estimate for error variance), we know that $(\hat\beta_j-\beta_j)/\mathrm{se}(\hat\beta_j)$ has a $t$ distribution with $n-(k+1)$ df. This means that
+  95% of the time
+  $(\hat\beta_j-\beta_j)/\mathrm{se}(\hat\beta_j)$ will be between $-c$ and $c$ (for large samples $c\approx 2$). Using this we get 95% CI for $\beta_j$ as:
+  $$
+  \begin{aligned}
+  0.95 &=P\Big(-c\le \frac{\hat \beta_j-\beta_j}{se(\hat \beta_j)} \le c\Big) =
+  P\big(-c\times se(\hat \beta_j) \le \hat \beta_j-\beta_j \le c\times se(\hat \beta_j)\big) \\
+  &=P\big(\hat \beta_j -c \times se(\hat \beta_j)\le \beta_j \le \hat \beta_j +c \times se(\hat \beta_j)\big)
+  \end{aligned}
+  $$
+  where $c$ is determined by the specified significance level.
+- If we want a CI of 95%, we need to find $c$ that corresponds to the $97.5^{th}$ percentile in a $t$ distribution with $n-(k+1)$ df.
+- For the standard normal distribution the $97.5^{th}$ percentile is $1.96$ which is very close to 2.
+  For $t$ distribution it depends on **degrees of freedom**, $df=n-k-1$, but when $df\ge 40$ the
+  $t$ distribution is close to the standard normal distribution so that for a CI of 95% we use
+  the following simple rule of thumb
+  $$
+  \begin{aligned}
+  \underline{\beta}_j & \equiv \hat\beta - 2 \times se(\hat\beta)\\
+  \overline{\beta}_j &\equiv \hat\beta + 2 \times se(\hat\beta)
+  \end{aligned}
+  $$
+  to find the lower and
+  upper bounds of the CI in practice.
+
+![](../graphs/norm_dist_196s.png){width=60%}
+
+The $97.5^{th}$ percentile in a normal distribution is $1.96$.
+
+- How to interpret CI? Think as follows: we draw 100 random samples from population, estimate $\hat\beta_j$ and compute the CI $(\underline{\beta}_j,\overline{\beta}_j)$ 100 times. About 95 of these 100 intervals will contain the unknown parameter $\beta_j$.
+- Of course, the above is the interpretation. In reality we compute CI from the unique sample we have using our estimate and residuals. Can we be sure that this unique sample is part of the above 95%? **Unfortunately NO**!
+- Once we have our CI, we can test for $H_0:\beta_j=a$ in favor of
+  $H_1:\beta_j\neq a$. If $a$ lies in the CI we fail to reject $H_0$, but reject it whenever $a$ is not in the CI.
+- Consider the following model
+  $$\log{RD}=\beta_0+\beta_1\log(sales)+\beta_2profmarg+u$$ where we are explaining
+  R&D expenditures by sales and profit margin (ratio of profits to sales)
+- Can we reject $H_0:\beta_0=0$ or $H_0:\beta_1=1$ or $H_0:\beta_2=0$?
+
+```{python}
+rdchem = woo.data("rdchem")
+```
+
+```{python}
+reg = smf.ols("np.log(rd) ~ np.log(sales) + profmarg", data=rdchem).fit()
+print(reg.summary(slim=True).tables[1])
+```
+
+```{python}
+#| echo: false
+c_rd = stats.t.ppf(0.975, df=reg.df_resid)
+b1, se1 = reg.params["np.log(sales)"], reg.bse["np.log(sales)"]
+ci = reg.conf_int()
+```
+
+- With $n-(k+1)= 32 -3=29$ df we have $c=$ `{python} f"{c_rd:.3f}"` at the 5% significance level (95% confidence level). The CI for $\log(sales)$ is computed as ($\hat\beta_1=$ `{python} f"{b1:.3f}"` $\mp$ `{python} f"{c_rd:.3f}"` $\times$ `{python} f"{se1:.2f}"`)
+  $\equiv$ (`{python} f"{ci.loc['np.log(sales)', 0]:.3f}"`, `{python} f"{ci.loc['np.log(sales)', 1]:.2f}"`).
+- Since zero does not lie in the CI for $\log(sales)$ we can safely reject
+  $H_0:\beta_1=0$ at the 5% level.
+- Please remark that we cannot reject, for instance, $H_0:\beta_1=1$ or $H_0:\beta_1=1.1$, or
+  $H_0:\beta_1=0.98$, at the 5% level for the variable $\log(sales)$.
+- Following the same steps, we can show that the CI for variable $profmarg$ is given by
+  (`{python} f"{ci.loc['profmarg', 0]:.4f}"`, `{python} f"{ci.loc['profmarg', 1]:.4f}"`). Given that zero is
+  included in the 95% confidence interval, we fail to reject
+  $H_0:\beta_2=0$ at the 5% level.
+
+```{python}
+print(reg.conf_int())            # by default, CI=0.95
+print(reg.conf_int(alpha=0.01))  # CI=0.99
+```
+
+## Some remarks on CI
+
+A confidence interval is only as good as the underlying
+assumptions used to construct it. The most important ones to remember are:
+
+1. Zero conditional mean assumption for unbiased estimates.
+2. Homoskedasticity for minimum variance. This will lose its importance when we
+   can use heteroskedasticity-robust methods for regression.
+3. Normal distribution of error for $t$ tests and CI. This will lose its importance if we have
+   large samples with hundreds of observations.
+
+# Testing multiple linear restrictions: the $F$ test
+
+## $F$ test: exclusion restrictions
+
+- Consider the following **unrestricted model**
+  $$
+  \log(salary) = \beta_0+\beta_1 years +\beta_2 gamesyr+\beta_3 bavg+\beta_4 hrunsyr+\beta_5 rbisyr+u
+  $$
+  where $salary$ is the 1993 total salary, $years$ is years in the league, $gamesyr$ is average
+  games played per year, $bavg$ is career batting average, $hrunsyr$
+  is home runs per year, and $rbisyr$ is runs batted in per year.
+- We want to test $H_0:\beta_3 =0, \beta_4=0,\beta_5=0$. The
+  null hypothesis we test is that, once years in the league and games per year have been controlled
+  for, the statistics measuring performance (bavg, hrunsyr, and rbisyr) have no effect on
+  salary.
+- These are called **exclusion restrictions**. There are 3 such restrictions in the null ($q=3$).
+  Imposing them, we get the **restricted model**.
+- The above exclusion restrictions are an example of a set of
+  **multiple restrictions** because we are putting more than one restriction on parameters.
+- A test of multiple
+  restrictions is called a **multiple hypotheses test** or a **joint hypotheses test**.
+- $F$ statistic is given by
+  $$
+  F=\frac{(SSR_{r} - SSR_{ur})/q}{SSR_{ur}/(n-k-1)}
+  =\frac{(R^2_{ur} - R^2_r)/q}{(1-R^2_{ur})/(n-k-1)}
+  $$
+- Since R-squared from unrestricted will be at least as high as R-squared from restricted regression, $F$ statistic is always positive!
+- $F$ statistic follows an F distribution with $q$
+  degrees of freedom in the numerator and $n-(k+1)$ degrees of freedom in the denominator,
+  under the null hypothesis, and assuming that the CLM assumptions hold.
+- When computing the $F$ statistic, make sure that both unrestricted and restricted models are using the same set of observations. Any observation with missing covariates should be discarded. Pay attention to missing values! The formula treats $SSR_r$ and $SSR_{ur}$ (or $R^2_r$ and $R^2_{ur}$) as if they were computed on the same $n$.
+- **SSR** vs. **R-squared** form: When the dependent variable is the same in restricted and unrestricted models we can use both forms. When it is not, we have to use the **SSR form** of the $F$ statistic. Happily, the `f_test()` method in statsmodels handles all of this, so we do not have to bother with constructing a restricted model, computing $SSR$s manually, or checking whether the two models share the same dependent variable.
+
+```{python}
+mlb1 = woo.data("mlb1")
+```
+
+```{python}
+reg = smf.ols("np.log(salary) ~ years + gamesyr + bavg + hrunsyr + rbisyr", data=mlb1).fit()
+print(reg.summary(slim=True).tables[1])
+```
+
+Using `f_test()`, $F$ testing is as simple as:
+
+```{python}
+print(reg.f_test("bavg = 0, hrunsyr = 0, rbisyr = 0"))
+```
+
+The same test by comparing the restricted and unrestricted models:
+
+```{python}
+reg_r = smf.ols("np.log(salary) ~ years + gamesyr", data=mlb1).fit()
+anova_lm(reg_r, reg)
+```
+
+So, we reject $H_0$ at the 1% level.
+
+## $F$ test: general linear restrictions
+
+It is also possible to test for general linear restrictions apart from exclusion restrictions.
+
+- Consider the following example
+  $$
+  \log(price) = \beta_0+\beta_1\log(assess)+\beta_2\log(lotsize)+\beta_3\log(sqrft)+\beta_4\, bdrms+u
+  $$
+  where $price$ is house price, $assess$ is the assessed housing value (before the house was sold), $lotsize$ is size of the lot, in feet, $sqrft$ is square footage and finally $bdrms$ number of bedrooms.
+- Suppose we would like to test whether the assessed housing price is a rational valuation.
+  If this is the case, then a 1% change in $assess$ should be associated with a 1% change
+  in $price$ and all other factors should be not related with house price, once the assessed value has been controlled for. The rationality assumption would be
+  $$
+  H_0: \beta_1=1,\quad \beta_2=0,\quad \beta_3=0,\quad \beta_4=0
+  $$
+- The last 3 are exclusion restrictions while $\beta_1=1$ is a linear restriction
+  different from exclusion restrictions.
+- The simplest way is using `f_test()`
+
+```{python}
+hprice1 = woo.data("hprice1")
+```
+
+```{python}
+reg = smf.ols("lprice ~ lassess + llotsize + lsqrft + bdrms", data=hprice1).fit()
+print(reg.summary(slim=True).tables[1])
+```
+
+```{python}
+print(reg.f_test("lassess = 1, llotsize = 0, lsqrft = 0, bdrms = 0"))
+```
+
+So we fail to reject $H_0$ at the 5% level.

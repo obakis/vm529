@@ -1,0 +1,440 @@
+---
+title: "Descriptive statistics with Python"
+author: "Ozan Bakış"
+lang: en
+---
+
+```{python}
+#| label: setup
+import polars as pl
+
+pl.Config.set_tbl_rows(20)
+```
+
+# Loading and Preparing V-Dem Data
+
+## Loading V-Dem Data
+
+- V-Dem (Varieties of Democracy) provides *comprehensive democracy measures* for 200+ countries (1789--present).
+- We use `vdem1.parquet`, a subset of the V-Dem dataset with the variables used below.
+
+## Loading and Preparing V-Dem Data
+
+```{python}
+vdem = pl.read_parquet("../data/vdem1.parquet")  # Load the vdem dataset
+vdem0 = vdem  # keep a raw copy (named as vdem0) for safety
+vdem = (
+    vdem
+    .filter(pl.col("year") >= 1950)  # Filter to post-WWII period
+    .select("country_name", "year", "e_gdppc", "e_pop",
+            "v2x_polyarchy", "v2x_libdem", "v2x_partipdem")
+    .rename({
+        "country_name": "country",
+        "e_gdppc": "gdp_pc",
+        "e_pop": "pop",
+        "v2x_polyarchy": "dem_lev",    # Electoral democracy index
+        "v2x_libdem": "dem_lib",       # Liberal democracy index
+        "v2x_partipdem": "dem_part",   # Participatory democracy index
+    })
+)
+vdem.head(4)
+```
+
+## Creating Income and Regime Categories
+
+- We can create income groups using specified quantiles.
+  - 0--0.3: Low Income
+  - 0.3--0.8: Middle Income
+  - 0.8--1.0: High Income
+- We can create regime type categories using democracy score thresholds.
+- **Common Classification:**
+  - 0--0.1: Closed Autocracy
+  - 0.1--0.5: Electoral Autocracy
+  - 0.5--0.8: Electoral Democracy
+  - 0.8--1.0: Liberal Democracy
+
+```{python}
+q30 = pl.col("gdp_pc").quantile(0.3, interpolation="linear").over("year")
+q80 = pl.col("gdp_pc").quantile(0.8, interpolation="linear").over("year")
+vdem = vdem.with_columns(
+    income_group=pl.when(pl.col("gdp_pc").is_null()).then(pl.lit("Missing"))
+    .when(pl.col("gdp_pc") < q30).then(pl.lit("Low"))
+    .when(pl.col("gdp_pc") < q80).then(pl.lit("Middle"))
+    .otherwise(pl.lit("High")),
+    dem_group=pl.when(pl.col("dem_lev").is_null()).then(pl.lit(None, dtype=pl.String))
+    .when(pl.col("dem_lev") < 0.1).then(pl.lit("Cl. Autoc."))
+    .when(pl.col("dem_lev") < 0.5).then(pl.lit("El. Autoc."))
+    .when(pl.col("dem_lev") < 0.8).then(pl.lit("El. Democ."))
+    .otherwise(pl.lit("Lib. Democ.")),
+)
+vdem.head(4)
+```
+
+# Summaries, Ranking, and Outliers
+
+## Grouped Summary Statistics
+
+- **Measures of Central Tendency:** Mean, median characterize the "center" of democracy distributions.
+- **Measures of Dispersion:** Standard deviation, variance, range, and IQR quantify global inequality in democracy levels.
+- The "split-apply-combine" strategy is the backbone of descriptive statistics.
+- In polars, `group_by().agg()` returns an ungrouped result; `.over()` applies a function per group inside `with_columns()`.
+- A list of expressions inside `agg()` applies functions to multiple columns simultaneously.
+- **Weighted statistics:** some V-Dem variables are country-level aggregates. For population-weighted means, use `(x * pop).sum() / pop.sum()` instead of `x.mean()`.
+
+```{python}
+# Numerical summaries for democracy indices across time
+(
+    vdem
+    .filter(pl.col("year").is_in([1950, 1985, 2020]), pl.col("dem_lev").is_not_null())
+    .group_by("year", maintain_order=True)
+    .agg(
+        n_countries=pl.len(),
+        mean_dem=pl.col("dem_lev").mean(),
+        median_dem=pl.col("dem_lev").median(),
+        min_dem=pl.col("dem_lev").min(),
+        max_dem=pl.col("dem_lev").max(),
+        sd_dem=pl.col("dem_lev").std(),
+    )
+)
+```
+
+```{python}
+(
+    vdem
+    .filter(pl.col("gdp_pc").is_not_null(), pl.col("dem_lev").is_not_null())
+    .filter(pl.col("year") >= 1980)
+    .with_columns(decade=(pl.col("year") // 10) * 10)
+    .group_by("decade", maintain_order=True)
+    .agg(
+        avg_gdp_pc=pl.col("gdp_pc").mean(),
+        avg_dem_lev=pl.col("dem_lev").mean(),
+        n_obs=pl.len(),
+    )
+)
+```
+
+```{python}
+# Weighted vs. unweighted mean of dem_lev in 2019
+# (countries with missing pop are left out of the weighted mean)
+(
+    vdem
+    .filter(pl.col("year") == 2019, pl.col("dem_lev").is_not_null())
+    .select(
+        unweighted=pl.col("dem_lev").mean(),
+        weighted=(pl.col("dem_lev") * pl.col("pop")).sum()
+        / pl.col("pop").filter(pl.col("pop").is_not_null()).sum(),
+    )
+)
+```
+
+```{python}
+(
+    vdem
+    .filter(pl.col("year") == 2011, pl.col("gdp_pc").is_not_null())
+    .group_by("income_group", maintain_order=True)
+    .agg(
+        [e for c in ["gdp_pc", "dem_lev"]
+         for e in (pl.col(c).mean().alias(f"{c}_m"), pl.col(c).std().alias(f"{c}_v"))]
+        + [pl.col("country").n_unique().alias("n_countries"),
+           pl.len().alias("n_obs")]
+    )
+    .sort("gdp_pc_m")
+)
+```
+
+## Counting and Frequency Tables
+
+- `group_by().len()` is a concise shortcut for grouping and counting.
+- `n_unique()` counts unique values within a group.
+- **Application:** Count distinct countries observed per year.
+
+```{python}
+# Count distinct countries observed per year (post-1950)
+(
+    vdem
+    .filter(pl.col("dem_lev").is_not_null())
+    .group_by("year")
+    .len(name="num_countries")
+    .sort("year")
+    .head(3)
+)
+```
+
+## Arbitrary Slicing by Position within Groups
+
+- Selecting rows by **arbitrary integer positions per group** (dropping specific rows, or selecting non-contiguous indices) uses the row position within each group: `pl.int_range(pl.len()).over(group)`.
+- **Panel econometrics use case:** For example, keeping rows at specific positions per panel unit (here rows 1, 3, 7 per country; positions start at 0 in Python).
+
+```{python}
+(
+    vdem
+    .filter(pl.col("country").is_in(["Mexico", "Poland"]))
+    .sort("year")
+    .filter(pl.int_range(pl.len()).over("country").is_in([0, 2, 6]))
+    .sort("country", maintain_order=True)
+    .select("country", "year")
+)
+```
+
+## Identifying Extreme Cases with `top_k()` and `bottom_k()`
+
+- `top_k()` / `bottom_k()` extract top/bottom $n$ rows.
+- **IR Application:** Identify the highest and lowest performers to analyze hybrid regimes or consolidated democracies.
+- These are more reliable than manual ranking with sorting and row numbers.
+
+```{python}
+# Top 3 and bottom 3 countries by electoral democracy in 2019
+d2019 = vdem.filter(pl.col("year") == 2019, pl.col("dem_lev").is_not_null())
+(
+    d2019
+    .top_k(3, by="dem_lev")
+    .select("country", "dem_lev")
+    .sort("dem_lev", descending=True)
+)
+```
+
+```{python}
+(
+    d2019
+    .bottom_k(3, by="dem_lev")
+    .select("country", "dem_lev")
+    .sort("dem_lev")
+)
+```
+
+```{python}
+# Top 2 GDP per capita countries per regime type in 2019
+(
+    vdem
+    .filter(pl.col("year") == 2019, pl.col("gdp_pc").is_not_null(),
+            pl.col("dem_lev").is_not_null())
+    .sort("gdp_pc", descending=True)
+    .group_by("dem_group", maintain_order=True)
+    .head(2)
+    .select("dem_group", "country", "gdp_pc")
+    .sort(["dem_group", "gdp_pc"], descending=[False, True])
+)
+```
+
+## Outlier Detection: IQR Method (Working Example)
+
+- **IQR Method:** Values outside $[Q1 - 1.5 \times IQR, Q3 + 1.5 \times IQR]$ are flagged as outliers.
+- **Why bounded indices fail:** For polyarchy (0--1), the IQR bounds exceed the data range, so *no* country can ever be an outlier.
+- **Solution:** Use unbounded, right-skewed variables (like GDP per capita) where natural outliers exist.
+- **IR Application:** Identifying countries with extreme economic development or state capacity.
+
+```{python}
+(
+    vdem
+    .filter(pl.col("year") == 2019, pl.col("gdp_pc").is_not_null(), pl.col("gdp_pc") > 0)
+    .with_columns(
+        q1=pl.col("gdp_pc").quantile(0.25, interpolation="linear"),
+        q3=pl.col("gdp_pc").quantile(0.75, interpolation="linear"),
+    )
+    .with_columns(iqr=pl.col("q3") - pl.col("q1"))
+    .with_columns(
+        lower_bound=pl.col("q1") - 1.5 * pl.col("iqr"),
+        upper_bound=pl.col("q3") + 1.5 * pl.col("iqr"),
+    )
+    .with_columns(is_outlier=pl.col("gdp_pc") > pl.col("upper_bound"))
+    .filter(pl.col("is_outlier"))
+    .select("country", "gdp_pc", "upper_bound")
+    .sort("gdp_pc", descending=True)
+    .head(4)
+)
+```
+
+## Z-Scores and Standardization
+
+- Z-score: $z = \frac{x - \mu}{\sigma}$ measures how many standard deviations an observation is from the mean.
+- Standardization enables comparison across variables with different scales.
+- Z-scores $|z| > 2$ or $|z| > 3$ flag potential statistical outliers.
+
+```{python}
+# Compute z-scores for GDP per capita in 2019
+vdem_z = (
+    vdem
+    .filter(pl.col("year") == 2019, pl.col("gdp_pc").is_not_null())
+    .with_columns(
+        gdp_pc_z=(pl.col("gdp_pc") - pl.col("gdp_pc").mean()) / pl.col("gdp_pc").std()
+    )
+    .with_columns(extreme=pl.col("gdp_pc_z").abs() > 2)
+)
+
+# Show extreme observations
+(
+    vdem_z
+    .filter(pl.col("extreme"))
+    .select("country", "gdp_pc", "gdp_pc_z")
+    .sort("gdp_pc_z", descending=True)
+    .head(5)
+)
+```
+
+# Frequency Tables and Distributions
+
+## Regime Types: Frequency Table
+
+```{python}
+# Frequency table of regime types in 2019
+(
+    vdem
+    .filter(pl.col("year") == 2019, pl.col("dem_lev").is_not_null())
+    .group_by("dem_group")
+    .len(name="n")
+    .with_columns(percent=100 * pl.col("n") / pl.col("n").sum())
+    .sort("n", descending=True)
+)
+```
+
+## Cross Tables: Frequencies and Shares
+
+- A **cross table** (contingency table) tabulates two categorical variables simultaneously.
+- **Frequencies:** counts in each cell.
+- **Row shares:** distribution of the column variable *within* each level of the row variable.
+- **Column shares:** distribution of the row variable *within* each level of the column variable.
+- The polars pattern is `group_by().len()` followed by `.pivot()`.
+
+```{python}
+# Frequencies: income group x regime type in 2019
+counts = (
+    vdem
+    .filter(pl.col("year") == 2019)
+    .group_by("income_group", "dem_group")
+    .len(name="n")
+    .sort("income_group", "dem_group")
+)
+counts.pivot(on="dem_group", index="income_group", values="n").fill_null(0)
+```
+
+```{python}
+# Row shares: within each income group, distribution over regime types
+(
+    counts
+    .with_columns(share=(100 * pl.col("n") / pl.col("n").sum().over("income_group")).round(1))
+    .drop("n")
+    .pivot(on="dem_group", index="income_group", values="share")
+    .fill_null(0)
+)
+```
+
+```{python}
+# Column shares: within each regime type, distribution over income groups
+(
+    counts
+    .with_columns(share=(100 * pl.col("n") / pl.col("n").sum().over("dem_group")).round(1))
+    .drop("n")
+    .pivot(on="dem_group", index="income_group", values="share")
+    .fill_null(0)
+)
+```
+
+- To add row and column totals, add a row-sum column with `pl.sum_horizontal()` and append a row of column sums with `pl.concat()`.
+
+```{python}
+# Frequencies with margins
+tab = counts.pivot(on="dem_group", index="income_group", values="n").fill_null(0)
+num_cols = [c for c in tab.columns if c != "income_group"]
+tab = tab.with_columns(Sum=pl.sum_horizontal(num_cols))
+totals = tab.select(
+    pl.lit("Sum").alias("income_group"),
+    *[pl.col(c).sum() for c in num_cols + ["Sum"]],
+)
+pl.concat([tab, totals])
+```
+
+## Cross Tables with a Grouping Variable
+
+- Often we want the same cross table repeated across a third variable --- decade, year, or region.
+- With `group_by()`, simply add the grouping variable as a third key.
+- The resulting table is long; `.pivot()` reshapes it to a wide table.
+
+```{python}
+# Frequency cross table per decade
+counts_dec = (
+    vdem
+    .filter(pl.col("income_group").is_not_null(), pl.col("dem_group").is_not_null())
+    .with_columns(decade=(pl.col("year") // 10) * 10)
+    .filter(pl.col("decade").is_in([1990, 2000]))
+    .group_by("decade", "income_group", "dem_group")
+    .len(name="n")
+    .sort("decade", "income_group", "dem_group")
+)
+counts_dec.pivot(on="dem_group", index=["decade", "income_group"], values="n").fill_null(0)
+```
+
+```{python}
+# Row shares per decade: within each income group (within each decade),
+# distribution over regime types
+(
+    counts_dec
+    .with_columns(
+        share=(100 * pl.col("n") / pl.col("n").sum().over("decade", "income_group")).round(1)
+    )
+    .drop("n")
+    .pivot(on="dem_group", index=["decade", "income_group"], values="share")
+    .fill_null(0)
+    .sort("decade", "income_group")
+)
+```
+
+- **IR application:** track how the joint distribution of income and regime type has shifted across decades --- e.g., has the share of the "Low income + Liberal democracy" cell grown or shrunk?
+
+## Quantile Analysis: Distribution of Democracy
+
+- Quantiles divide data into equal-sized groups (quartiles: 4, deciles: 10, percentiles: 100).
+- Comparing quantiles reveals skewness and tail behavior.
+- **IR Application:** The 90/10 ratio measures global inequality in democracy levels.
+
+```{python}
+# Compute quantiles for democracy index in 2019
+q = lambda p: pl.col("dem_lev").quantile(p, interpolation="linear")
+(
+    vdem
+    .filter(pl.col("year") == 2019, pl.col("dem_lev").is_not_null())
+    .select(p10=q(0.10), p25=q(0.25), p50=q(0.50), p75=q(0.75), p90=q(0.90))
+    .with_columns(
+        iqr=pl.col("p75") - pl.col("p25"),
+        ratio_90_10=pl.col("p90") / pl.col("p10"),
+    )
+)
+```
+
+# Writing Functions with Polars
+
+## Writing Functions for Summaries
+
+- When writing custom wrapper functions, the column name is passed as a string and used with `pl.col()`.
+- The same function can be called in a loop over a list of column names.
+- Essential for building reusable, modular empirical pipelines.
+
+```{python}
+# Custom function to compute summary stats for any variable
+def my_summary(data, var, yr):
+    return (
+        data
+        .filter(pl.col("year") == yr, pl.col(var).is_not_null())
+        .select(
+            n=pl.len(),
+            mean_val=pl.col(var).mean(),
+            sd_val=pl.col(var).std(),
+        )
+    )
+
+# Apply the custom function to gdp_pc
+print(my_summary(vdem, "gdp_pc", 2010))
+print(my_summary(vdem, "dem_lib", 2010))
+```
+
+```{python}
+vars_to_summarize = ["gdp_pc", "dem_lib"]
+
+# The same function inside a loop
+for v in vars_to_summarize:
+    res = my_summary(vdem, v, 2010)
+    print(res)
+```
+
+# Lab
+
+The case studies for this lecture are in `lab/lab_descriptives.ipynb`.

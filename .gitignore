@@ -28,3 +28,5 @@ solutions/
 _create.sh
 _update.sh
 _my_notes.txt
+
+**/*.quarto_ipynb

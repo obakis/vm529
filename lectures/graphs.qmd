@@ -1,0 +1,585 @@
+---
+title: "Graphics with Python"
+author: "Ozan Bakış"
+lang: en
+---
+
+```{python}
+#| label: setup
+import numpy as np
+import polars as pl
+import matplotlib.pyplot as plt
+import seaborn as sns
+import seaborn.objects as so
+from scipy import stats
+
+pl.Config.set_tbl_rows(20)
+```
+
+# seaborn.objects (grammar of graphics)
+
+## seaborn.objects basics
+
+- The main function is `so.Plot`. seaborn needs a pandas DataFrame, so we pass polars data with `.to_pandas()`.
+- The key components of `so.Plot` are
+  data and the variables to be plotted (`x`, `y`, `color`, ...). These are
+  the counterparts of `ggplot()` and `aes()` in R's ggplot2.
+- The below command specifies the data and the variables to be plotted.
+
+```{python}
+#| eval: false
+so.Plot(data=my_df, x="my_x", y="my_y")
+```
+
+- However we may have many "marks" at the same time (points, lines, bars etc.)
+  The most widely used ones are
+
+  $\Rightarrow$ `so.Dot()` used for scatter plots and dot plots.
+
+  $\Rightarrow$ `so.Line()` for lines.
+
+- For adding marks (layers) to a plot we use the `.add()` method.
+- In examples below, we use the gapminder data. There are six variables:
+  country, continent, year, lifeExp (life expectancy at birth),
+  pop (total population), gdpPercap (per-capita GDP).
+- The per-capita GDP is in units of 2005 international dollars.
+
+## seaborn.objects basics
+
+First few observations:
+
+```{python}
+gm = pl.read_csv("../data/gapminder.csv")
+print(gm.head(4))
+gm = gm.rename({"country": "ctry", "continent": "contin", "year": "yr",
+                "lifeExp": "l_exp", "gdpPercap": "gdp_pc"})
+```
+
+## seaborn.objects basics
+
+```{python}
+gm_t = gm.filter(pl.col("ctry") == "Turkey")
+
+g1 = so.Plot(gm_t.to_pandas(), x="gdp_pc", y="l_exp")
+g1.show()
+```
+
+## seaborn.objects basics
+
+```{python}
+g2 = g1.add(so.Line())
+g2.show()
+```
+
+## seaborn.objects basics
+
+```{python}
+g3 = g1.add(so.Line()).add(so.Dot())
+g3.show()
+```
+
+## seaborn.objects basics
+
+```{python}
+g4 = g1.add(so.Line()).add(so.Dot()).scale(x="log")
+g4.show()
+```
+
+## seaborn.objects basics
+
+```{python}
+gm_ct = gm.filter(pl.col("ctry").is_in(["China", "Turkey"]))
+
+p_ct = so.Plot(gm_ct.to_pandas(), x="gdp_pc", y="l_exp")
+g5 = p_ct.add(so.Line())
+g5.show()
+```
+
+- Without a grouping variable the two countries are joined by a single line.
+
+## seaborn.objects basics
+
+```{python}
+## ctry is defined as group now
+p2_ct = so.Plot(gm_ct.to_pandas(), x="gdp_pc", y="l_exp", group="ctry")
+# linestyle = line type, linewidth = line width
+g6 = p2_ct.add(so.Line(linestyle="--", linewidth=1))
+g6.show()
+```
+
+## seaborn.objects basics
+
+```{python}
+# color is conditioned on country in the layer
+g7 = p2_ct.add(so.Line(linestyle="--", linewidth=1), color="ctry")
+g7.show()
+```
+
+## seaborn.objects basics
+
+```{python}
+# group and color are conditioned on country in so.Plot()
+p3_ct = so.Plot(gm_ct.to_pandas(), x="gdp_pc", y="l_exp", group="ctry", color="ctry")
+g8 = p3_ct.add(so.Line(linewidth=1))
+g8.show()
+```
+
+## seaborn.objects basics
+
+```{python}
+g12 = p3_ct.add(so.Line(linewidth=1)).add(so.Dot(pointsize=6))
+g12.show()
+```
+
+## seaborn.objects basics
+
+```{python}
+# a smooth (here quadratic) fit for each country
+g13 = p3_ct.add(so.Dot(pointsize=6)).add(so.Line(linewidth=1), so.PolyFit(order=2))
+g13.show()
+```
+
+## seaborn.objects basics
+
+```{python}
+## all countries
+p1 = so.Plot(gm.to_pandas(), x="gdp_pc", y="l_exp")
+g14 = p1.add(so.Dot()).scale(x="log")
+g14.show()
+```
+
+## seaborn.objects basics
+
+```{python}
+p3 = so.Plot(gm.to_pandas(), x="gdp_pc", y="l_exp", color="contin").scale(x="log")
+g15 = p3.add(so.Dot())
+g15.show()
+```
+
+## seaborn.objects basics
+
+```{python}
+g16 = p3.add(so.Dot(), pointsize="pop")
+g16.show()
+```
+
+## seaborn.objects basics
+
+- seaborn.objects has no box plot mark yet; we use the classic seaborn function `sns.boxplot()`.
+
+```{python}
+g17 = sns.boxplot(data=gm.to_pandas(), x="contin", y="l_exp", color="white")
+plt.show()
+```
+
+## seaborn.objects basics
+
+```{python}
+g18 = sns.boxplot(data=gm.to_pandas(), x="contin", y="l_exp", hue="contin")
+plt.show()
+```
+
+# Histograms and densities
+
+## Histograms
+
+We continue with the `gapminder` data (the `gm` copy from
+earlier) to illustrate distributions and categorical plots.
+
+```{python}
+gm2007 = gm.filter(pl.col("yr") == 2007)
+(
+    so.Plot(gm2007.to_pandas(), x="l_exp")
+    .add(so.Bars(color="steelblue", edgecolor="white"), so.Hist(bins=30))
+    .layout(size=(6, 3))
+    .show()
+)
+```
+
+## Histogram + density overlay
+
+```{python}
+(
+    so.Plot(gm2007.to_pandas(), x="l_exp")
+    .add(so.Bars(color="yellow", edgecolor="white"), so.Hist(stat="density", bins=30))
+    .add(so.Line(color="red", linewidth=1), so.KDE())
+    .show()
+)
+```
+
+## Density comparison by group
+
+```{python}
+(
+    so.Plot(gm2007.to_pandas(), x="l_exp", color="contin")
+    .add(so.Area(alpha=0.4), so.KDE(common_norm=False))
+    .show()
+)
+```
+
+# Bar charts
+
+## Bar chart of counts
+
+```{python}
+so.Plot(gm2007.to_pandas(), x="contin").add(so.Bar(color="steelblue"), so.Count()).show()
+```
+
+## Bar chart of summaries (`so.Agg`)
+
+```{python}
+mean_life = gm2007.group_by("contin").agg(mean_life=pl.col("l_exp").mean())
+ax = sns.barplot(mean_life.to_pandas(), x="contin", y="mean_life", color="steelblue")
+ax.bar_label(ax.containers[0], fmt="%.1f")
+plt.show()
+```
+
+- The same bars with seaborn.objects: `so.Plot(gm2007.to_pandas(), x="contin", y="l_exp").add(so.Bar(), so.Agg())`.
+
+## Bar charts with a grouping variable
+
+Split countries into "rich" and "poor" using the 70th percentile
+of GDP per capita in 2007.
+
+```{python}
+gm2007 = (
+    gm.filter(pl.col("yr") == 2007)
+    .with_columns(
+        rich=pl.when(pl.col("gdp_pc") > pl.col("gdp_pc").quantile(0.7, interpolation="linear"))
+        .then(pl.lit("rich"))
+        .otherwise(pl.lit("poor"))
+    )
+)
+
+# Stacked
+so.Plot(gm2007.to_pandas(), x="contin", color="rich").add(so.Bar(), so.Count(), so.Stack()).show()
+```
+
+## Bar charts with a grouping variable
+
+```{python}
+# Dodged
+so.Plot(gm2007.to_pandas(), x="contin", color="rich").add(so.Bar(), so.Count(), so.Dodge()).show()
+```
+
+## Bar charts with a grouping variable
+
+```{python}
+# Filled (share of rich within each continent)
+shares = (
+    gm2007.group_by("contin", "rich").len()
+    .with_columns(share=pl.col("len") / pl.col("len").sum().over("contin"))
+)
+so.Plot(shares.to_pandas(), x="contin", y="share", color="rich").add(so.Bar(), so.Stack()).show()
+```
+
+# Faceting
+
+## `facet` with `wrap`
+
+```{python}
+(
+    so.Plot(gm2007.to_pandas(), x="gdp_pc", y="l_exp")
+    .add(so.Dot(alpha=0.5))
+    .add(so.Line(color="red"), so.PolyFit(order=1))
+    .scale(x="log")
+    .facet(col="contin", wrap=3)
+    .show()
+)
+```
+
+## `facet` with rows and columns
+
+```{python}
+(
+    so.Plot(
+        gm.filter(pl.col("contin").is_in(["Europe", "Africa"]),
+                  pl.col("yr").is_in([1952, 2007])).to_pandas(),
+        x="gdp_pc", y="l_exp",
+    )
+    .add(so.Dot(alpha=0.5))
+    .scale(x="log")
+    .facet(row="contin", col="yr")
+    .show()
+)
+```
+
+# Annotations
+
+## Annotations and reference lines
+
+- seaborn.objects draws on a matplotlib `Axes` (`.on(ax)`); text and reference lines are added with matplotlib.
+
+```{python}
+fig, ax = plt.subplots()
+so.Plot(gm.to_pandas(), x="gdp_pc", y="l_exp").add(so.Dot(alpha=0.3)).scale(x="log").on(ax).plot()
+ax.text(60000, 40, "high income", color="blue")
+ax.axhline(gm["l_exp"].mean(), color="red", linestyle="--")
+ax.axvline(gm["gdp_pc"].mean(), color="blue")
+plt.show()
+```
+
+# Themes
+
+## Themes
+
+```{python}
+p = so.Plot(gm2007.to_pandas(), x="l_exp").add(so.Area(color="steelblue", alpha=0.5), so.KDE())
+
+p.theme(sns.axes_style("whitegrid")).show()
+```
+
+## Themes
+
+```{python}
+p.theme(sns.axes_style("white")).show()
+```
+
+## Themes
+
+```{python}
+p.theme(sns.axes_style("ticks")).show()
+```
+
+# Saving plots
+
+## Exporting seaborn.objects graphs (`.save`)
+
+```{python}
+#| eval: false
+p.save("lifeexp_density.pdf", bbox_inches="tight")
+p.save("lifeexp_density.png", dpi=300, bbox_inches="tight")
+```
+
+- `.save` infers the format from the file extension.
+- Set the figure size with `.layout(size=(width, height))` (in inches)
+  for reproducibility.
+
+# Basic graphics (matplotlib)
+
+## Load data
+
+```{python}
+gm = pl.read_csv("../data/gapminder.csv").rename(
+    {"country": "ctry", "continent": "contin", "year": "yr",
+     "lifeExp": "l_exp", "gdpPercap": "gdp_pc"})
+
+gm2007 = gm.filter(pl.col("yr") == 2007)
+```
+
+## `plot`
+
+```{python}
+x = np.log(gm2007["gdp_pc"].to_numpy())
+y = gm2007["l_exp"].to_numpy()
+b, a = np.polyfit(x, y, 1)  # slope and intercept of the OLS line
+
+fig, ax = plt.subplots()
+ax.scatter(x, y, facecolors="none", edgecolors="black")
+ax.axline((0, a), slope=b, lw=2, color="red")
+# intercept and slope
+ax.axline((0, 20), slope=5, lw=2, color="blue")
+# horizontal line, vertical line
+ax.axhline(60, lw=2, color="purple")
+ax.axvline(8, lw=2, color="purple")
+ax.set_xlabel("log(gdp_pc)")
+ax.set_ylabel("l_exp")
+plt.show()
+```
+
+## `hist`
+
+```{python}
+fig, ax = plt.subplots()
+ax.hist(y, density=True, edgecolor="black", color="white")
+# See also: density=False
+grid = np.linspace(y.min(), y.max(), 200)
+ax.plot(grid, stats.gaussian_kde(y)(grid), color="red", lw=2)
+m, sd = y.mean(), y.std(ddof=1)
+ax.plot(grid, stats.norm.pdf(grid, m, sd), color="blue", lw=2)
+plt.show()
+```
+
+## `bar`
+
+```{python}
+tab = gm2007.group_by("contin").len().sort("contin")
+fig, ax = plt.subplots()
+ax.bar(tab["contin"], tab["len"], color="#36648B")  # skyblue4
+plt.show()
+```
+
+## `pie`
+
+```{python}
+fig, ax = plt.subplots()
+ax.pie(tab["len"], labels=tab["contin"])
+plt.show()
+```
+
+## `boxplot`
+
+```{python}
+groups = gm2007.partition_by("contin", as_dict=True, maintain_order=False)
+names = sorted(k[0] for k in groups)
+fig, ax = plt.subplots()
+ax.boxplot([groups[(n,)]["l_exp"].to_numpy() for n in names], tick_labels=names)
+ax.set_title("Life expectancy by continent")
+plt.show()
+```
+
+## `qqplot`
+
+```{python}
+a_life = np.sort(gm2007.filter(pl.col("contin") == "Africa")["l_exp"].to_numpy())
+e_life = np.sort(gm2007.filter(pl.col("contin") == "Europe")["l_exp"].to_numpy())
+# R's qqplot compares quantiles; with unequal sizes we use the quantiles of the larger sample
+probs = (np.arange(1, len(e_life) + 1) - 0.5) / len(e_life)
+a_q = np.quantile(a_life, probs)
+rng = (y.min(), y.max())
+fig, ax = plt.subplots()
+ax.scatter(a_q, e_life, facecolors="none", edgecolors="black")
+ax.set_xlim(rng)
+ax.set_ylim(rng)
+ax.set_xlabel("Africa")
+ax.set_ylabel("Europe")
+ax.axline((0, 0), slope=1, lw=2, color="red")
+plt.show()
+```
+
+# Customization
+
+## Graphical parameters
+
+**Modifications:** `ax.plot` and the other plotting methods have many arguments, including
+
+- `marker`, `linestyle`: points (`"o"`), lines (`"-"`), both, or stair steps (`ax.step`).
+- `ax.set_title()`, `ax.set_xlabel()`, `ax.set_ylabel()`: modify title and axis labels.
+- `color`: set color(s).
+- `ax.set_xlim()`, `ax.set_ylim()`: adjust plotting ranges.
+- `marker`: modify the plotting character for points.
+- `markersize`: size of points.
+- `linestyle`, `linewidth` (`ls`, `lw`): line type and width.
+- `fontsize`: size of labels, axis ticks, etc.
+
+## Graphical parameters
+
+| Argument / method | Description |
+|---|---|
+| `ax.set_axis_off()` | do not draw axes |
+| `fig.set_facecolor()` | background color |
+| `markersize`, `s` | size of a point or symbol |
+| `color` | color |
+| `ax.tick_params(labelrotation=)` | orientation of axis labels |
+| `linestyle, linewidth` | line type and line width |
+| `ax.set_title(), fig.suptitle()` | title and subtitle |
+| `fig.subplots_adjust()` | size of margins |
+| `plt.subplots(nrows, ncols)` | layout for several graphs on a plot |
+| `marker` | plotting symbol |
+| `ax.plot`, `ax.scatter`, `ax.step` | types (see text) |
+| `ax.set_xlabel(), ax.set_ylabel()` | axis labels |
+| `ax.set_xlim(), ax.set_ylim()` | axis ranges |
+| `ax.set_xscale("log")`, `ax.set_yscale("log")` | logarithmic scales |
+
+## `text` and `lines`
+
+```{python}
+from scipy.interpolate import make_interp_spline
+
+rng = np.random.default_rng(12)
+x = np.arange(6)
+y = rng.permutation(6) + 1
+xs = np.linspace(0, 5, 100)
+
+fig, ax = plt.subplots()
+ax.plot(x, y, color="red", lw=2, marker="o", markersize=8, label="y")
+ax.set_title("A customized graph")
+ax.text(3.0, 5.0, "Some text", ha="right")
+ax.plot(xs, make_interp_spline(x, y)(xs), color="blue", lw=2, label="spline")
+ax.legend(loc="upper left")
+plt.show()
+```
+
+## Mathematical annotation of plots
+
+**Overview:** matplotlib's *mathtext* (text between `$...$`).
+
+**Syntax:** LaTeX.
+
+**Illustration:** Let us plot the following function for $-4 \leq x \leq 4$.
+$$
+f(x) = \frac{x^2-2x}{10}
+$$
+
+## Mathematical annotation of plots
+
+```{python}
+#| fig-width: 8
+#| fig-height: 4
+x = np.linspace(-4, 4, 200)
+fig, ax = plt.subplots(figsize=(8, 4))
+ax.plot(x, (x**2 - 2 * x) / 10, color="red", lw=3)
+ax.set_title("A custom function")
+ax.text(2.0, 2.0, r"$f(x) = \frac{x^2-2x}{10}$", fontsize=14, ha="left")
+# ha / va: horizontal and vertical alignment relative to the coordinates
+plt.show()
+```
+
+## Double Y axes
+
+```{python}
+#| fig-width: 5
+#| fig-height: 4
+rng = np.random.default_rng(1)
+x = np.arange(2001, 2006)
+y1 = rng.normal(10, 1, 5)
+y2 = rng.normal(20, 2, 5)
+fig, ax = plt.subplots(figsize=(5, 4))
+l1 = ax.plot(x, y1, color="red", lw=2, label="y1")
+ax2 = ax.twinx()  # second y axis on the right
+l2 = ax2.plot(x, y2, color="blue", lw=2, label="y2")
+ax2.set_ylabel("y2")
+ax.set_xticks(x)
+ax.legend(handles=l1 + l2, loc="upper left")
+plt.show()
+```
+
+# Exporting graphics
+
+## Exporting graphics
+
+We can save graphics in various formats including
+`PDF, PS, EPS, PNG, JPG, SVG`. In matplotlib we save the figure object
+with `fig.savefig()`; the format is inferred from the file extension.
+For instance a `PDF` graphic may be created by
+
+```{python}
+#| eval: false
+fig, ax = plt.subplots(figsize=(6, 5))
+ax.scatter(np.arange(1, 21), np.arange(1, 21), s=80,
+           c=np.arange(20), cmap="tab20", marker="o")
+fig.savefig("myfile.pdf")
+plt.close(fig)
+```
+
+**Details:**
+
+- Creates the PDF file `myfile.pdf` in the current working directory.
+- Contains the graphic generated by the `scatter` call.
+- The plot illustrates a few graphical parameters: 20 points in double size
+  and different colors (from a color map).
+
+## Exporting graphics
+
+**Other options:**
+
+```{python}
+#| eval: false
+fig.savefig("myfile.pdf")   # pdf file
+fig.savefig("myfile.svg")   # svg file
+fig.savefig("myfile.png", dpi=300)  # png file
+fig.savefig("myfile.jpg")   # jpeg file
+fig.savefig("myfile.eps")   # postscript file
+```
+
+**Alternatively:** `plt.savefig()` saves the current figure.

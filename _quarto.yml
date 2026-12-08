@@ -11,10 +11,11 @@ project:
     - test/
     - references/
     - syllabus_tr.pdf
-    - setup_python.txt
-    - setup_python.ps1  
+    - notes_setup.txt
+    - notes_workflow.txt
+    - notes_editor.txt
+    - setup_python.ps1
     - setup_python.sh
-    - jupyter_quarto_workflow.txt
     - pyproject.toml
     - uv.lock
 

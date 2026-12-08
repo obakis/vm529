@@ -1,0 +1,328 @@
+---
+title: "Seasonal adjustment and forecasting"
+author: "Ozan Bakış"
+lang: en
+---
+
+```{python}
+#| label: setup
+import numpy as np
+import polars as pl
+import matplotlib.pyplot as plt
+import seaborn as sns
+import patsy
+import statsmodels.api as sm
+import statsmodels.formula.api as smf
+from statsmodels.tsa.seasonal import seasonal_decompose
+from statsmodels.tsa.holtwinters import ExponentialSmoothing
+
+pl.Config.set_tbl_rows(20)
+```
+
+## Forecasting through seasonal adjustment
+
+TS components:
+
+- **trend-cycle:** "Trend" is long-term direction while
+  "cycle" refers to deviation from trend due to other factors that
+  are not of fixed period. Length of the current cycle is unknown.
+  Standard models (of exponential smoothing) allow for seasonality (not cyclicity).
+  This is why cycle component is "within" trend component in the
+  standard TS decompositions.
+  Under certain conditions ARIMA models allow for both cyclic and
+  seasonal behavior, but we will follow the standard approach.
+
+- **seasonal:** deviation from trend due to seasonal factors.
+  Seasonality is always of a fixed and known period. Periodicity in
+  hours of the day, days of the week, weeks of the month,
+  months/quarters of the year...
+- **remainder:** Residual part.
+
+- There are 2 alternative models that can be used for TS decomposition:
+  additive vs. multiplicative:
+  $$
+  y_{t} =  TC_{t} + S_{t} + E_{t} \quad\text{vs}\quad y_{t} = TC_{t} \times S_{t} \times E_{t}
+  $$
+  where TC: trend-cycle, S: seasonal and E: remainder.
+
+- **Seasonally adjusted data:** By removing the seasonal part from the
+  original TS data we get seasonally adjusted data, i.e. $y_{t}-S_{t}$ or
+  $y_{t}/S_{t}$ according to the model used for decomposition.
+
+- Since seasonally adjusted data contain both "trend-cycle" and "remainder"
+  components, they are not smooth and they may show high
+  variability. For a change in the structure of the economy one should
+  look at the trend-cycle component rather than seasonally adjusted data.
+  For the remaining slides, we will use "trend" as short form of "trend-cycle".
+- **Remark:** Weekly and daily data need some special care because of
+  the underlying irregular pattern in the data.
+
+- Let us begin by plotting monthly electricity consumption in Turkey from Jan 2010
+  and December 2017.
+
+- Create a time series (pandas `Series` with a monthly date index) using electricity consumption data and plot it
+
+```{python}
+eldf = pl.read_csv("../data/elektrik_df.csv")
+print(eldf.head(3))
+# a monthly date column plays the role of R's ts object
+eldf = eldf.with_columns(date=pl.date(pl.col("year"), pl.col("month"), 1))
+el = eldf.to_pandas().set_index("date")["el"].asfreq("MS")  # el is a pandas time series now!
+```
+
+```{python}
+fig, ax = plt.subplots(figsize=(8, 4))
+ax.plot(el.index, el, marker="o", markersize=3)
+ax.set_title("electricity consumption in Turkey: 01.2010 - 12.2017")
+plt.show()
+```
+
+- By looking at the plot, we see that there is not only a trend but also
+  a clear seasonal pattern.
+- But, how to decompose the original series
+  into "trend", "seasonal" and "residual" components?
+
+- There are two functions for TS decomposition in `statsmodels`: `seasonal_decompose`
+  and `STL`. The former provides basic functionality using MAs while the latter is
+  more sophisticated and relies on loess smoothing (STL is an acronym for "Seasonal and Trend decomposition using Loess").
+- Both of these decomposition methods allow us to compute both "seasonal effects" and "seasonally
+  adjusted" series.
+
+- The basic one is the `seasonal_decompose` function.
+
+```{python}
+el_dec = seasonal_decompose(el, model="additive")
+el_dec.plot()
+plt.show()
+```
+
+- Seasonally adjusted data can be obtained by subtracting the estimated
+  seasonal component from the original data.
+
+```{python}
+el_sa = el - el_dec.seasonal
+fig, ax = plt.subplots(figsize=(8, 4))
+ax.plot(el.index, el, color="black", lw=2)
+ax.plot(el_sa.index, el_sa, color="red", lw=2)
+ax.set_title("raw (black) and seasonally adjusted (red) series")
+plt.show()
+```
+
+```{python}
+fig, ax = plt.subplots(figsize=(8, 4))
+ax.plot(el_dec.seasonal.index, el_dec.seasonal, color="red", lw=2)
+ax.set_title("seasonal effects")
+plt.show()
+```
+
+- But what is going on behind the scenes? To understand it, let us try to get seasonal effects
+  manually. For this we will use again the OLS regression where we computed a linear trend.
+  In reality, the underlying trend is almost never linear. But, this illustrates the idea.
+
+```{python}
+print(eldf.tail(3))
+eldf = eldf.with_row_index("tr", offset=1)
+print(eldf.head(3))
+reg_t = smf.ols("el ~ tr", data=eldf.to_pandas()).fit()
+print(reg_t.summary2().tables[1])
+### get fitted values as a time series
+fit_el = reg_t.fittedvalues.set_axis(el.index)
+```
+
+```{python}
+fig, ax = plt.subplots(figsize=(8, 4))
+ax.plot(el.index, el, marker="o", markersize=3)
+ax.plot(fit_el.index, fit_el, color="red", lw=2)
+ax.set_title("electricity cons.: 2010-2017")
+plt.show()
+```
+
+- First, we will get residuals (detrended data) from this regression.
+
+```{python}
+eldf = eldf.with_columns(resid=pl.Series(reg_t.resid.to_numpy()))
+fig, ax = plt.subplots(figsize=(8, 4))
+ax.plot(eldf["tr"], eldf["resid"], marker="o", markersize=3)
+ax.set_title("residuals from linear trend model")
+plt.show()
+```
+
+- Then, we will find the mean value of "residuals" for each month (optionally, we will normalize these mean values so that their mean is zero).
+- For computing mean values for each month we will
+  use again a simple regression
+
+```{python}
+# eldf.group_by("month").agg(pl.col("resid").mean())
+reg_r = smf.ols("resid ~ C(month)", data=eldf.to_pandas()).fit()
+print(reg_r.summary2().tables[1])
+eldf = eldf.with_columns(mon_ef=pl.Series(reg_r.fittedvalues.to_numpy()))
+# eldf = eldf.with_columns(mon_ef=pl.col("mon_ef") - pl.col("mon_ef").mean())  # optional step
+eldf.head(16)
+```
+
+- Subtracting these monthly averages from the original series will yield the
+  seasonally adjusted series.
+
+```{python}
+el_sa2 = (eldf["el"] - eldf["mon_ef"]).to_pandas().set_axis(el.index)
+```
+
+- Comparing the "manual way" with the `seasonal_decompose` function we see almost no differences
+
+```{python}
+fig, ax = plt.subplots(figsize=(8, 4))
+ax.plot(el_sa.index, el_sa, color="black", lw=2)
+ax.plot(el_sa2.index, el_sa2, color="red", lw=2)
+plt.show()
+```
+
+## Forecasting electricity consumption
+
+- TS decomposition can also be used for forecasting. To forecast a time series,
+  we separately forecast the seasonal component, and the trend/cycle component.
+- In the simplest version, we assume that the seasonal component is unchanging.
+
+- How to make predictions with seasonal data? The idea is to use trend + seasonal effects.
+- Let us use data from 2010 to 2016 to predict year 2017 (last 12 months).
+
+```{python}
+eldf = pl.read_csv("../data/elektrik_df.csv")
+eldf2 = eldf.filter(pl.col("year") != 2017).with_row_index("tr", offset=1)
+print(eldf2.tail(3))
+reg_t = smf.ols("el ~ tr", data=eldf2.to_pandas()).fit()
+eldf2 = eldf2.with_columns(resid=pl.Series(reg_t.resid.to_numpy()))
+reg_r = smf.ols("resid ~ C(month)", data=eldf2.to_pandas()).fit()
+
+pred_tr = reg_t.predict(pl.DataFrame({"tr": range(85, 97)}).to_pandas())
+pred_r = reg_r.predict(pl.DataFrame({"month": range(1, 13)}).to_pandas())
+
+idx17 = el.index[el.index.year == 2017]
+el_fct = (pred_tr + pred_r).set_axis(idx17)
+```
+
+```{python}
+el15 = el[el.index.year >= 2015]  # get last 3 years of original data
+fig, ax = plt.subplots(figsize=(10, 4))
+ax.plot(el15.index, el15, color="black", lw=2)
+ax.plot(el_fct.index, el_fct, color="red", lw=2)  # compare fct with observed val.
+plt.show()
+```
+
+- The question is how is this successful compared to the famous exponential smoothing methods
+  such as Holt-Winters? Let us check...
+
+```{python}
+el2 = el[el.index.year <= 2016]  # use data between 2010 Jan - 2016 Dec.
+hw = ExponentialSmoothing(el2, trend="add", seasonal="add",
+                          seasonal_periods=12).fit(smoothing_seasonal=1.0)
+# additive trend and seasonal effects; the seasonal parameter is fixed at 1,
+# as gamma=TRUE in R's HoltWinters (leave it out to estimate it)
+el_fct_hw = hw.forecast(12)  # 12 is the # of periods to forecast
+fig, ax = plt.subplots(figsize=(10, 4))
+ax.plot(el15.index, el15, color="black", lw=2)
+ax.plot(el_fct.index, el_fct, color="red", lw=2)
+ax.plot(el_fct_hw.index, el_fct_hw, color="blue", lw=2)
+plt.show()
+```
+
+- The mean squared error (MSE) of an estimator is the average squared difference between the estimated values and the observed value. The formula for the MSE is
+  $$
+  \operatorname {MSE} =\frac {1}{n}\sum_{i=1}^{n}\left(y_i-\hat {y}_i\right)^{2}
+  $$
+- The mean absolute error (MAE) of an estimator is the average absolute difference between the estimated values and the observed value. The formula for the MAE is
+  $$
+  \operatorname {MAE} =\frac {1}{n}\sum_{i=1}^{n}\left | y_i-\hat {y}_i\right |
+  $$
+
+- The mean absolute percentage error (MAPE) is the ratio of the absolute difference between the estimated values and the observed value to the observed value.
+  $$
+  \operatorname {MAPE} =\frac {1}{n}\sum_{i=1}^{n}\left | \frac{y_i-\hat {y}_i}{y_i}\right |
+  $$
+
+  Applying these formulas to the above forecasts:
+
+```{python}
+def MSE(y, yhat):
+    return np.sum((y - yhat) ** 2) / len(y)
+
+def MAE(y, yhat):
+    return np.mean(np.abs(y - yhat))
+
+def MAPE(y, yhat):
+    return 100 * np.mean(np.abs(y - yhat) / y)
+
+el_obs = el[el.index.year == 2017].to_numpy()
+fct, fct_hw = el_fct.to_numpy(), el_fct_hw.to_numpy()
+e1 = MSE(y=el_obs, yhat=fct)
+e2 = MSE(y=el_obs, yhat=fct_hw)
+print(e1, e2, e1 / e2)
+e1 = MAE(y=el_obs, yhat=fct)
+e2 = MAE(y=el_obs, yhat=fct_hw)
+print(e1, e2, e1 / e2)
+e1 = MAPE(y=el_obs, yhat=fct)
+e2 = MAPE(y=el_obs, yhat=fct_hw)
+print(e1, e2)
+```
+
+## Forecasting election results
+
+- On 14 May 2023, like most citizens I was waiting for the results of the presidential election.
+- Since the results are learned slowly, it was not certain whether one of candidates could win the election in the first round (get more than 50 % threshold).
+
+- While waiting for the preliminary results which were available towards midnight, I conducted a forecasting exercise:
+
+```{python}
+df = pl.read_csv("../data/ballot14may23.csv")
+df = df.with_columns(
+    rte1=pl.when(pl.int_range(pl.len()) < 15).then(pl.col("rte"))  # first 15 obs.
+)
+print(df.tail())
+
+fig, ax = plt.subplots()
+ax.scatter(df["ballot_open"], df["rte"], facecolors="none", edgecolors="black")
+ax.scatter(df["ballot_open"], df["rte1"], color="blue")
+ax.set_ylim(45, 60)
+plt.show()
+```
+
+```{python}
+d15 = df.head(15).to_pandas()
+reg = smf.ols("rte1 ~ ballot_open + I(ballot_open**2)", data=d15).fit()
+print(reg.summary())
+ac = np.arange(50, 101, 5)
+p1 = reg.predict(pl.DataFrame({"ballot_open": ac}).to_pandas())
+print(p1.round(1).to_numpy())
+fig, ax = plt.subplots()
+ax.scatter(df["ballot_open"], df["rte"], facecolors="none", edgecolors="black")
+ax.scatter(df["ballot_open"], df["rte1"], color="blue")
+ax.scatter(ac, p1, color="red")
+ax.set_ylim(45, 60)
+plt.show()
+```
+
+```{python}
+# cubic regression splines with k basis functions (no penalty)
+def cr_predict(x, y, k, xnew):
+    X = patsy.dmatrix(f"cr(x, df={k})", {"x": x}, return_type="dataframe")
+    fit = sm.OLS(y, X).fit()
+    Xnew = patsy.build_design_matrices([X.design_info], {"x": xnew})[0]
+    return fit.predict(Xnew)
+
+x15, y15 = d15["ballot_open"].to_numpy(), d15["rte1"].to_numpy()
+p2 = cr_predict(x15, y15, 3, ac)
+p3 = cr_predict(x15, y15, 4, ac)
+p4 = cr_predict(x15, y15, 5, ac)
+```
+
+```{python}
+fig, ax = plt.subplots()
+ax.scatter(df["ballot_open"], df["rte"], color="black")
+ax.scatter(df["ballot_open"], df["rte1"], color="blue")
+ax.plot(ac, p1, lw=2, color="blue")
+ax.plot(ac, p2, lw=2, color="red")
+ax.plot(ac, p3, lw=2, color="black")
+ax.plot(ac, p4, lw=2, color="purple")
+ax.set_ylim(45, 60)
+plt.show()
+```
+
