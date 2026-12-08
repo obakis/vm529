@@ -1,0 +1,376 @@
+---
+title: "Binary Response Models: LPM, Logit and Probit"
+author: "Ozan Bakış"
+lang: en
+---
+
+```{python}
+#| label: setup
+import numpy as np
+import polars as pl
+import matplotlib.pyplot as plt
+import seaborn as sns
+import statsmodels.formula.api as smf
+import wooldridge as woo
+
+pl.Config.set_tbl_rows(20)
+```
+
+# Binary Outcomes and Partial Effects
+
+## What Are We Modeling?
+
+- Many economic outcomes are qualitative/binary: $y \in \{0,1\}$
+  - In labor force vs. out
+  - Arrested vs. not arrested
+  - Enrolled in 401(k) vs. not
+  - Mortgage denied vs. approved
+
+- We cannot predict $y$ exactly. The most we can model is the **response probability**:
+  $$
+  P(y=1 \mid \mathbf{x}) = p(\mathbf{x})
+  $$
+- **Key fact for binary variables:**
+  $$
+  E(y \mid \mathbf{x}) = P(y=1 \mid \mathbf{x}) = p(\mathbf{x})
+  $$
+- *Translation:* The expected value of a 0/1 variable *is* the probability of a "1".
+- Since $P(y=0 \mid \mathbf{x}) = 1 - p(\mathbf{x})$, modeling $p(\mathbf{x})$ is sufficient.
+- A limited dependent variable (LDV) is broadly defined as a dependent variable whose range of values is restricted. Binary $y$ is the most common case; corner solutions and nonnegative integer values (counts) are two other cases, not covered here.
+
+## Partial Effects: Continuous vs. Discrete
+
+- We want to know how $x_j$ changes the probability of success.
+- **Continuous $x_j$:** Use the partial derivative
+  $$
+  \frac{\partial p(\mathbf{x})}{\partial x_j}
+  $$
+- **Discrete/Binary $x_j$:** Look at the change in probability holding other covariates fixed:
+  $$
+  p(x_1, \dots, x_{K-1}, 1) - p(x_1, \dots, x_{K-1}, 0)
+  $$
+- *Example:* If $x_K = \text{train}$ (job training), this difference measures the effect of training on employment probability, evaluated at specific values of other controls.
+- **Problem:** In nonlinear models, this effect depends on $\mathbf{x}$. We need a single summary number for reporting.
+
+## Summarizing Effects: APE vs. PEA
+
+- **PEA (Partial Effect at the Average):** Evaluate at $\bar{\mathbf{x}}$
+  $$
+  \text{PEA}_j = \left. \frac{\partial p(\mathbf{x})}{\partial x_j} \right|_{\mathbf{x} = \bar{\mathbf{x}}}
+  $$
+  - Problem: $\bar{\mathbf{x}}$ may not represent a real person (e.g., 0.43 kids, 50% male)
+
+- **APE (Average Partial Effect):** Average individual effects across the sample
+  $$
+  \widehat{APE}_j = \frac{1}{n} \sum_{i=1}^n \frac{\partial p(\mathbf{x}_i)}{\partial x_j}
+  $$
+  - For binary $x_K$: $\widehat{APE}_K = \frac{1}{n} \sum_{i=1}^n \left[ p(\mathbf{x}_{i(K)},1) - p(\mathbf{x}_{i(K)},0) \right]$
+  - More policy-relevant: captures heterogeneity in $\mathbf{x}$
+
+- **Key takeaway:** In nonlinear models, $E[f(\mathbf{x})] \neq f(E[\mathbf{x}])$. APE and PEA will differ. **Always prefer APE.**
+
+# Linear Probability Model (LPM)
+
+## The Linear Probability Model
+
+- Apply standard OLS to binary $y$:
+  $$
+  y = \beta_0 + \beta_1 x_1 + \dots + \beta_k x_k + u
+  $$
+- Taking expectations conditional on $\mathbf{x}$:
+  $$
+  E(y \mid \mathbf{x}) = \beta_0 + \beta_1 x_1 + \dots + \beta_k x_k
+  $$
+- Since $E(y \mid \mathbf{x}) = P(y=1 \mid \mathbf{x})$, the LPM implies:
+  $$
+  P(y=1 \mid \mathbf{x}) = \beta_0 + \beta_1 x_1 + \dots + \beta_k x_k
+  $$
+- **Interpretation:** $\beta_j = \Delta P(y=1 \mid \mathbf{x})$ when $\Delta x_j = 1$, ceteris paribus.
+- $\hat{\beta}_j$ is directly measured in **percentage points**.
+- *Example:* If $\hat{\beta}_{\text{educ}} = 0.035$, one extra year of schooling increases the probability of success by 3.5 percentage points.
+
+## LPM Example: Mortgage Denial (HMDA)
+
+Assessing whether an applicant's mortgage application has been accepted (`deny = no`) or denied (`deny = yes`) depends on `pirat`, the size of the anticipated total monthly loan payments relative to the applicant's income.
+
+```{python}
+hmda = pl.read_csv("../data/hmda.csv")
+print(hmda.head(3))
+hmda = hmda.with_columns(deny=(pl.col("deny") == "yes").cast(pl.Int64))
+hmda_pd = hmda.to_pandas()
+# simple linear probability model
+lpm = smf.ols("deny ~ pirat", data=hmda_pd).fit()
+lpm.summary2().tables[1]
+```
+
+A 1 percentage point increase in `pirat` leads to an increase in the probability of a loan denial by `{python} f"{lpm.params['pirat']:.3f}"` $\times 0.01 \approx$ `{python} f"{lpm.params['pirat']:.1f}"` percentage points.
+
+```{python}
+fig, ax = plt.subplots(figsize=(7, 4))
+sns.regplot(data=hmda_pd, x="pirat", y="deny", ci=None, ax=ax,
+            scatter_kws={"s": 10, "color": "black"})
+ax.text(2, 0, "mortgage approved", color="green", ha="center", va="bottom")
+ax.text(2, 1, "mortgage denied", color="red", ha="center", va="top")
+ax.set_xlabel("P/I ratio")
+ax.set_ylabel("Deny")
+plt.show()
+```
+
+Now add race to the model:
+
+```{python}
+hmda = hmda.rename({"afam": "black"})
+hmda_pd = hmda.to_pandas()
+lpm2 = smf.ols("deny ~ pirat + black", data=hmda_pd).fit()
+lpm2.summary2().tables[1]
+```
+
+- The coefficient on `black` is positive and statistically significant. Holding the P/I ratio constant, being Black increases the probability of a mortgage denial by almost `{python} f"{100 * lpm2.params['black[T.yes]']:.0f}"` percentage points.
+- Even if this finding is compatible with racial discrimination, the result may also reflect **omitted variable bias**. Black applicants may differ in other dimensions (credit history, earning potential) that are correlated with denial.
+
+# Shortcomings of the LPM
+
+## LPM Shortcoming 1: Fitted Values Outside $[0,1]$
+
+- OLS makes no guarantee that $0 \leq \hat{y}_i \leq 1$
+- In MROZ: 16 predicted probabilities $<0$, 17 predicted $>1$ (33/753 total)
+- **Why it matters:** Probabilities outside $[0,1]$ are nonsensical for prediction.
+- **Why it's often okay:** We usually care about *partial effects*, not individual predictions. The LPM approximates the true probability well in the middle of the $\mathbf{x}$ distribution.
+- Extrapolating to extreme $\mathbf{x}$ values is dangerous in any linear model.
+
+## LPM Shortcomings 2 and 3: Constant Effects and Heteroskedasticity
+
+- **Constant marginal effects:** LPM says $\Delta P(y=1) = \beta_j \Delta x_j$ everywhere.
+  - But probabilities must flatten near 0 or 1
+  - In MROZ, a woman with high baseline probability could get $\hat{p} > 1$ if education increases
+
+- **Built-in heteroskedasticity:**
+  $$
+  \text{Var}(y \mid \mathbf{x}) = p(\mathbf{x})[1-p(\mathbf{x})] = (\mathbf{x}\beta)(1-\mathbf{x}\beta)
+  $$
+- MLR.5 (homoskedasticity) *must* fail. Usual OLS $t$ and $F$ statistics are technically invalid.
+- **Good news:** With robust SEs, LPM inference is usually reliable in practice. LPM remains a useful baseline.
+
+## Goodness of Fit: Percent Correctly Predicted
+
+- $R^2$ is hard to interpret for binary outcomes. Use prediction accuracy instead.
+- Define a binary predictor using a threshold:
+  $$
+  \tilde{y}_i = \begin{cases} 1 & \text{if } \hat{y}_i \geq 0.5 \\ 0 & \text{if } \hat{y}_i < 0.5 \end{cases}
+  $$
+- Build a **confusion matrix** (tabulate actual $y$ vs predicted $\tilde{y}$)
+- Compute overall % correct: $\frac{\text{TP} + \text{TN}}{n}$
+- **Warning:** If 80% of sample is $y=0$, a model that always predicts 0 gets 80% accuracy but is useless for the minority class.
+- Report accuracy *by outcome* (sensitivity vs specificity), not just overall.
+
+# Logit and Probit
+
+## Nonlinear Functional Forms
+
+- General model: $P(y=1 \mid \mathbf{x}) = G(\mathbf{x}\beta)$, where $G(\cdot) \in (0,1)$
+- Typically $G(\cdot)$ is a CDF with density $g(\cdot)$:
+  $$
+  \text{Logit: } \Lambda(z) = \frac{e^z}{1+e^z}, \quad g(z) = \frac{e^z}{(1+e^z)^2}
+  $$
+  $$
+  \text{Probit: } \Phi(z) = \int_{-\infty}^z \frac{1}{\sqrt{2\pi}} e^{-u^2/2} du, \quad g(z) = \phi(z)
+  $$
+- Both are S-shaped, strictly increasing, and bound predictions to $(0,1)$.
+- Estimated by Maximum Likelihood. Modern software converges instantly.
+- **Interpretation:** Raw $\beta_j$ measure changes in the *index* $z = \mathbf{x}\beta$, *not* in probability. Never compare raw coefficients across LPM/Logit/Probit.
+
+## Latent Variable Derivation
+
+- Both logit and probit can be derived from an underlying latent variable model. Let $y^*$ be the unobserved propensity:
+  $$
+  y^* = \beta_0 + \mathbf{x}\beta + u, \qquad y = 1[y^* > 0]
+  $$
+- $1[\cdot]$ is the indicator function. We assume $u$ is independent of $\mathbf{x}$ and has either:
+  - the standard logistic distribution (logit), or
+  - the standard normal distribution (probit).
+
+- Then
+  $$
+  P(y=1 \mid \mathbf{x}) = G(\beta_0 + \mathbf{x}\beta)
+  $$
+- Since $E(y \mid \mathbf{x})$ is nonlinear in $\mathbf{x}$, OLS cannot estimate $\beta$ consistently. We use Maximum Likelihood (MLE).
+- Under the classical linear model assumptions, OLS coincides with MLE. For LDVs, we must use MLE. The MLE automatically accounts for the heteroskedasticity in $\text{Var}(y\mid \mathbf{x})$.
+- The log-likelihood for observation $i$ is
+  $$
+  \ell_i(\beta) = y_i \log G(\beta_0 + \mathbf{x}\beta) + (1-y_i)\log\left[1-G(\beta_0+\mathbf{x}\beta)\right]
+  $$
+  and the sample log-likelihood is $\mathcal{L}(\beta) = \sum_{i=1}^n \ell_i(\beta)$.
+
+## Logit: The Odds and Log-Odds Interpretation
+
+- The *odds* of an event are the probability of the event divided by the probability of it not occurring. With $p(\mathbf{x}) \equiv P(y=1 \mid \mathbf{x})$:
+  $$
+  \text{odds} = \frac{p(\mathbf{x})}{1-p(\mathbf{x})} = \exp(\beta_0 + \mathbf{x}\beta)
+  $$
+- Taking logs:
+  $$
+  \log\left(\frac{p(\mathbf{x})}{1-p(\mathbf{x})}\right) = \beta_0 + \mathbf{x}\beta
+  $$
+  The left side is the *log-odds* or *logit*. It maps probabilities from $(0,1)$ to the whole real line.
+- **Interpretation in logit:**
+  - $\beta_j$ = change in log-odds for a one-unit increase in $x_j$.
+  - $\exp(\beta_j)$ = multiplicative change in odds. If $\exp(\beta_j) = 1.5$, a one-unit increase in $x_j$ multiplies the odds by 1.5 (a 50% increase).
+
+- **Practical note:** A one-percentage-point increase in $x_j$ (i.e., $\Delta x_j = 0.01$) changes log-odds by $0.01\,\beta_j$, giving odds ratio $\exp(0.01\,\beta_j)$.
+
+## Partial Effects in Logit/Probit
+
+- By the chain rule, for continuous $x_j$:
+  $$
+  \frac{\partial p(\mathbf{x})}{\partial x_j} = \beta_j \cdot g(\mathbf{x}\beta)
+  $$
+- $g(z)$ is bell-shaped, maximized at $z=0$:
+  - Probit: $\max g(z) \approx 0.4$
+  - Logit: $\max g(z) = 0.25$
+
+- **Intuition:** The effect of $x_j$ is largest when $P(y=1) \approx 0.5$. It shrinks toward 0 as probability approaches 0 or 1.
+- For two continuous variables, the *ratio* of partial effects is constant:
+  $$
+  \frac{\partial p/\partial x_j}{\partial p/\partial x_h} = \frac{\beta_j}{\beta_h}
+  $$
+- But magnitudes require evaluating $g(\mathbf{x}\beta)$. Hence the need for APEs.
+- Substituting $z = \mathbf{x}\beta$ and $G(z)=p(\mathbf{x})$, the logistic partial effect becomes
+  $$
+  \frac{\partial p(\mathbf{x})}{\partial x_j} = \beta_j \cdot p(\mathbf{x})[1-p(\mathbf{x})]
+  $$
+  so it is largest near $p=0.5$ and shrinks at the extremes. The direction is unambiguous: sign of $\beta_j$ = sign of the effect on $p(\mathbf{x})$.
+
+## APE vs. PEA in Nonlinear Models
+
+- **PEA (at averages):** $\widehat{PEA}_j = \hat{\beta}_j \cdot g(\bar{\mathbf{x}}\hat{\beta})$
+  - Problem: Averages of dummies/nonlinear terms don't represent real units
+  - Jensen's inequality: $G(\bar{\mathbf{x}}) \neq \overline{G(\mathbf{x})}$
+
+- **APE (average over sample):**
+  $$
+  \widehat{APE}_j = \hat{\beta}_j \left[ \frac{1}{n} \sum_{i=1}^n g(\mathbf{x}_i\hat{\beta}) \right]
+  $$
+- **Binary $x_K$ APE:**
+  $$
+  \widehat{APE}_K = \frac{1}{n} \sum_{i=1}^n \left[ G(\mathbf{x}_{i(K)}\hat{\beta}_{(K)} + \hat{\beta}_K) - G(\mathbf{x}_{i(K)}\hat{\beta}_{(K)}) \right]
+  $$
+- **Counterfactual/ATE interpretation:** We estimate each person's probability in both states (treated/untreated), then average the difference. This is the **Average Treatment Effect** for binary outcomes.
+
+## Logit Example: Mortgage Denial (HMDA)
+
+```{python}
+# HMDA already loaded above
+reg_log = smf.logit("deny ~ pirat", data=hmda_pd).fit(disp=0)
+reg_log.summary2().tables[1]
+```
+
+- $\hat{\beta}_{\text{pirat}} = 5.885$. A one-unit increase in the P/I ratio increases the *log-odds* of denial by 5.885. On the odds scale: $\exp(5.885) \approx 359.5$.
+- A *one percentage point* increase ($\Delta x = 0.01$) changes log-odds by $0.05885$, giving an odds ratio of $\exp(0.05885) \approx 1.061$: the odds of denial increase about 6.1% per percentage point.
+
+```{python}
+fig, ax = plt.subplots(figsize=(7, 4))
+sns.regplot(data=hmda_pd, x="pirat", y="deny", logistic=True, ci=None, ax=ax,
+            scatter_kws={"s": 10, "color": "black"})
+ax.set_xlabel("P/I ratio")
+ax.set_ylabel("Deny")
+plt.show()
+```
+
+Adding race as a control:
+
+```{python}
+reg_log2 = smf.logit("deny ~ pirat + black", data=hmda_pd).fit(disp=0)
+reg_log2.summary2().tables[1]
+```
+
+- $\hat{\beta}_{\text{pirat}} = 5.370$, $\hat{\beta}_{\text{black}} = 1.273$.
+- Odds ratios: $\exp(5.370) \approx 215$ (one unit); $\exp(0.0537) \approx 1.055$ (one percentage point). For `black`: $\exp(1.273) \approx 3.57$.
+- Holding P/I ratio constant, the odds of denial for Black applicants are about 3.57 times the odds for non-Black applicants.
+
+## Computing Predicted Probabilities (Logit)
+
+To compute predicted probabilities from a logit model, use the formula
+$$
+P(y=1 \mid \mathbf{x}) = G(\beta_0 + \mathbf{x}\beta) = \frac{\exp(\beta_0+\mathbf{x}\beta)}{1+\exp(\beta_0+\mathbf{x}\beta)}.
+$$
+
+```{python}
+def pr(x1, x2):
+    b = reg_log2.params
+    num = np.exp(b["Intercept"] + b["pirat"] * x1 + b["black[T.yes]"] * x2)
+    return num / (1 + num)
+
+b0 = round(pr(x1=0.3, x2=0), 3)
+b1 = round(pr(x1=0.3, x2=1), 3)
+print(b0)
+print(b1)
+print(b1 - b0)
+# Equivalent shortcut:
+newdata = pl.DataFrame({"black": ["no", "yes"], "pirat": [0.3, 0.3]}).to_pandas()
+predictions = reg_log2.predict(newdata)
+print(np.diff(predictions))
+```
+
+- Both approaches yield the same result: at P/I ratio $= 0.3$, predicted probability of denial is 7.5% for non-Black and 22.4% for Black applicants, a difference of about 14.9 percentage points.
+- The same coefficient ($\hat{\beta}_{\text{black}} = 1.273$) translates into different probability changes depending on the values of other covariates.
+
+## Probit Example: Mortgage Denial (HMDA)
+
+```{python}
+reg_pro = smf.probit("deny ~ pirat + black", data=hmda_pd).fit(disp=0)
+reg_pro.summary2().tables[1]
+```
+
+```{python}
+predictions = reg_pro.predict(newdata)
+print(np.diff(predictions))
+```
+
+## Computing the APE for pirat (Logit)
+
+```{python}
+p_hat = reg_log2.predict()
+marg_eff_pirat = reg_log2.params["pirat"] * p_hat * (1 - p_hat)
+APE_pirat = marg_eff_pirat.mean()
+print(APE_pirat)
+```
+
+- The computed value `APE_pirat = 0.518` means a one-unit increase in P/I ratio is associated with an average increase in the probability of denial of 51.8 percentage points.
+- Because a one-unit change in `pirat` is economically extreme, rescale:
+  $$
+  \text{APE for 1pp increase} = 0.518 \times 0.01 = 0.00518.
+  $$
+  So a one percentage point increase in P/I ratio is associated with an average increase in denial probability of about 0.52 percentage points.
+- This masks heterogeneity: marginal effect is largest near $p \approx 0.5$, smaller at extremes. APE summarizes into one sample-wide measure.
+- **Compare with LPM:** LPM gave $\approx 0.60$ pp per one pp increase. Logit APE is slightly smaller (0.52), reflecting the logistic bound. Both agree on direction and magnitude.
+
+## LPM vs Logit vs Probit: MROZ Comparison
+
+```{python}
+mroz = woo.data("mroz")
+f = "inlf ~ nwifeinc + educ + exper + I(exper**2) + age + kidslt6 + kidsge6"
+lpm = smf.ols(f, data=mroz).fit()
+pro = smf.probit(f, data=mroz).fit(disp=0)
+logi = smf.logit(f, data=mroz).fit(disp=0)
+
+# Compare APEs directly
+print(lpm.summary2().tables[1].loc[["educ", "kidslt6"]].iloc[:, :2])  # LPM: APE = coefficient
+print(pro.get_margeff(at="overall").summary_frame().loc[["educ", "kidslt6"]].iloc[:, :2])
+print(logi.get_margeff(at="overall").summary_frame().loc[["educ", "kidslt6"]].iloc[:, :2])
+```
+
+- Raw coefficients differ wildly across models (different scales!)
+- **APEs are nearly identical:** Educ $\approx +3.9$ pp, Kidslt6 $\approx -24$ to $-25$ pp
+- **Takeaway:** LPM often approximates nonlinear APEs well in the middle of the data. Discrepancies appear near boundaries.
+
+## Quick Reference Table (Binary Outcomes)
+
+| Model | When to use | Coeff. meaning | APE approx. |
+|---|---|---|---|
+| LPM | Baseline / quick intuition | $\Delta P(y=1)$ (pp) | $\hat{\beta}_j$ |
+| Probit | Probabilities $\in (0,1)$ | $\Delta \Phi^{-1}(p)$ | $\hat{\beta}_j \times \overline{\phi(\mathbf{x}\hat{\beta})}$ |
+| Logit | Odds ratio interpretation | $\Delta \ln(\text{odds})$ | $\hat{\beta}_j \times \overline{\Lambda(1-\Lambda)}$ |
+
+- Use `get_margeff(at="overall")` in statsmodels for logit/probit (add `dummy=True` for discrete changes of 0/1 variables). It handles the derivatives and the delta-method SEs.
+- **Golden rule:** Model choice matters less than correctly specifying the conditional mean and reporting **average partial effects** on the original probability scale.
+

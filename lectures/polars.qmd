@@ -1,0 +1,539 @@
+---
+title: "Data transformation with polars"
+author: "Ozan Bakış"
+lang: en
+---
+
+```{python}
+#| label: setup
+import numpy as np
+import polars as pl
+import polars.selectors as cs
+
+pl.Config.set_tbl_rows(20)
+```
+
+# Foundations: Verbs and Method Chaining
+
+## The Grammar of Data Manipulation
+
+- `polars` provides a consistent "grammar" for data manipulation, built around a core set of verbs (data frame methods).
+- Each verb is called on a data frame and returns a data frame.
+- **Core Verbs:**
+  - `select()`: Choose variables (columns) by name.
+  - `filter()`: Choose observations (rows) by condition.
+  - `with_columns()`: Create new variables from existing ones.
+  - `sort()`: Reorder rows.
+  - `agg()`: Collapse data into summary statistics.
+  - `group_by()`: Group data to apply "split-apply-combine" operations.
+- This grammar ensures code is readable, reproducible, and theoretically transparent.
+
+## Method Chaining
+
+- In polars, verbs are chained: each method works on the output of the previous one.
+- **Economic Insight:** It allows us to write data transformations in the logical order of operations, mirroring the mathematical sequence of data conditioning.
+- **Without chaining:** `np.sqrt(np.mean(x))`
+- **With chaining:**
+
+  ```python
+  df.select(
+      pl.col("x")
+      .mean()
+      .sqrt()
+  )
+  ```
+- Wrapping a long chain in parentheses allows one verb per line.
+
+## Loading and Inspecting `pwt10`
+
+```{python}
+pwt10 = (
+    pl.read_parquet("../data/pwt10.parquet")
+    .with_columns(pl.col("country").cast(pl.String))  # country names as text
+)
+
+# selecting columns
+my_cols = ["country", "year", "rgdpe", "pop", "hc"]
+pwt10.select(my_cols).head(3)  # show only first 3 observations
+```
+
+- `rgdpe`: Expenditure-side real GDP at chained PPPs (in mil. 2017 USD).
+- `pop`: Population (in millions).
+
+# Subsetting and Filtering Data
+
+## Selecting and Filtering
+
+- `select()` isolates relevant variables, reducing memory footprint and cognitive load.
+- `filter()` subsets the data based on logical conditions, crucial for focusing on specific time periods or country groups.
+
+```{python}
+pwt_sub = (
+    pwt10
+    .filter(pl.col("year") >= 2000, pl.col("year") <= 2019)
+    .select("country", "year", "rgdpe", "pop", "hc")  # same selection, inside a chain
+)
+
+pwt_sub.head(3)
+```
+
+## Grouped Filtering with `.over()`
+
+- A grouped `filter()` computes a logical condition per group, allowing summary functions (e.g., `max()`) inside the condition. In polars the group is given with `.over()`.
+
+```{python}
+# .over() does temporary grouping
+(
+    pwt10
+    .filter(pl.col("rgdpe").is_not_null(), pl.col("pop").is_not_null())
+    .with_columns(gdp_pc=pl.col("rgdpe") / pl.col("pop"))
+    .filter(pl.col("gdp_pc") == pl.col("gdp_pc").max().over("country"))
+    .select("country", "year", "gdp_pc")
+    .sort("gdp_pc", descending=True)
+    .head(3)
+)
+```
+
+## Advanced Selection and Renaming
+
+- Column selectors (`cs.starts_with()`, `cs.ends_with()`, `cs.contains()`) efficiently match variable names without typing them all out.
+- You can rename variables on the fly with `.alias()` inside `select()`.
+
+```{python}
+# Select expenditure shares and rename human capital on the fly
+(
+    pwt10
+    .filter(pl.col("year") == 2019, pl.col("country") == "United States of America")
+    .select(
+        "country", "year",
+        cs.starts_with("csh_"),  # csh_c, csh_i, csh_g, csh_x, csh_m, csh_r
+        pl.col("hc").alias("human_capital"),
+    )
+)
+```
+
+## Reordering Columns
+
+- `select()` can change the physical order of columns without dropping any variables: list the key columns first and keep the rest with `pl.exclude()`.
+- Highly useful for moving newly created indices or key identifiers to the front of wide macroeconomic datasets for easier inspection.
+
+```{python}
+(
+    pwt10
+    .with_columns(gdp_pc=pl.col("rgdpe") / pl.col("pop"))
+    .select("country", "year", "gdp_pc", pl.exclude("country", "year", "gdp_pc"))
+    .select(cs.by_index(range(5)))
+    .head(3)
+)
+```
+
+## Advanced Filtering and Handling Missing Values
+
+- Use `is_in()` to match multiple values simultaneously (a highly efficient, vectorized OR operator).
+- Explicitly handle missing values with `is_null()` to avoid the silent dropping of rows or logical errors.
+- Use `is_not_null()`, or `~` to negate a condition (e.g., `~pl.col("x").is_null()`), to keep non-missing data.
+
+```{python}
+# Filter for G7 countries and ensure GDP data is present
+g7 = ["United States of America", "United Kingdom", "France", "Germany",
+      "Japan", "Italy", "Canada"]
+
+(
+    pwt10
+    .filter(pl.col("country").is_in(g7), pl.col("rgdpe").is_not_null(),
+            pl.col("year") >= 2018)
+    .select("country", "year", "rgdpe")
+    .sort("country", "year")
+    .head(6)
+)
+```
+
+## Conditional Filtering: `pl.all_horizontal()` and `pl.any_horizontal()`
+
+- A standard condition in `filter()` refers to a single column at a time.
+- `pl.all_horizontal()` keeps rows where the predicate is true for *every* selected column (e.g., ensuring no missingness across a block of variables).
+- `pl.any_horizontal()` keeps rows where the predicate is true for *at least one* selected column.
+
+```{python}
+# Keep only rows where ALL selected core variables are non-missing
+(
+    pwt10
+    .filter(pl.col("year") >= 2015)
+    .filter(pl.all_horizontal(pl.col("rgdpe", "pop", "hc").is_not_null()))
+    .select("country", "year", "rgdpe", "pop", "hc")
+    .head(3)
+)
+```
+
+```{python}
+# Keep rows where ANY capital-related variable exceeds a threshold
+(
+    pwt10
+    .filter(pl.col("year") == 2019)
+    .filter(pl.any_horizontal(pl.col("rkna", "rnna") > 10000))
+    .select("country", "rkna", "rnna")
+    .head(3)
+)
+```
+
+# Creating and Transforming Variables
+
+## Creating Variables: `with_columns()` and `pl.when()`
+
+- `with_columns()` appends new columns. It is essential for constructing economic indicators (e.g., GDP per capita).
+- `pl.when().then().otherwise()` provides a rigorous, vectorized alternative to nested if-else statements.
+- **Empirical Best Practice:** Always handle missing values explicitly to prevent silent misclassification into the default category.
+
+```{python}
+pwt_clean = (
+    pwt10
+    .filter(pl.col("year") >= 2000, pl.col("year") <= 2019)
+    .select("country", "year", "rgdpe", "pop", "hc")
+    .with_columns(gdp_pc=pl.col("rgdpe") / pl.col("pop"))
+    .with_columns(
+        income_group=pl.when(pl.col("gdp_pc").is_null()).then(pl.lit("Missing"))
+        .when(pl.col("gdp_pc") < 5000).then(pl.lit("Low Income"))
+        .when(pl.col("gdp_pc") < 15000).then(pl.lit("Middle Income"))
+        .otherwise(pl.lit("High Income"))
+    )
+)
+
+pwt_clean.head(4)
+```
+
+## Grouped Variables with `.over()`
+
+- `.over()` computes an expression per group and returns a value for *every* row.
+- **Advantage:** The output is never grouped; there is nothing to "ungroup".
+
+```{python}
+gdp_ind = (
+    pwt10
+    .filter(pl.col("rgdpe").is_not_null(), pl.col("pop").is_not_null())
+    .with_columns(gdp_pc=pl.col("rgdpe") / pl.col("pop"))
+    .with_columns(
+        gdp_pc_ind=pl.col("gdp_pc")
+        / pl.col("gdp_pc").filter(pl.col("year") == 2019).first().over("country")
+    )
+    .select("year", "country", cs.starts_with("gdp_pc"))
+)
+
+tr_us = gdp_ind.filter(pl.col("country").is_in(["Turkey", "United States of America"]))
+tr_us.group_by("country", maintain_order=True).head(3)
+```
+
+```{python}
+tr_us.group_by("country", maintain_order=True).tail(3)
+```
+
+```{python}
+gdp_rel_usa = (
+    pwt10
+    .filter(pl.col("rgdpe").is_not_null(), pl.col("pop").is_not_null())
+    .with_columns(gdp_pc=pl.col("rgdpe") / pl.col("pop"))
+    .with_columns(
+        gdp_pc_rel_usa=pl.col("gdp_pc")
+        / pl.col("gdp_pc").filter(pl.col("country") == "United States of America")
+        .first().over("year")
+    )
+    .select("year", "country", cs.starts_with("gdp_pc"))
+)
+
+(
+    gdp_rel_usa
+    .filter(pl.col("country").is_in(["Turkey", "United States of America"]))
+    .group_by("country", maintain_order=True)
+    .tail(3)
+)
+```
+
+## Recoding vs. Replacing: A Conceptual Framework
+
+- **Recoding** creates an entirely *new* column from an existing one. The output type may differ from the input (e.g., numeric $\to$ character).
+- **Replacing** partially *updates* an existing column. The result maintains the **same type** as the original column (type-stable).
+
+|                         | **Recoding**          | **Replacing**                         |
+|-------------------------|-----------------------|---------------------------------------|
+| Match with *conditions* | `pl.when().then()`    | `pl.when().then().otherwise(pl.col())`|
+| Match with *values*     | `replace_strict()`    | `replace()`                           |
+
+- `pl.when().then()`: Most general; evaluates conditions sequentially (first match wins).
+- `replace_strict()`: Efficient for value-to-value mappings (like a lookup table); eliminates repetition.
+- `pl.when().then().otherwise(pl.col())`: Partial updates using logical conditions; unmatched rows keep their value.
+- `replace()`: Type-stable partial updates using value matching; ideal for standardizing names.
+
+## Recoding and Replacing: Applications
+
+```{python}
+# 1. RECODING with replace_strict(): labels to tiers (lookup table style)
+income_codes = [1, 2, 3, 4, 5]
+income_labels = ["Low", "Lower-Middle", "Middle", "Upper-Middle", "High"]
+
+d = (
+    pwt10
+    .filter(pl.col("year") == 2019, pl.col("country").is_in(["Turkey", "Germany", "Japan"]))
+    .with_columns(gdp_pc=pl.col("rgdpe") / pl.col("pop"))
+)
+# 5 equal-width intervals between min and max (as R's cut(x, breaks = 5))
+cuts = np.linspace(d["gdp_pc"].min(), d["gdp_pc"].max(), 6)[1:-1].tolist()
+(
+    d
+    .with_columns(
+        income_tier=pl.col("gdp_pc").cut(cuts, labels=income_labels)
+        .cast(pl.String)
+        .replace_strict(income_labels, [f"Tier {i}" for i in range(1, 6)])
+    )
+    .select("country", "gdp_pc", "income_tier")
+)
+```
+
+```{python}
+# 2. REPLACING with replace(): Type-stable standardization
+countries_raw = pl.Series(["United States", "USA", "United States", "Germany", "TUR"])
+countries_std = countries_raw.replace(
+    {"USA": "US", "United States": "US", "TUR": "Turkey"}
+)
+pl.DataFrame({"raw": countries_raw, "standardized": countries_std})
+```
+
+```{python}
+# 3. REPLACING with when/then/otherwise: Conditional updates with type stability
+(
+    pwt10
+    .filter(pl.col("year") == 2019,
+            pl.col("country").is_in(["Turkey", "Germany", "Japan", "China"]))
+    .with_columns(gdp_pc=pl.col("rgdpe") / pl.col("pop"))
+    .with_columns(
+        gdp_pc_adj=pl.when(pl.col("country") == "China").then(pl.col("gdp_pc") * 1.1)
+        .when(pl.col("country") == "Turkey").then(pl.col("gdp_pc") * 0.95)
+        .otherwise(pl.col("gdp_pc"))
+    )
+    .select("country", "gdp_pc", "gdp_pc_adj")
+)
+```
+
+# Panel and Row-wise Operations
+
+## Window Functions: Ranking and Inequality
+
+- Window functions return a value for *every* row, unlike `agg()` which collapses the group.
+- `rank("min")`, `rank("ordinal")`: Ranking (within groups with `.over()`).
+- `ntile()`: Divides data into $n$ buckets for quantile analysis (e.g., top 10% vs. bottom 10%). polars has no built-in `ntile()`; the small function below does the same.
+- `cume_dist()`: Computes cumulative distribution function (0 to 1); in polars `rank("max") / count()`.
+
+```{python}
+# Rank top 3 countries by GDP per capita in 2019
+(
+    pwt10
+    .filter(pl.col("year") == 2019, pl.col("rgdpe").is_not_null(), pl.col("pop").is_not_null())
+    .with_columns(gdp_pc=pl.col("rgdpe") / pl.col("pop"))
+    .with_columns(rank=pl.col("gdp_pc").rank("min", descending=True))
+    .filter(pl.col("rank") <= 3)
+    .select("country", "gdp_pc", "rank")
+)
+```
+
+```{python}
+def ntile(col, n):
+    """Bucket number 1..n, as dplyr::ntile()."""
+    return (n * (pl.col(col).rank("ordinal") - 1)) // pl.col(col).count() + 1
+
+# Compute decile ranks for inequality analysis
+(
+    pwt10
+    .filter(pl.col("year") == 2019, pl.col("rgdpe").is_not_null(), pl.col("pop").is_not_null())
+    .with_columns(gdp_pc=pl.col("rgdpe") / pl.col("pop"))
+    .with_columns(
+        decile=ntile("gdp_pc", 10),
+        cume=pl.col("gdp_pc").rank("max") / pl.col("gdp_pc").count(),
+    )
+    .select("country", "gdp_pc", "decile", "cume")
+    .sort("gdp_pc", descending=True)
+    .sample(n=5)
+)
+```
+
+## Panel Operations: `shift()`
+
+- For panel data, `shift(1)` (lag) and `shift(-1)` (lead) compute temporal differences.
+- **Critical:** Always sort by time first (and use `.over()` for several units) to guarantee chronological correctness.
+
+```{python}
+# Safe lagging for growth rates
+(
+    pwt10
+    .filter(pl.col("country") == "Turkey")
+    .sort("year")
+    .with_columns(gdp_pc=pl.col("rgdpe") / pl.col("pop"))
+    .with_columns(
+        gr=100 * (pl.col("gdp_pc") - pl.col("gdp_pc").shift(1)) / pl.col("gdp_pc").shift(1)
+    )
+    .select("year", "gdp_pc", "gr")
+    .tail(5)
+)
+```
+
+## Row-wise Operations with `pl.mean_horizontal()`
+
+- Horizontal functions (`pl.mean_horizontal()`, `pl.sum_horizontal()`, ...) aggregate across columns within each row, without explicit loops.
+- Column selectors (e.g., `cs.ends_with("gr")`) gather the columns to aggregate.
+
+```{python}
+# Calculate a row-wise average of growth rates
+(
+    pwt10
+    .filter(pl.col("country") == "Turkey", pl.col("year") >= 2015)
+    .select("year", "rgdpe", "emp")
+    .sort("year")
+    .with_columns(
+        gdp_gr=(pl.col("rgdpe") - pl.col("rgdpe").shift(1)) / pl.col("rgdpe").shift(1),
+        emp_gr=(pl.col("emp") - pl.col("emp").shift(1)) / pl.col("emp").shift(1),
+    )
+    .with_columns(avg_growth=pl.mean_horizontal(cs.ends_with("gr")))
+    .select("year", "gdp_gr", "emp_gr", "avg_growth")
+)
+```
+
+# Combining and Reshaping Tables
+
+## Two-Table Verbs: Mutating and Filtering Joins
+
+- `join(how="left")` appends matching columns from a secondary dataset, preserving all rows in the primary dataset.
+- `join(how="anti")` is a critical data validation tool: it returns rows in `x` that have *no match* in `y`.
+
+```{python}
+df1 = pl.DataFrame({
+    "pop": [12, 4, 5, 6, 14, 2],
+    "province": ["ist", "ank", "ank", "ank", "ist", "bur"],
+    "year": list(range(2002, 2008)),
+})
+df1
+```
+
+```{python}
+df2 = pl.DataFrame({
+    "province": ["ist", "ank", "izm"],
+    "gdp": [15, 12, 11],
+    "year": [2002, 2003, 2002],
+})
+df2
+```
+
+```{python}
+#### inner join
+df1.join(df2, on=["province", "year"], how="inner").sort("province", "year")
+```
+
+```{python}
+### left join
+df1.join(df2, on=["province", "year"], how="left").sort("province", "year")
+```
+
+```{python}
+### right join
+df1.join(df2, on=["province", "year"], how="right").sort("province", "year")
+```
+
+```{python}
+### full join
+df1.join(df2, on=["province", "year"], how="full", coalesce=True).sort("province", "year")
+```
+
+```{python}
+### anti join: rows of df1 with no match in df2
+df1.join(df2, on=["province", "year"], how="anti")
+```
+
+## Reshaping with `unpivot()` and `pivot()`
+
+- `unpivot()` and `pivot()` reshape data between **long** and **wide** formats.
+- **Long format:** one row per observation (e.g., country--year--variable). Ideal for panel regressions and `seaborn`.
+- **Wide format:** one row per unit, multiple columns for variables or time periods. Ideal for correlation matrices and cross-sectional tables.
+- **Empirical use case:** Convert PWT expenditure shares into long format for faceted plots, then back to wide for a country $\times$ year table.
+
+```{python}
+tab = (
+    pwt10
+    .filter(pl.col("year") == 2019, pl.col("country").is_in(["Turkey", "Germany", "Japan"]))
+    .select("country", "year", "csh_c", "csh_i", "csh_g")
+)
+tab
+```
+
+```{python}
+# WIDE -> LONG: PWT expenditure shares become one row per country-year-component
+pwt_long = (
+    tab
+    .unpivot(on=cs.starts_with("csh_"), index=["country", "year"],
+             variable_name="component", value_name="share")
+    .sort("country", maintain_order=True)
+)
+pwt_long.head(6)
+```
+
+```{python}
+# LONG -> WIDE: back to one row per country-year
+pwt_wide = pwt_long.pivot(on="component", index=["country", "year"], values="share")
+pwt_wide.head(3)
+```
+
+## Splitting, Combining, and Completing Columns
+
+- `pl.concat_str()` combines several columns into one (e.g., a composite key).
+- `str.split_exact()` splits one character column into several (e.g., a "country-year" label).
+- `drop_nulls()` removes rows with missing values in selected columns (a clean alternative to `filter(pl.all_horizontal(...))`).
+- Completing: a cross join of all units and all periods, joined back to the data, fills in missing combinations --- essential for building balanced panels.
+
+```{python}
+# 1. concat_str(): build a country-year key
+pwt_key = (
+    pwt10
+    .filter(pl.col("year").is_in([2018, 2019]), pl.col("country").is_in(["Turkey", "Germany"]))
+    .select(
+        pl.concat_str("country", pl.col("year").cast(pl.String), separator="_")
+        .alias("country_year"),
+        "rgdpe",
+    )
+)
+pwt_key.head(4)
+```
+
+```{python}
+# 2. str.split_exact(): split the key back into components
+(
+    pwt_key
+    .with_columns(
+        pl.col("country_year").str.split_exact("_", 1)
+        .struct.rename_fields(["country", "year"])
+    )
+    .unnest("country_year")
+    .with_columns(pl.col("year").cast(pl.Int32))  # convert year to integer
+    .head(4)
+)
+```
+
+```{python}
+# 3. drop_nulls(): remove rows with missing GDP or human capital
+(
+    pwt10
+    .filter(pl.col("year") >= 2015)
+    .drop_nulls(subset=["rgdpe", "hc"])
+    .select("country", "year", "rgdpe", "hc")
+    .head(3)
+)
+```
+
+```{python}
+# 4. completing: fill in missing country-year combinations
+sub = (
+    pwt10
+    .filter(pl.col("country").is_in(["Turkey", "Germany"]), pl.col("year").is_in([2017, 2018, 2019]))
+    .select("country", "year", "rgdpe")
+)
+keys = sub.select("country").unique().join(sub.select("year").unique(), how="cross")
+keys.join(sub, on=["country", "year"], how="left").sort("country", "year").head(6)
+```
+
+# Lab
+
+The exercises for this lecture are in `lab/lab_polars.ipynb`.

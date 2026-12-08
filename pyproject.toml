@@ -29,6 +29,7 @@ dependencies = [
     # --- Visualization ---
     "matplotlib>=3.8.0",
     "seaborn>=0.13.0",
+    "plotnine",
 
     # --- Document export (HTML, PDF, DOCX) ---
     "nbconvert>=7.16.0",

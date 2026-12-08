@@ -1,0 +1,520 @@
+---
+title: "Regression analysis"
+author: "Ozan Bakış"
+lang: en
+---
+
+```{python}
+#| label: setup
+import numpy as np
+import polars as pl
+import statsmodels.formula.api as smf
+import wooldridge as woo
+
+pl.Config.set_tbl_rows(20)
+```
+
+# Introduction
+
+## Construction of an econometric model
+
+**Using intuition:** the effects of job training on worker productivity
+
+- Job training is likely to provide new skills which increase worker productivity along with other factors such as education and experience.
+- Since productivity is not directly observed, we use wage as the observable proxy. We know that wage depends on years of formal education ($educ$),
+  years of workforce experience ($exper$), and
+  time spent in job training ($train$). We can use these key variables to estimate the effect of job training on wages.
+- In reality, there are also data problems related to hard-to-measure and hard-to-observe variables. For instance: How to measure experience in practice? Part-time vs. full-time, job switchers, etc.  Similarly, how to deal with unobserved factors such as ability and family background?
+- A typical econometric model has the following specification:
+  $$
+  wage = \beta_0+\beta_1 educ + \beta_2 exper + \beta_3 train + u
+  $$
+- The error term ($u$) contains factors such as "ability", quality of education, family
+  background, etc.
+- If we want to test whether job training has an effect on hourly wage, the
+  **parameter of interest** is $\beta_3$, and we want to know whether $\beta_3 =0$ or not.
+  This kind of work is called hypothesis testing.
+
+**Using economic models:** economic model of crime (due to Gary Becker)
+
+- Certain crimes have economic rewards as well as costs: opportunity cost and risk of being caught.
+- A utility maximization framework can be used to describe/analyze this trade-off. For this,
+  we use the following model
+  $$
+  y = \beta_0+\beta_1x_1+\beta_2x_2+\beta_3x_3+\beta_4x_4+\beta_5x_5+\beta_6x_6 + u
+  $$
+  where
+  - $y$: hours spent in criminal activities
+  - $x_1$: "wage" for an hour spent in criminal activity,
+  - $x_2$: hourly wage in legal employment,
+  - $x_3$: income other than from crime or employment,
+  - $x_4$: probability of getting caught and being convicted,
+  - $x_5$: expected sentence if convicted, and
+  - $x_6$: age.
+
+- There may be other factors affecting the "crime decision", but the list above
+  should represent the relevant factors in a formal economic analysis.
+
+# Causality in econometric analysis
+
+## Causality problem: correlation vs. causation
+
+- Correlation does not imply causation.
+  - There is a positive correlation between ice cream consumption and housebreaking (burglary). So more
+    ice cream consumption gives more incentives to break into houses!
+  - There is a positive correlation between the amount of water a person drinks
+    and the likelihood of obesity. So water is a factor of obesity!
+
+- Statistical tools alone are not good at identifying underlying causes; one needs some other form of judgment.
+- In testing economic theory, and for evaluating public policy, one wants to know
+  whether a variable (say, education) has a **causal effect** on another variable (say, wage).
+
+- The notion of **ceteris paribus**, which means "other things equal",
+  plays an important role in causal analysis.
+- **Ex.** The effect of changing the price of a good on its quantity demanded. If other factors are not held fixed, we cannot know the causal effect of
+  a price change on quantity demanded.
+- Unfortunately, "holding other factors fixed" is not easy in practice. **The key question in most empirical studies is: Have enough other factors been held fixed to make a case for causality?**
+
+## The simple regression model and first differences
+
+- We try to explain how $y$ changes with $x$. The Simple Linear Regression Model (SRM) is defined as
+  $$
+  y=\beta_0+\beta_1 x+u
+  $$
+  - $y$: dependent variable or explained variable or response variable or regressand
+  - $x$: independent variable or explanatory variable or control variable or regressor or covariate
+  - $u$: error term or disturbance that represents all factors other than $x$ that affect $y$.
+  - $\beta_1$: slope parameter; $\beta_0$: constant term or intercept
+
+- **Ex.** $wage=\beta_0+\beta_1 educ+u$, where $u$ represents experience, ability, family background, quality of education, etc.
+- Let us take first differences of the SRM:
+  $$
+  \Delta wage=\beta_1\Delta educ + \Delta u
+  $$
+- What is $\Delta$? The first thing that comes to mind is the change over time. However, with the typical data we have (cross-sectional data), $\Delta$ refers to the difference between any two individuals.
+- When we compare any two individuals, the difference in $wage$ may come either from differences in $educ$, or from differences in other factors ($u$).
+- In order to have a causal effect of education on wage, we need education levels to differ among selected individuals ($\Delta educ\neq 0$) while *all other characteristics in $u$* are the same ($\Delta u = 0$). This guarantees that the wage difference comes exclusively from education differences.
+
+- Since
+  $u$ represents all factors other than $educ$, "hold other factors fixed" translates as $\Delta u = 0$.
+  Thus, $\Delta wage=\beta_1\Delta educ$ only if $\Delta u = 0$.
+- When $\Delta u=0$, this gives $\beta_1=\Delta wage/\Delta educ$: ceteris paribus is what allows us to recover $\beta_1$ directly from the comparison.
+
+- In practice, this would require individuals with different levels of education to have the same levels of IQ, experience, family background, etc.
+
+- Unfortunately, that cannot be true in this SRM. We will see in the next weeks that accounting for experience is easy, while we will have a hard time controlling for IQ and family background.
+
+- Thus, the major issue is whether the *ceteris paribus* principle is respected. How can we be sure that $\Delta u = 0$ when $educ$
+  changes, while we cannot observe $u$ directly? $\Rightarrow$ randomization (if possible!).
+
+## Randomization
+
+**Ex.** Effects of fertilizer on crop yield
+
+- Since yield is affected by fertilizer as well as other factors such as rainfall,
+  quality of land, etc., we need a ceteris paribus approach.
+- One possible way: conduct an experiment. Choose many one-decare (1000 m$^2$) plots of land and
+  apply different levels of fertilizer to each plot **randomly**. If there is a positive correlation between
+  fertilizer and yield amount, we can say that there is a causal effect of
+  fertilizer on crop yield.
+- Remark: we did not hold other factors such as land quality fixed. And this is not required if fertilizer amounts are
+  distributed **randomly** over plots of land. **Randomization** guarantees that different plots of land are on average the same regarding land quality and other characteristics that affect productivity.
+- The researcher controls the treatment: fertilizer is applied by the experimenter, so its assignment can be randomized.
+- Randomization does not make the plots identical; it makes them identical *on average*.
+
+**Ex.** Measuring returns to education
+
+- If a person is chosen from
+  the population and given another year of education, by how much will his or her wage increase?
+- Imagine that it were possible to choose a given number of people and **randomly** assign
+  them a specific amount of education (5 years, 8 years, 15 years, etc.). Then, by measuring
+  their wage and how it is related to education, we get the causal effect of education on wages.
+- Again, **randomly** means independently of other characteristics that affect wage,
+  such as experience and ability.
+- Since random assignment of education levels is not feasible (both costly and unethical),
+  we use nonexperimental (observational) data.
+- The key difference from the fertilizer example is that the researcher does not control the treatment: education is chosen by individuals, not assigned by the researcher.
+- In observational data (surveys), people choose their education level. And
+  the education level is likely to be correlated with experience and innate ability, among other factors.
+- Since education levels are not randomly distributed among individuals, a ceteris paribus approach
+  cannot be guaranteed with observational data. There is no assurance that individuals with a higher level of education have the same level of ability (or other characteristics).
+
+- Experience is observable (easy to measure), whereas ability is not. As a result,
+  when estimating the effect of education on wages, it is easy to hold experience fixed, but
+  accounting for unobservable factors such as ability is much more difficult.
+
+## Causality problem through MRM: motivation
+
+- As we saw in the case of SRM, the main problem is omitted variables in the
+  error term. SRM requires $E(u \mid educ)=0$: on average, omitted factors
+  in $u$ do not vary systematically with education.
+
+- When we have more information on characteristics relevant for wage
+  determination---say experience ($Exper$) and a proxy for innate ability
+  ($IQ$)---we can check whether this assumption is plausible. In practice,
+  it almost never is.
+
+- What to do? Drop the SRM and use an MRM:
+  $$
+  wage=\beta_0+\beta_1 educ + \beta_2 Exper + \beta_3 IQ + u
+  $$
+
+- The MRM does not require the omitted factors (in $u$) to be identical across individuals; it requires them to be uncorrelated (in mean) with the included regressors. We correct for differences in $Exper$ and $IQ$ when
+  estimating $\beta_1$.
+
+- Even if individuals differ in $Exper$ and $IQ$, the estimate of
+  $\beta_1$ measures the effect of $educ$ on wage *after*
+  controlling for those differences---as if everyone had the same
+  $Exper$ and $IQ$.
+
+- We do not change the data. Yet the MRM lets us compute the wage difference
+  that would arise *if compared individuals had the same experience and
+  IQ*. This is what *controlling for* (or *holding other factors
+  fixed*) means.
+
+## Causality problem through MRM: ZCMA
+
+- Unfortunately, not all variables we want to control for are available.
+  Typically $IQ$ is missing. To simplify, assume $u$ is mainly ability.
+  Then we estimate
+  $$
+  wage = \beta_0+\beta_1 educ + \beta_2 Exper + u
+  $$
+  which will bias the parameter estimates.
+
+- We need two hypotheses to estimate the $\beta$'s:
+  - $E(u)=0$: the average value of $u$ is zero in the population.
+  - $E(u \mid x_1,x_2,...)=E(u)$: the average value of $u$ does not
+    depend on the values of the $x$'s.
+
+- Combining these gives the *zero conditional mean assumption* (ZCMA):
+  $$
+  E(u \mid x_1,x_2,\dots)=0.
+  $$
+
+- How to interpret these hypotheses? Consider again
+  $$
+  wage = \beta_0+\beta_1 educ + \beta_2 Exper + u.
+  $$
+  ZCMA implies $E(u\mid educ, Exper)=0$: the *average* ability level is
+  the same at all education and experience levels (not that every individual has
+  the same ability). Then
+  $$
+  \beta_1 = E(wage\mid educ=x+1, Exper=y) - E(wage\mid educ=x, Exper=y),
+  $$
+  the return to education **for individuals with the same experience level
+  $y$**. Since this corrects for differences in experience, it increases the
+  chances that ZCMA holds.
+
+- The ZCMA hypothesis $E(u\mid x)=E(u)$ implies, for example,
+  $$
+  E(IQ \mid educ=5, Exper=10) = E(IQ \mid educ=15, Exper=10) = E(IQ).
+  $$
+  Average ability is the same at all combinations of education and experience levels.
+
+- If ability is correlated with education, experience, or any other regressor, we cannot, *in general*,
+  get unbiased estimates of all parameters. And since ability is unobserved, we
+  can never know for sure whether it is balanced across education--experience combinations.
+
+- In the fertilizer example, fertilizer levels are chosen independently of
+  other factors (especially land quality), so $E(u\mid x)=0$ holds by
+  construction. This is the power of *randomization*.
+
+- Since randomization is rarely possible in the social sciences, we need
+  other strategies. Panel data methods and difference-in-differences are two
+  options: both use within-unit variation over time to difference out
+  time-invariant omitted factors like ability.
+
+# Multiple regression: mechanics and bias
+
+## Example: determinants of college GPA
+
+We explain college GPA ($colGPA$) by high school GPA ($hsGPA$, like
+*orta öğretim başarı puanı* in Turkey) and achievement test score
+($ACT$, like YKS in Turkey). Sample of 141 students from a US university.
+
+$$
+colGPA = \beta_0 + \beta_1\, hsGPA + \beta_2\, ACT + u
+$$
+
+```{python}
+#| include: false
+gpa1 = woo.data("gpa1")
+```
+
+```{python}
+reg = smf.ols("colGPA ~ hsGPA + ACT", data=gpa1).fit()
+print(reg.summary2().tables[1])
+print(reg.rsquared)
+```
+
+The fitted model is
+$\widehat{colGPA}$ = `{python} f"{reg.params['Intercept']:.2f}"` + `{python} f"{reg.params['hsGPA']:.2f}"` $hsGPA$ + `{python} f"{reg.params['ACT']:.3f}"` $ACT$, $R^2$ = `{python} f"{reg.rsquared:.3f}"`
+
+- The intercept `{python} f"{reg.params['Intercept']:.2f}"` is not meaningful: no student has $hsGPA=0$ and $ACT=0$.
+- Holding $ACT$ fixed, one more point of $hsGPA$ is associated with +`{python} f"{reg.params['hsGPA']:.2f}"` on college GPA.
+- Holding $hsGPA$ fixed, one more point of $ACT$ is associated with +`{python} f"{reg.params['ACT']:.3f}"` on college GPA --- very small.
+- $R^2$ = `{python} f"{reg.rsquared:.1%}"`: $hsGPA$ and $ACT$ together explain only about one sixth of the variation in $colGPA$.
+
+- The total variation in $y$ (SST) is the sum of the explained variation (SSE) and the unexplained variation (SSR), where these are defined as
+
+  - total sum of squares (SST): $\sum_{i=1}^n (y_i - \bar y)^2$
+  - explained sum of squares (SSE):  $\sum_{i=1}^n (\hat y_i - \bar y)^2$
+  - residual sum of squares (SSR): $\sum_{i=1}^n (y_i - \hat y_i)^2=
+    \sum_{i=1}^n \hat u_i^2$
+
+  And we have the following relationship between them $SST = SSR + SSE$
+
+- **coefficient of determination** ($R^2$, R-squared): the ratio of the **explained variation** (by the model) compared to the **total variation** (in the data). It is a measure of the extent to which
+  the knowledge of $x$ helps in predicting the variation of $y$.  It is defined as
+  $$
+  R^2 \equiv \frac{SSE}{SST} = 1- \frac{SSR}{SST}
+  $$
+- Usually we will have $0<R^2<1$. But, two special (extreme) cases.
+
+  $\Rightarrow R^2=1$: a perfect fit,   $y_i=\hat y_i,\; \forall i$.
+
+  $\Rightarrow R^2=0$: an extreme poor fit,   $\hat y_i=\bar y
+  =\beta_0,\; \forall i$. No relationship between $x$ and $y$: knowing $x$ does not help in predicting $y$ at all.
+
+## Example: simple vs. multiple regression
+
+What if we run the two simple regressions separately?
+
+```{python}
+reg2 = smf.ols("colGPA ~ ACT", data=gpa1).fit()
+print(reg2.summary2().tables[1])
+print(reg2.rsquared)
+reg3 = smf.ols("colGPA ~ hsGPA", data=gpa1).fit()
+print(reg3.summary2().tables[1])
+print(reg3.rsquared)
+```
+
+- **ACT alone:** significant, coefficient about three times larger than in the MRM. $R^2$ = `{python} f"{reg2.rsquared:.1%}"`.
+- **hsGPA alone:** coefficient close to the MRM value. $R^2$ = `{python} f"{reg3.rsquared:.1%}"`.
+- **Both together:** $R^2$ = `{python} f"{reg.rsquared:.1%}"`, and ACT loses significance.
+
+**The puzzle.** How can a variable be significant on its own but insignificant
+once we add one more regressor? And why does its coefficient shrink so much?
+
+The answer is that the two regressors are **highly correlated**: students
+with higher high school GPAs also tend to have higher ACT scores.
+
+```{python}
+reg4 = smf.ols("hsGPA ~ ACT", data=gpa1).fit()
+print(reg4.summary2().tables[1])
+print(reg4.rsquared)
+```
+
+## "Partialling out" interpretation of MRA
+
+- In the multiple regression, each coefficient is a *partial* effect:
+  the effect of one variable after removing the influence of the others.
+  This is what "controlling for" means.
+
+- The mechanism is simple. To isolate the effect of $hsGPA$ on $colGPA$, we:
+
+  1. Regress $hsGPA$ on $ACT$, and keep the residuals --- the part of $hsGPA$
+    that is *not* explained by $ACT$.
+  1. Regress $colGPA$ on those residuals.
+
+- The resulting slope equals the coefficient on $hsGPA$ in the full
+  multiple regression.
+
+```{python}
+reg1 = smf.ols("colGPA ~ hsGPA + ACT", data=gpa1).fit()
+print(reg1.params)
+reg2 = smf.ols("hsGPA ~ ACT", data=gpa1).fit()
+gpa1["rhat"] = reg2.resid
+reg3 = smf.ols("colGPA ~ rhat", data=gpa1).fit()   # slope = coefficient on hsGPA
+print(reg3.params)
+```
+
+- Same idea for $ACT$: regress $ACT$ on $hsGPA$, keep the residuals, and
+  regress $colGPA$ on them. The result is `{python} f"{reg.params['ACT']:.3f}"` --- the same value we got in the MRM.
+
+- This is the mechanical version of what "holding other factors fixed" means.
+
+## Omitted variable bias
+
+- Suppose the true model for college GPA is
+  $$
+  colGPA = \beta_0 + \beta_1\, hsGPA + \beta_2\, ACT + u.
+  $$
+  If we had data on both regressors, we would estimate the MRM and obtain
+  $\hat \beta_1, \hat \beta_2$.
+
+- Now suppose $ACT$ is not available. We estimate the SRM
+  $$
+  colGPA = \beta_0 + \beta_1\, hsGPA + v, \qquad v = \beta_2\, ACT + u.
+  $$
+  The fitted line is $\widetilde{colGPA} = \tilde \beta_0 + \tilde \beta_1\, hsGPA$,
+  and $\tilde \beta_1 \neq \hat \beta_1$.
+
+- The two estimates are related by
+  $$
+  \tilde \beta_1 = \hat \beta_1 + \hat \beta_2\, \tilde \delta_1,
+  $$
+  where $\tilde \delta_1$ is the slope from regressing $ACT$ on $hsGPA$
+  (the strength of the correlation between the two regressors). Taking expectations:
+  $$
+  \text{Bias}(\tilde \beta_1) = E(\tilde \beta_1) - \beta_1 = \beta_2\, \tilde \delta_1.
+  $$
+
+- **Two ingredients.** Bias is large when (i) the omitted variable
+  strongly affects $y$ (large $\beta_2$), and (ii) the omitted variable is
+  strongly correlated with the included regressor (large $\tilde \delta_1$).
+
+- In our example, both are positive: ACT helps predict $colGPA$
+  ($\beta_2 > 0$) and high-school GPA correlates with ACT ($\tilde \delta_1 > 0$).
+  The bias is therefore **positive** --- the SRM coefficient on $hsGPA$ is
+  pushed *up* relative to the true value.
+
+```{python}
+reg1 = smf.ols("colGPA ~ hsGPA + ACT", data=gpa1).fit()   # MRM
+print(reg1.params)
+reg2 = smf.ols("ACT ~ hsGPA", data=gpa1).fit()             # ACT on hsGPA
+print(reg2.params)
+reg3 = smf.ols("colGPA ~ hsGPA", data=gpa1).fit()          # SRM
+print(reg3.params)
+```
+
+- We see above: $\hat \beta_1$ = `{python} f"{reg1.params['hsGPA']:.2f}"` (MRM) vs. $\tilde \beta_1$ = `{python} f"{reg3.params['hsGPA']:.2f}"` (SRM).
+  The difference is small *only because* $\hat \beta_2$ = `{python} f"{reg1.params['ACT']:.3f}"` is tiny ---
+  ACT has little partial effect on $colGPA$ once $hsGPA$ is controlled for.
+
+- **The two unbiased cases.** $\tilde \beta_1$ is unbiased when either
+  $\beta_2 = 0$ (the omitted variable has no partial effect) or
+  $\tilde \delta_1 = 0$ (the omitted variable is uncorrelated with the included one).
+  Neither holds exactly in practice.
+
+- **Direction of bias.** When $E(\tilde \beta_1) > \beta_1$ we say
+  $\tilde \beta_1$ has an **upward bias**; in the opposite case, a
+  **downward bias**.
+
+# Applications
+
+## Unconditional gender wage gap
+
+- Say we want to know whether women earn less compared to men in the USA. One easy way is to compare mean hourly wages using the `wage1` data (a sample from the 1976 Current Population Survey).
+
+```{python}
+wage1 = woo.data("wage1")
+wage1.head()
+```
+
+- Average wage for both males and females in `wage1`:
+
+```{python}
+# average wage for men and women.
+wage1_pl = pl.from_pandas(wage1)
+mean_wage = wage1_pl.group_by("female").agg(pl.col("wage").mean()).sort("female")
+mean_wage
+```
+
+- Even if there is a difference of `{python} f"{mean_wage['wage'][0] - mean_wage['wage'][1]:.2f}"` dollars between the average hourly wage of women and men, we do not know
+  whether this difference is statistically significant.
+- This is why it is better to use a simple regression of the following form:
+  $$
+  wage = \beta_0+\delta_0 female+u
+  $$
+  where $female=0$ for male workers and $female=1$ for female workers. $\delta_0$ is
+  the difference in average hourly wage between females and males.
+
+```{python}
+reg = smf.ols("wage ~ female", data=wage1).fit()
+### look at the summary to determine whether the diff. is significant
+print(reg.summary2().tables[1])
+### To get back "wage level" for women
+b = reg.params
+print(b)
+## male wage = beta_0
+print(b["Intercept"])
+## female effect = beta_0 + delta_0
+print(b["Intercept"] + b["female"])
+```
+
+  A simple regression model as above can be used for a "comparison-of-means" test.
+
+- While `group_by().agg()` (tables of mean wages) focuses on wage levels,
+  `smf.ols()` (regression) focuses on wage differences.
+
+## Conditional gender wage gap
+
+- When we estimate the following model
+  $$
+  wage = \beta_0+\delta_0 female+u
+  $$
+  what does a significant $\delta_0$ signify? It represents the (total) gender wage gap, for whatever reason (including education, which is in $u$ for now).
+
+- Can we say that being female causes lower wages? Or does the above mean that there is discrimination against women?
+
+- For this to be causal we would need the zero conditional mean assumption:
+  $E(u \mid female)=0$ (which implies $\text{Cov}(female,u)=0$ when $E(u)=0$), meaning that the education level of
+  both genders is the same on average. Is this so? Probably not! However, once we assume this, we can write
+  $$
+  \delta_0 = E(wage \mid female=1) - E(wage \mid female=0)
+  $$
+  so that the difference in hourly wages ($\delta_0$) is only due to gender itself.
+  All other characteristics are assumed to be the same for both genders.
+
+- In reality, we doubt that the zero conditional mean assumption holds.
+  There are various factors that differ between women and men. Think about average education, experience, job quality, etc. All these factors are likely to affect wages.
+
+- Wages of men and women may differ because of observable differences in education levels. In other words,
+  $\delta_0$ will represent both the pure gender gap and other effects.
+
+- So, what to do? Can we change the data?
+- This is where multiple regression "controls for" (holds fixed) observable characteristics, as
+  if we compare men and women with the same characteristics.
+  A first factor to consider is education.
+  $$
+  wage = \beta_0+\delta_0 female+\beta_1 educ+u
+  $$
+- Now education is in the model. Assuming the zero conditional mean assumption,
+  $\delta_0$ represents the gender gap in wage **that would be observed if men and women had the same education level**.
+
+```{python}
+reg = smf.ols("wage ~ female + educ", data=wage1).fit()
+reg.summary2().tables[1]
+```
+
+  As we saw above, once we control for education, the difference in hourly wage between
+  females and males is relatively lower. How do you interpret this? Another factor is experience:
+  $$
+  wage = \beta_0+\delta_0 female+\beta_1 educ+\beta_2 exper+u
+  $$
+
+```{python}
+reg = smf.ols("wage ~ female + educ + exper", data=wage1).fit()
+reg.summary2().tables[1]
+```
+
+  $\delta_0$ is the difference in hourly wage between
+  females and males who have the same amount of education and experience.
+  This is getting lower.
+
+- A more realistic example used in labor economics:
+  $$
+  wage = \beta_0+\delta_0 female+\beta_1 educ+\beta_2 exper+\beta_3 tenure+u
+  $$
+
+```{python}
+reg = smf.ols("wage ~ female + educ + exper + tenure", data=wage1).fit()
+reg.summary2().tables[1]
+```
+
+- The coefficient on female (`{python} f"{reg.params['female']:.2f}"`) measures the average difference in hourly wage between
+  a woman and a man, given the same levels of $educ$, $exper$, and $tenure$. And a woman
+  earns, on average, `{python} f"{-reg.params['female']:.2f}"` US dollars less per hour compared to a man with the same observable
+  characteristics.
+
+- The difference of `{python} f"{reg.params['female']:.2f}"` US dollars is either due to gender or factors associated with gender (directly or indirectly)
+  that we have not controlled for.
+- We can say that this difference is due to gender only if $E(u| exper, educ, female, tenure)=0$ (zero conditional mean).
+  This may or may not be true in practice.
+- Imagine a situation where most women work
+  in low wage jobs such as clerical jobs, fruit picking, cafe work, food preparation, elder and child care etc.
+  And sectoral information is missing in our data set so that this information is in the error term.
+  Can we still say that the zero conditional mean assumption holds? What do you conclude for the interpretation of $\delta_0$?
+

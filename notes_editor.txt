@@ -75,7 +75,7 @@ Ders notlarımız standart `pyproject.toml` dosyasına göre hazırlanmıştır.
   Elle yapıştırmak yerine
 	!wget -q https://obakis.github.io/vm529/pyproject.toml
   	!pip install .
-  yapabilirsiniz. Veya uv kullanmak istersek
+  yapabilirsiniz. Eger uv kullanmak istersek
   	!pip install uv && uv pip install --system -r pyproject.toml
 
 

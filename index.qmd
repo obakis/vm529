@@ -10,7 +10,7 @@ number-sections: false
 
 İlk derste aşağıdaki adımları birlikte yapacağız.
 
-1. [setup_python.txt](setup_python.txt){download="setup_python.txt"}
+1. [notes_setup.txt](notes_setup.txt){download="notes_setup.txt"}
    dosyasını indirin ve adımları sırayla uygulayın
    (uv, Python, Quarto, TinyTeX, Positron). Hızlı kurulum için:
    Windows'ta [setup_python.ps1](setup_python.ps1){download="setup_python.ps1"},
@@ -18,16 +18,18 @@ number-sections: false
 2. [pyproject.toml](pyproject.toml){download="pyproject.toml"} ve
    [uv.lock](uv.lock){download="uv.lock"} dosyalarını indirip
    ders klasörünüze (`<work_path>\vm529`) koyun.
-3. [jupyter_quarto_workflow.txt](jupyter_quarto_workflow.txt){download="jupyter_quarto_workflow.txt"}
+3. [notes_workflow.txt](notes_workflow.txt){download="notes_workflow.txt"}
    dosyasını indirin; Bölüm 0'dan başlayarak uygulayın.
+4. Hangi editörü (Positron, VS Code, Google Colab) kullanacağınıza karar
+   vermek için: [notes_editor.txt](notes_editor.txt){download="notes_editor.txt"}
 
 ## İlk ders: Jupyter ve Quarto
 
 Kurulum bittikten sonra kullanacağımız dosyalar:
 
-- [first.ipynb](test/first.ipynb){download="first.ipynb"}
+- [dene_jupyter.ipynb](test/dene_jupyter.ipynb){download="dene_jupyter.ipynb"}
+- [dene_colab.ipynb](test/dene_colab.ipynb){download="dene_colab.ipynb"}
 - [test_jupyter.ipynb](test/test_jupyter.ipynb){download="test_jupyter.ipynb"}
-- [adv_jupyter.ipynb](test/adv_jupyter.ipynb){download="adv_jupyter.ipynb"}
 - [test_quarto.qmd](test/test_quarto.qmd){download="test_quarto.qmd"}
 
 ## Ders notları
@@ -42,6 +44,14 @@ bu bölüme eklenecektir.
 | Ders | Lab dosyası | Veri |
 |------|-------------|------|
 | Resampling | [lab_resampling.ipynb](lab/lab_resampling.ipynb){download="lab_resampling.ipynb"} | [Auto.csv](data/Auto.csv), [Beerwings.csv](data/Beerwings.csv) |
+| Descriptives | [lab_descriptives.ipynb](lab/lab_descriptives.ipynb){download="lab_descriptives.ipynb"} | [vdem1.parquet](data/vdem1.parquet) |
+| Polars | [lab_polars.ipynb](lab/lab_polars.ipynb){download="lab_polars.ipynb"} | [pwt10.parquet](data/pwt10.parquet) |
+| Inference | [lab_inference_short.ipynb](lab/lab_inference_short.ipynb){download="lab_inference_short.ipynb"} | `wooldridge` paketi (dosya gerekmez) |
+| Multiple regression | [lab_ols_short.ipynb](lab/lab_ols_short.ipynb){download="lab_ols_short.ipynb"} | `wooldridge` paketi (dosya gerekmez) |
+| Panel data | [lab_panel.ipynb](lab/lab_panel.ipynb){download="lab_panel.ipynb"} | `wooldridge` paketi (dosya gerekmez) |
+| Forecasting | [lab_forecast.ipynb](lab/lab_forecast.ipynb){download="lab_forecast.ipynb"} | [elektrik_df.csv](data/elektrik_df.csv), [ballot14may23.csv](data/ballot14may23.csv) |
+| Graphics | [lab_graphs.ipynb](lab/lab_graphs.ipynb){download="lab_graphs.ipynb"} | [gapminder.csv](data/gapminder.csv) |
+| Logit | [lab_logit.ipynb](lab/lab_logit.ipynb){download="lab_logit.ipynb"} | [hmda.csv](data/hmda.csv) |
 
 
 ## Kaynaklar

@@ -158,7 +158,7 @@ $$
 There are two ways to compute standard errors, t statistics or p-values. The first one is the usual way that assumes normal distribution for $u$, the second one is the bootstrapping approach
 
 ```{python}
-mtcars = pl.read_csv("../data/mtcars.csv").rename({"": "model"})
+mtcars = pl.read_csv("../data/mtcars.csv")
 mtcars.head()
 ```
 
