@@ -5,19 +5,21 @@ project:
     - index.qmd
     - lectures/*.qmd
   resources:
-    - data/
-    - graphs/
-    - lab/*.ipynb
-    - test/
-    - references/
-    - syllabus_tr.pdf
-    - notes_setup.txt
-    - notes_workflow.txt
-    - notes_editor.txt
-    - setup_python.ps1
-    - setup_python.sh
-    - pyproject.toml
-    - uv.lock
+    - /data/
+    - /graphs/
+    - /lab/*.ipynb
+    - /test/
+    - /references/UPfIE_web.pdf
+    - /syllabus_tr.pdf
+    - /syllabus.pdf
+    - /syllabus_fr.pdf
+    - /notes_setup.txt
+    - /notes_workflow.txt
+    - /notes_editor.txt
+    - /setup_python.ps1
+    - /setup_python.sh
+    - /pyproject.toml
+    - /uv.lock
 
 lang: tr
 
@@ -31,7 +33,25 @@ website:
     style: docked
     contents:
       - section: "Ders notları"
-        contents: "lectures/*.qmd"
+        contents:
+          - text: "1 · Jupyter ile dinamik doküman oluşturma; veri yükleme"
+            href: lectures/data_loading.qmd
+          - text: "2 · Polars ile veri dönüştürme ve temizleme"
+            href: lectures/polars.qmd
+          - text: "3 · Keşifsel veri analizi"
+            href: lectures/descriptives.qmd
+          - text: "4 · Çoklu regresyon analizi"
+            href: lectures/ols_short.qmd
+          - text: "5 · Klasik çıkarım: teori ve uygulama"
+            href: lectures/inference_short.qmd
+          - text: "7 · Modern çıkarım: bootstrap ve permutasyon testleri"
+            href: lectures/resampling.qmd
+          - text: "8 · Zaman serileri ile basit tahmin (trend ve mevsimsellik)"
+            href: lectures/forecast.qmd
+          - text: "9 · Lojistik regresyon"
+            href: lectures/logit.qmd
+          - text: "10 · Panel veri analizi"
+            href: lectures/panel.qmd
 
 format:
   html:

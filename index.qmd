@@ -4,7 +4,7 @@ toc: false
 number-sections: false
 ---
 
-[Ders izlencesi (syllabus)](syllabus_tr.pdf)
+Ders izlencesi (syllabus): [Türkçe](syllabus_tr.pdf) · [English](syllabus.pdf) · [Français](syllabus_fr.pdf)
 
 ## Başlarken
 
@@ -31,31 +31,30 @@ Kurulum bittikten sonra kullanacağımız dosyalar:
 - [dene_colab.ipynb](test/dene_colab.ipynb){download="dene_colab.ipynb"}
 - [test_jupyter.ipynb](test/test_jupyter.ipynb){download="test_jupyter.ipynb"}
 - [test_quarto.qmd](test/test_quarto.qmd){download="test_quarto.qmd"}
+- [tur_gdp-un-inf.xlsx](data/tur_gdp-un-inf.xlsx) (dene_jupyter ve dene_colab için)
 
-## Ders notları
+## Haftalık program
 
-Ders notlarına sol menüden ulaşabilirsiniz.
+Ders notlarına sol menüden de ulaşabilirsiniz. Lab dosyasının ilk
+hücresi, veri dosyalarının nereye konacağını söyler.
 
-## Lab
-
-Her dersin lab dosyası (`.ipynb`) ve gereken veri dosyaları
-bu bölüme eklenecektir.
-
-| Ders | Lab dosyası | Veri |
-|------|-------------|------|
-| Resampling | [lab_resampling.ipynb](lab/lab_resampling.ipynb){download="lab_resampling.ipynb"} | [Auto.csv](data/Auto.csv), [Beerwings.csv](data/Beerwings.csv) |
-| Descriptives | [lab_descriptives.ipynb](lab/lab_descriptives.ipynb){download="lab_descriptives.ipynb"} | [vdem1.parquet](data/vdem1.parquet) |
-| Polars | [lab_polars.ipynb](lab/lab_polars.ipynb){download="lab_polars.ipynb"} | [pwt10.parquet](data/pwt10.parquet) |
-| Inference | [lab_inference_short.ipynb](lab/lab_inference_short.ipynb){download="lab_inference_short.ipynb"} | `wooldridge` paketi (dosya gerekmez) |
-| Multiple regression | [lab_ols_short.ipynb](lab/lab_ols_short.ipynb){download="lab_ols_short.ipynb"} | `wooldridge` paketi (dosya gerekmez) |
-| Panel data | [lab_panel.ipynb](lab/lab_panel.ipynb){download="lab_panel.ipynb"} | `wooldridge` paketi (dosya gerekmez) |
-| Forecasting | [lab_forecast.ipynb](lab/lab_forecast.ipynb){download="lab_forecast.ipynb"} | [elektrik_df.csv](data/elektrik_df.csv), [ballot14may23.csv](data/ballot14may23.csv) |
-| Graphics | [lab_graphs.ipynb](lab/lab_graphs.ipynb){download="lab_graphs.ipynb"} | [gapminder.csv](data/gapminder.csv) |
-| Logit | [lab_logit.ipynb](lab/lab_logit.ipynb){download="lab_logit.ipynb"} | [hmda.csv](data/hmda.csv) |
+| Hafta | Konu | Ders notu | Lab | Veri |
+|-------|------|-----------|-----|------|
+| 1 | Jupyter ile dinamik doküman oluşturma; veri yükleme | [Not](lectures/data_loading.qmd) | [lab_data_loading.ipynb](lab/lab_data_loading.ipynb){download="lab_data_loading.ipynb"} | [tur_gdp-un-inf.csv](data/tur_gdp-un-inf.csv), [il_isgucu.xlsx](data/il_isgucu.xlsx), [il_ihracat.xlsx](data/il_ihracat.xlsx), [corona_tur_10mar-29nis_2020.xlsx](data/corona_tur_10mar-29nis_2020.xlsx), [pwt10.parquet](data/pwt10.parquet) |
+| 2 | Polars ile veri dönüştürme ve temizleme | [Not](lectures/polars.qmd) | [lab_polars.ipynb](lab/lab_polars.ipynb){download="lab_polars.ipynb"} | [pwt10.parquet](data/pwt10.parquet) |
+| 3 | Keşifsel veri analizi | [Not](lectures/descriptives.qmd) | [lab_descriptives.ipynb](lab/lab_descriptives.ipynb){download="lab_descriptives.ipynb"} | [vdem1.parquet](data/vdem1.parquet) |
+| 4 | Çoklu regresyon analizi | [Not](lectures/ols_short.qmd) | [lab_ols_short.ipynb](lab/lab_ols_short.ipynb){download="lab_ols_short.ipynb"} | `wooldridge` paketi (dosya gerekmez) |
+| 5 | Klasik çıkarım: teori ve uygulama | [Not](lectures/inference_short.qmd) | [lab_inference_short.ipynb](lab/lab_inference_short.ipynb){download="lab_inference_short.ipynb"} | `wooldridge` paketi (dosya gerekmez) |
+| 6 | **Ara Teslim Sunumları** |  |  |  |
+| 7 | Modern çıkarım: Bootstrap ve permutasyon testleri | [Not](lectures/resampling.qmd) | [lab_resampling.ipynb](lab/lab_resampling.ipynb){download="lab_resampling.ipynb"} | [Auto.csv](data/Auto.csv), [Beerwings.csv](data/Beerwings.csv), [mtcars.csv](data/mtcars.csv) |
+| 8 | Zaman serileri ile basit tahmin (trend ve mevsimsellik) | [Not](lectures/forecast.qmd) | [lab_forecast.ipynb](lab/lab_forecast.ipynb){download="lab_forecast.ipynb"} | [elektrik_df.csv](data/elektrik_df.csv), [ballot14may23.csv](data/ballot14may23.csv) |
+| 9 | Lojistik regresyon | [Not](lectures/logit.qmd) | [lab_logit.ipynb](lab/lab_logit.ipynb){download="lab_logit.ipynb"} | [hmda.csv](data/hmda.csv) |
+| 10 | Panel veri analizi | [Not](lectures/panel.qmd) | [lab_panel.ipynb](lab/lab_panel.ipynb){download="lab_panel.ipynb"} | `wooldridge` paketi (dosya gerekmez) |
+| 11 | **Dönem projesi sunumları** |  |  |  |
 
 
 ## Kaynaklar
 
-- [Python-for-Data-Analysis.pdf](references/Python-for-Data-Analysis.pdf)
-- [python_introduction_2020.pdf](references/python_introduction_2020.pdf)
-- [UPfIE_web.pdf](references/UPfIE_web.pdf)
+- McKinney, W. (2022). *Python for Data Analysis* (3rd ed.), ücretsiz web sürümü:
+  <https://wesmckinney.com/book/>
+- Heiss, F. and D. Brunner (2024). *Using Python for Introductory Econometrics* (2nd ed.), <https://www.urfie.net/> (yazarların ücretsiz sunduğu PDF: [UPfIE_web.pdf](references/UPfIE_web.pdf))
