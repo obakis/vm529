@@ -1,0 +1,138 @@
+\PassOptionsToPackage{svgnames}{xcolor}
+\documentclass[12pt,a4paper]{article}
+\usepackage{ob}
+\fontselect{fira}
+
+\title{Syllabus \\
+VM 529 - Applied Regression Analysis for Data Science}
+%\author{Ozan Bakış \ Galatasaray University}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Instructor}
+\begin{itemize}
+\item Prof. Ozan Bakış, \href{mailto:obakis@gsu.edu.tr}{obakis@gsu.edu.tr}
+\item Web page and CV: \url{https://obakis.github.io/}
+\item Office and office hours: Saray Building No: C314; Monday 14:00--16:00 (or by appointment)
+\end{itemize}
+
+\section*{Course Information}
+\begin{itemize}
+\item Year / Semester: 2026--2027 / Spring semester.
+\item Classroom / Time: H3XX / 18:30--22:30 (Tuesday??)
+\item Credits / ECTS: 3/8
+\item Course type: Elective
+%%\item ECTS page: \url{https://ects.gsu.edu.tr/tr/program/coursedetails/16703}
+\end{itemize}
+
+%\section*{Prerequisites}
+%None.
+
+\section*{Course Objective}
+This course aims to teach the foundations of statistical inference and regression analysis in an applied way, using the Python ecosystem. It focuses on multiple regression, statistical inference, logistic regression, simple forecasting with time series and panel data analysis. The ultimate goal of the course is to enable students to load and clean data, apply OLS-based regression techniques, test the statistical reliability of the results, and turn these findings into empirical evidence.
+
+\section*{Course Content}
+The course starts with setting up a reproducible data analysis process in the Jupyter environment and loading data from different sources. It then covers data transformation, cleaning and exploratory data analysis with the Polars library. Next, multiple linear regression, the difference between causation and correlation, and what ``controlling for'' a variable means are explained. Classical (t, F, p-value) and modern (bootstrap, permutation tests) methods of statistical inference are covered. The semester ends with simple forecasting with time series (trend and seasonality), logistic regression and panel data analysis.
+
+\section*{Learning Outcomes}
+At the end of the course you will be able to:
+\begin{enumerate}
+\item carry out reproducible data analysis in a Python/Jupyter environment;
+\item load data from different sources;
+\item transform and clean data and carry out exploratory data analysis with Polars;
+\item set up a multiple regression analysis and interpret the coefficients;
+\item apply classical and modern (bootstrap, permutation) methods of statistical inference;
+\item remove seasonal effects from time series and make simple forecasts;
+\item compute and interpret marginal effects with logistic regression;
+\item carry out panel data analysis.
+\end{enumerate}
+
+\section*{Course Resources}
+The main resources for the course, all freely available online, are:
+\begin{itemize}
+\item Heiss, F. and D. Brunner (2024). \textit{Using Python for Introductory Econometrics}, 2nd ed., \url{https://www.urfie.net/}
+\item Rodríguez-Arelis, G. A., Tai, A., Chen, B., \& Nickchi, P. (2026). \textit{The Regression Cookbook}. \url{https://alexrod61.github.io/regression-cookbook/}
+\item Official Polars documentation: \url{https://docs.pola.rs/}
+\end{itemize}
+
+\section*{Assessment}
+Student achievement in this course will be assessed with a method that is far from rote learning and that measures applied and conceptual depth. The term project is designed as a \textbf{research design project carried out throughout the semester}. In this project, students choose a topic and define their research question and the data set they will use \textbf{within the first 4 weeks} (before the 5th class); at the end of the semester they bring this design together in a written report and an oral presentation. The project is carried out in groups of two. Where necessary, students left alone may join a group or work individually, at the instructor's discretion.
+
+\textbf{Example of a research question and data choice:} ``What are the recent trends in women's employment and labour force participation in Türkiye, how do they compare with men's, and are there regional differences?'' Data from \url{https://veriportali.tuik.gov.tr/} can be used to answer questions of this kind.
+
+\textbf{Please note that ready-made data from platforms such as Kaggle will not be accepted.}
+
+\subsection*{Midterm Assessment: Interim Submission (\%40)}
+The interim submission is the \textbf{interim report} of the research design project carried out during the semester. It consists of two components:
+\begin{enumerate}
+\item \textbf{Research design report (2--3 pages):} a report produced with Jupyter Notebook or Quarto. The printed report is handed to the instructor \textbf{on the day of the presentation, just before the presentation starts}. The report must contain the following sections:
+\begin{itemize}
+\item Title and research question
+\item Data sources (coverage and period must be stated)
+\item A first look at the data: one summary table and one graph
+\item Variables to be used
+\item Planned method
+\item Contribution statement and next steps
+\end{itemize}
+\item \textbf{Presentation and oral defense} (at most 5 minutes): each group gives a short presentation of its research design, with at most 6 slides following the sections of the report.
+\end{enumerate}
+
+In the first look at the data, students are expected to use the data management and descriptive analysis tools learned in the first weeks; no regression or causal analysis is expected. The short Python code used for the first look at the data must be included in the report or its appendices.
+
+The interim grade combines the written report and the oral defense. \textit{This assessment measures the students' ability to design a research process within a group, to choose suitable data and to justify statistical tools in context.} Methodological or data-related shortcomings found in the interim submission will be communicated to students as feedback, giving them the opportunity to correct them before the final project.
+
+\subsection*{End-of-Semester Assessment: Final (\%60)}
+The final assessment consists of two components:
+\begin{enumerate}
+\item \textbf{Presentation and oral defense (10 minutes):} term project presentations take place in the last week of the course. Each student personally presents the parts they took on in the contribution statement. Students carry out the oral defense by answering questions from the instructor and classmates on the data, method and findings during the presentation.
+\item \textbf{Submission of the final report:} after the presentation, students finalize their reports taking into account the feedback from the instructor and their peers. On the announced final exam date, \textbf{all group members} must come to class and hand the printed report to the instructor in person, against signature. One report per group is sufficient. The Python code used in the report must be clearly included: short code such as tables, graphs and regressions in the text; longer code such as data preparation and transformation in an appendix. The cover page of the report must include the authors' names and a \textbf{contribution statement}.
+\end{enumerate}
+
+The final grade combines the end-of-semester presentation, the oral defense and the final report.
+
+\subsection*{Assessment Table}
+\begin{center}
+\begin{tabular}{|l|l|c|}
+\hline
+\textbf{Assessment}  & \textbf{Components}  & \textbf{Weight (\%)} \\
+\hline
+Interim submission  & Written research design report + presentation  & 40 \\
+Final  & Written report + presentation + oral defense  & 60 \\
+\hline
+\textbf{Total}  &  & \textbf{100} \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Important note 1:} The deadline for e-mailing the project information (student names, research question and data/data link) to the instructor is midnight before the 5th class day.
+
+\textbf{Important note 2:} The physical submission of the report in the final exam week is compulsory. Reports not submitted, or not received against signature, will not be assessed.
+
+\textbf{Important note 3:} The final report must briefly explain the changes made in response to the feedback given at the interim submission.
+
+\section*{Course Schedule}
+\begin{center}
+\begin{tabular}{|c|l|}
+\hline
+\textbf{Week}  & \textbf{Topic}   \\
+\hline
+1  & Dynamic documents with Jupyter; loading data  \\
+2  & Data transformation and cleaning with Polars  \\
+3  & Exploratory data analysis  \\
+4  & Multiple regression analysis  \\
+5  & Classical inference: theory and practice  \\
+6  & \textbf{Interim submission presentations}  \\
+7  & Modern inference: bootstrap and permutation tests  \\
+8  & Simple forecasting with time series (trend and seasonality)  \\
+9  & Logistic regression  \\
+10 & Panel data analysis  \\
+11 & Term project presentations  \\
+\hline
+\end{tabular}
+\end{center}
+
+\vfill
+\noindent Prepared by: Ozan Bakış \ 02 December 2026 (English translation of the Turkish syllabus, 11 December 2026)
+%\today
+\end{document}

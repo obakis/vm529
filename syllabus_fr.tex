@@ -1,0 +1,138 @@
+\PassOptionsToPackage{svgnames}{xcolor}
+\documentclass[12pt,a4paper]{article}
+\usepackage{ob}
+\fontselect{fira}
+
+\title{Syllabus \\
+VM 529 - Analyse de régression appliquée pour la science des données}
+%\author{Ozan Bakış \ Université Galatasaray}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Enseignant}
+\begin{itemize}
+\item Prof. Ozan Bakış, \href{mailto:obakis@gsu.edu.tr}{obakis@gsu.edu.tr}
+\item Site web et CV : \url{https://obakis.github.io/}
+\item Bureau et permanences : Bâtiment Saray, No : C314 ; lundi 14h00--16h00 (ou sur rendez-vous)
+\end{itemize}
+
+\section*{Informations sur le cours}
+\begin{itemize}
+\item Année / Semestre : 2026--2027 / 2\textsuperscript{e} semestre
+\item Salle / Horaire : H3XX / 18h30--22h30 (mardi ??)
+\item Crédits / ECTS : 3 / 8
+\item Type de cours : Optionnel
+%%\item Page ECTS : \url{https://ects.gsu.edu.tr/tr/program/coursedetails/16703}
+\end{itemize}
+
+%\section*{Prérequis}
+%Aucun.
+
+\section*{Objectif du cours}
+Ce cours vise à enseigner, de manière appliquée, les fondements de l'inférence statistique et de l'analyse de régression au moyen de l'écosystème Python. Il porte sur la régression multiple, l'inférence statistique, la régression logistique, la prévision simple avec des séries temporelles et l'analyse des données de panel. L'objectif final du cours est de permettre aux étudiants de charger et de nettoyer des données, d'appliquer des techniques de régression fondées sur les MCO, de tester la fiabilité statistique des résultats obtenus et de transformer ces résultats en éléments de preuve empiriques.
+
+\section*{Contenu du cours}
+Le cours commence par la mise en place d'un processus d'analyse de données reproductible dans l'environnement Jupyter et par le chargement de données provenant de différentes sources. Il aborde ensuite la transformation des données, leur nettoyage et l'analyse exploratoire avec la bibliothèque Polars. Viennent ensuite la régression linéaire multiple, la différence entre causalité et corrélation, et ce que signifie « contrôler » une variable. Les méthodes classiques (t, F, valeur p) et modernes (bootstrap, tests de permutation) de l'inférence statistique sont traitées. Le semestre se termine par la prévision simple avec des séries temporelles (tendance et saisonnalité), la régression logistique et l'analyse des données de panel.
+
+\section*{Acquis d'apprentissage}
+À la fin du cours, vous serez capable de :
+\begin{enumerate}
+\item réaliser une analyse de données reproductible dans un environnement Python/Jupyter ;
+\item charger des données provenant de différentes sources ;
+\item transformer et nettoyer des données et réaliser une analyse exploratoire avec Polars ;
+\item construire une analyse de régression multiple et interpréter les coefficients ;
+\item appliquer les méthodes classiques et modernes (bootstrap, permutation) d'inférence statistique ;
+\item corriger les séries temporelles des variations saisonnières et faire des prévisions simples ;
+\item calculer et interpréter des effets marginaux avec la régression logistique ;
+\item réaliser une analyse de données de panel.
+\end{enumerate}
+
+\section*{Ressources du cours}
+Les principales ressources du cours, toutes accessibles gratuitement en ligne, sont :
+\begin{itemize}
+\item Heiss, F. and D. Brunner (2024). \textit{Using Python for Introductory Econometrics}, 2nd ed., \url{https://www.urfie.net/}
+\item Rodríguez-Arelis, G. A., Tai, A., Chen, B., \& Nickchi, P. (2026). \textit{The Regression Cookbook}. \url{https://alexrod61.github.io/regression-cookbook/}
+\item Documentation officielle de Polars : \url{https://docs.pola.rs/}
+\end{itemize}
+
+\section*{Évaluation}
+L'évaluation de ce cours se fera par une méthode éloignée de l'apprentissage par cœur, qui mesure la profondeur appliquée et conceptuelle. Le projet du semestre est conçu comme un \textbf{projet de conception de recherche mené tout au long du semestre}. Dans ce projet, les étudiants choisissent un sujet et définissent leur question de recherche et le jeu de données qu'ils utiliseront \textbf{au cours des 4 premières semaines} (avant le 5\textsuperscript{e} cours) ; en fin de semestre, ils intègrent cette conception dans un rapport écrit et une présentation orale. Le projet est réalisé en groupes de deux. Si nécessaire, les étudiants restés seuls peuvent rejoindre un groupe ou travailler individuellement, sur décision de l'enseignant.
+
+\textbf{Exemple de question de recherche et de choix des données :} « Quelles sont les tendances récentes de l'emploi et de la participation des femmes au marché du travail en Turquie, comment se comparent-elles à celles des hommes, et existe-t-il des différences régionales ? » Les données disponibles sur \url{https://veriportali.tuik.gov.tr/} peuvent être utilisées pour répondre à ce type de questions.
+
+\textbf{Veuillez noter que les données toutes prêtes provenant de plateformes telles que Kaggle ne seront pas acceptées.}
+
+\subsection*{Évaluation de mi-semestre : rendu intermédiaire (\%40)}
+Le rendu intermédiaire est le \textbf{rapport d'étape} du projet de conception de recherche mené pendant le semestre. Il comprend deux composantes :
+\begin{enumerate}
+\item \textbf{Rapport de conception de recherche (2--3 pages) :} rapport produit avec Jupyter Notebook ou Quarto. Le rapport imprimé est remis en main propre à l'enseignant \textbf{le jour de la présentation, juste avant le début de celle-ci}. Le rapport doit comporter les rubriques suivantes :
+\begin{itemize}
+\item Titre et question de recherche
+\item Sources des données (couverture et période à préciser)
+\item Premier regard sur les données : un tableau récapitulatif et un graphique
+\item Variables envisagées
+\item Méthode prévue
+\item Déclaration de contribution et prochaines étapes
+\end{itemize}
+\item \textbf{Présentation et soutenance orale} (5 minutes au maximum) : chaque groupe présente brièvement sa conception de recherche, avec au plus 6 diapositives suivant les rubriques du rapport.
+\end{enumerate}
+
+Pour le premier regard sur les données, les étudiants doivent utiliser les outils de gestion des données et d'analyse descriptive appris au cours des premières semaines ; aucune régression ni analyse causale n'est attendue. Les courts codes Python utilisés pour ce premier regard doivent figurer dans le rapport ou dans ses annexes.
+
+La note du rendu intermédiaire combine le rapport écrit et la soutenance orale. \textit{Cette évaluation mesure la capacité des étudiants à concevoir un processus de recherche en groupe, à choisir des données appropriées et à justifier en contexte les outils statistiques.} Les lacunes méthodologiques ou liées aux données relevées lors du rendu intermédiaire seront communiquées aux étudiants sous forme de retours, ce qui leur permettra de les corriger avant le projet final.
+
+\subsection*{Évaluation de fin de semestre : final (\%60)}
+L'évaluation finale comprend deux composantes :
+\begin{enumerate}
+\item \textbf{Présentation et soutenance orale (10 minutes) :} les présentations des projets ont lieu lors de la dernière semaine du cours. Chaque étudiant présente lui-même les parties dont il s'est chargé selon la déclaration de contribution. Les étudiants assurent la soutenance orale en répondant, pendant la présentation, aux questions de l'enseignant et de leurs camarades sur les données, la méthode et les résultats.
+\item \textbf{Remise du rapport final :} après la présentation, les étudiants finalisent leur rapport en tenant compte des retours de l'enseignant et de leurs pairs. À la date annoncée de l'examen final, \textbf{tous les membres du groupe} doivent venir en classe et remettre en main propre le rapport imprimé à l'enseignant, contre signature. Un seul rapport par groupe suffit. Les codes Python utilisés doivent figurer clairement dans le rapport : les codes courts (tableaux, graphiques, régressions) dans le texte ; les codes plus longs (préparation et transformation des données) en annexe. La page de couverture doit comporter les noms des auteurs ainsi qu'une \textbf{déclaration de contribution}.
+\end{enumerate}
+
+La note finale combine la présentation de fin de semestre, la soutenance orale et le rapport final remis.
+
+\subsection*{Tableau d'évaluation}
+\begin{center}
+\begin{tabular}{|l|l|c|}
+\hline
+\textbf{Évaluation}  & \textbf{Composantes}  & \textbf{Poids (\%)} \\
+\hline
+Rendu intermédiaire  & Rapport écrit de conception + présentation  & 40 \\
+Final  & Rapport écrit + présentation + soutenance orale  & 60 \\
+\hline
+\textbf{Total}  &  & \textbf{100} \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Remarque importante 1 :} la date limite d'envoi par courriel à l'enseignant des informations du projet (noms des étudiants, question de recherche et données ou lien vers les données) est minuit, la veille du 5\textsuperscript{e} jour de cours.
+
+\textbf{Remarque importante 2 :} la remise physique du rapport pendant la semaine des examens finaux est obligatoire. Les rapports non remis ou non reçus contre signature ne seront pas évalués.
+
+\textbf{Remarque importante 3 :} le rapport final doit expliquer brièvement les modifications apportées à la suite des retours reçus lors du rendu intermédiaire.
+
+\section*{Calendrier du cours}
+\begin{center}
+\begin{tabular}{|c|l|}
+\hline
+\textbf{Semaine}  & \textbf{Sujet}   \\
+\hline
+1  & Documents dynamiques avec Jupyter ; chargement des données  \\
+2  & Transformation et nettoyage des données avec Polars  \\
+3  & Analyse exploratoire des données  \\
+4  & Analyse de régression multiple  \\
+5  & Inférence classique : théorie et pratique  \\
+6  & \textbf{Présentations du rendu intermédiaire}  \\
+7  & Inférence moderne : bootstrap et tests de permutation  \\
+8  & Prévision simple avec des séries temporelles (tendance et saisonnalité)  \\
+9  & Régression logistique  \\
+10 & Analyse des données de panel  \\
+11 & Présentations des projets  \\
+\hline
+\end{tabular}
+\end{center}
+
+\vfill
+\noindent Préparé par : Ozan Bakış \ 2 décembre 2026 (traduction du syllabus turc, 11 décembre 2026)
+%\today
+\end{document}

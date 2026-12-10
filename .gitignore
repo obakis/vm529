@@ -28,5 +28,11 @@ solutions/
 _create.sh
 _update.sh
 _my_notes.txt
+_prompt_*.txt
+CLAUDE.md
+.claude/
 
 **/*.quarto_ipynb
+
+# copyrighted book: not published (link instead: https://wesmckinney.com/book/)
+references/Python-for-Data-Analysis.pdf
