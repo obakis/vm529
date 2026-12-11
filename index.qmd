@@ -48,7 +48,7 @@ hücresi, veri dosyalarının nereye konacağını söyler.
 | 6 | **Ara Teslim Sunumları** |  |  |  |
 | 7 | Modern çıkarım: Bootstrap ve permutasyon testleri | [Not](lectures/resampling.qmd) | [lab_resampling.ipynb](lab/lab_resampling.ipynb){download="lab_resampling.ipynb"} | [Auto.csv](data/Auto.csv), [Beerwings.csv](data/Beerwings.csv), [mtcars.csv](data/mtcars.csv) |
 | 8 | Zaman serileri ile basit tahmin (trend ve mevsimsellik) | [Not](lectures/forecast.qmd) | [lab_forecast.ipynb](lab/lab_forecast.ipynb){download="lab_forecast.ipynb"} | [elektrik_df.csv](data/elektrik_df.csv), [ballot14may23.csv](data/ballot14may23.csv) |
-| 9 | Lojistik regresyon | [Not](lectures/logit.qmd) | [lab_logit.ipynb](lab/lab_logit.ipynb){download="lab_logit.ipynb"} | [hmda.csv](data/hmda.csv) |
+| 9 | Lojistik regresyon | [Not](lectures/logit.qmd) | [lab_logit.ipynb](lab/lab_logit.ipynb){download="lab_logit.ipynb"} | [hmda.csv](data/hmda.csv), `wooldridge` paketi |
 | 10 | Panel veri analizi | [Not](lectures/panel.qmd) | [lab_panel.ipynb](lab/lab_panel.ipynb){download="lab_panel.ipynb"} | `wooldridge` paketi (dosya gerekmez) |
 | 11 | **Dönem projesi sunumları** |  |  |  |
 
