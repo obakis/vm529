@@ -716,7 +716,7 @@
     "href": "index.html#kaynaklar",
     "title": "VM529",
     "section": "Kaynaklar",
-    "text": "Kaynaklar\n\nMcKinney, W. (2022). Python for Data Analysis (3rd ed.), ücretsiz web sürümü: https://wesmckinney.com/book/\nHeiss, F. and D. Brunner (2024). Using Python for Introductory Econometrics (2nd ed.), https://www.urfie.net/ (yazarların ücretsiz sunduğu PDF: UPfIE_web.pdf)"
+    "text": "Kaynaklar\n\nMcKinney, W. (2022). Python for Data Analysis (3rd ed.), ücretsiz web sürümü: https://wesmckinney.com/book/\nWooldridge, J. M. (2020). Introductory Econometrics: A Modern Approach (7. baskı). Cengage Learning. Bu ders için ilk 4 bölüm ile 10., 14. ve 17. bölümler yeterlidir. Veri setleri ve R kodları: https://justinmshea.github.io/wooldridge/. Kitaptaki sonuçları üreten Python kodları: Heiss, F. and D. Brunner (2024). Using Python for Introductory Econometrics (2nd ed.), https://www.urfie.net/ (yazarların ücretsiz sunduğu PDF: UPfIE_web.pdf)\nRodríguez-Arelis, G. A., Tai, A., Chen, B. ve Nickchi, P. (2026). The Regression Cookbook. https://alexrod61.github.io/regression-cookbook/\nPolars resmi dokümantasyonu: https://docs.pola.rs/"
   },
   {
     "objectID": "lectures/descriptives.html",
