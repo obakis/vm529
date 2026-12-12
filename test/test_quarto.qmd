@@ -1,0 +1,53 @@
+---
+title: "VMXXX - Environment & Quarto Test"
+format: docx # html, docx, pdf
+jupyter: python3
+---
+
+## 1. Environment Check (`sys`)
+Confirm that Quarto is executing inside the dedicated `vmxxx` environment:
+
+```{python}
+import sys
+print("Python version:", sys.version.split()[0])
+print("Interpreter:", sys.executable)
+```
+
+## 2. Data & Regression (`pandas` + `statsmodels`)
+```{python}
+import numpy as np
+import pandas as pd
+import statsmodels.formula.api as smf
+
+rng = np.random.default_rng(42)
+df = pd.DataFrame({
+    "x": np.linspace(0, 10, 50),
+})
+df["y"] = 2.5 * df["x"] + rng.normal(0, 2.0, size=50)
+
+model = smf.ols("y ~ x", data=df).fit()
+print(model.summary().tables[1])
+```
+
+## 3. Interactive Chart (`plotly`)
+```{python}
+import plotly.express as px
+
+fig = px.scatter(
+    df, x="x", y="y", trendline="ols",
+    title="OLS Regression Fit (Interactive Plotly Output)"
+)
+fig.show()
+```
+
+## 4. For Word od PDF use below
+
+```{python}
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+sns.regplot(data=df, x="x", y="y")
+plt.title("OLS Regression Fit")
+plt.show()
+
+```

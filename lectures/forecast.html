@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Ozan Bakış">
+
+<title>Seasonal adjustment and forecasting – VM529</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-6f893ef82d37a47c9571b0fdc519196a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">VM529</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Ana sayfa</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/data_loading.html">Ders notları</a></li><li class="breadcrumb-item"><a href="../lectures/forecast.html">8 · Zaman serileri ile basit tahmin (trend ve mevsimsellik)</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Ders notları</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/data_loading.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1 · Jupyter ile dinamik doküman oluşturma; veri yükleme</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/polars.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2 · Polars ile veri dönüştürme ve temizleme</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/descriptives.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3 · Keşifsel veri analizi</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/ols_short.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4 · Çoklu regresyon analizi</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/inference_short.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5 · Klasik çıkarım: teori ve uygulama</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/resampling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">7 · Modern çıkarım: bootstrap ve permutasyon testleri</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/forecast.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">8 · Zaman serileri ile basit tahmin (trend ve mevsimsellik)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/logit.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9 · Lojistik regresyon</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/panel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10 · Panel veri analizi</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#forecasting-through-seasonal-adjustment" id="toc-forecasting-through-seasonal-adjustment" class="nav-link active" data-scroll-target="#forecasting-through-seasonal-adjustment"><span class="header-section-number">1</span> Forecasting through seasonal adjustment</a></li>
+  <li><a href="#forecasting-electricity-consumption" id="toc-forecasting-electricity-consumption" class="nav-link" data-scroll-target="#forecasting-electricity-consumption"><span class="header-section-number">2</span> Forecasting electricity consumption</a></li>
+  <li><a href="#forecasting-election-results" id="toc-forecasting-election-results" class="nav-link" data-scroll-target="#forecasting-election-results"><span class="header-section-number">3</span> Forecasting election results</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/data_loading.html">Ders notları</a></li><li class="breadcrumb-item"><a href="../lectures/forecast.html">8 · Zaman serileri ile basit tahmin (trend ve mevsimsellik)</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Seasonal adjustment and forecasting</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Ozan Bakış </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div id="cell-setup" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> polars <span class="im">as</span> pl</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> patsy</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> statsmodels.api <span class="im">as</span> sm</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> statsmodels.formula.api <span class="im">as</span> smf</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> statsmodels.tsa.seasonal <span class="im">import</span> seasonal_decompose</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> statsmodels.tsa.holtwinters <span class="im">import</span> ExponentialSmoothing</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>pl.Config.set_tbl_rows(<span class="dv">20</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="setup" class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>polars.config.Config</code></pre>
+</div>
+</div>
+<section id="forecasting-through-seasonal-adjustment" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="forecasting-through-seasonal-adjustment"><span class="header-section-number">1</span> Forecasting through seasonal adjustment</h2>
+<p>TS components:</p>
+<ul>
+<li><p><strong>trend-cycle:</strong> “Trend” is long-term direction while “cycle” refers to deviation from trend due to other factors that are not of fixed period. Length of the current cycle is unknown. Standard models (of exponential smoothing) allow for seasonality (not cyclicity). This is why cycle component is “within” trend component in the standard TS decompositions. Under certain conditions ARIMA models allow for both cyclic and seasonal behavior, but we will follow the standard approach.</p></li>
+<li><p><strong>seasonal:</strong> deviation from trend due to seasonal factors. Seasonality is always of a fixed and known period. Periodicity in hours of the day, days of the week, weeks of the month, months/quarters of the year…</p></li>
+<li><p><strong>remainder:</strong> Residual part.</p></li>
+<li><p>There are 2 alternative models that can be used for TS decomposition: additive vs.&nbsp;multiplicative: <span class="math display">\[
+y_{t} =  TC_{t} + S_{t} + E_{t} \quad\text{vs}\quad y_{t} = TC_{t} \times S_{t} \times E_{t}
+\]</span> where TC: trend-cycle, S: seasonal and E: remainder.</p></li>
+<li><p><strong>Seasonally adjusted data:</strong> By removing the seasonal part from the original TS data we get seasonally adjusted data, i.e.&nbsp;<span class="math inline">\(y_{t}-S_{t}\)</span> or <span class="math inline">\(y_{t}/S_{t}\)</span> according to the model used for decomposition.</p></li>
+<li><p>Since seasonally adjusted data contain both “trend-cycle” and “remainder” components, they are not smooth and they may show high variability. For a change in the structure of the economy one should look at the trend-cycle component rather than seasonally adjusted data. For the remaining slides, we will use “trend” as short form of “trend-cycle”.</p></li>
+<li><p><strong>Remark:</strong> Weekly and daily data need some special care because of the underlying irregular pattern in the data.</p></li>
+<li><p>Let us begin by plotting monthly electricity consumption in Turkey from Jan 2010 and December 2017.</p></li>
+<li><p>Create a time series (pandas <code>Series</code> with a monthly date index) using electricity consumption data and plot it</p></li>
+</ul>
+<div id="266bd04d" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>eldf <span class="op">=</span> pl.read_csv(<span class="st">"../data/elektrik_df.csv"</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(eldf.head(<span class="dv">3</span>))</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># a monthly date column plays the role of R's ts object</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>eldf <span class="op">=</span> eldf.with_columns(date<span class="op">=</span>pl.date(pl.col(<span class="st">"year"</span>), pl.col(<span class="st">"month"</span>), <span class="dv">1</span>))</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>el <span class="op">=</span> eldf.to_pandas().set_index(<span class="st">"date"</span>)[<span class="st">"el"</span>].asfreq(<span class="st">"MS"</span>)  <span class="co"># el is a pandas time series now!</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>shape: (3, 3)
+┌──────┬───────┬──────────┐
+│ year ┆ month ┆ el       │
+│ ---  ┆ ---   ┆ ---      │
+│ i64  ┆ i64   ┆ f64      │
+╞══════╪═══════╪══════════╡
+│ 2010 ┆ 1     ┆ 1.7344e7 │
+│ 2010 ┆ 2     ┆ 1.5720e7 │
+│ 2010 ┆ 3     ┆ 1.7041e7 │
+└──────┴───────┴──────────┘</code></pre>
+</div>
+</div>
+<div id="55ce4613" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>ax.plot(el.index, el, marker<span class="op">=</span><span class="st">"o"</span>, markersize<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"electricity consumption in Turkey: 01.2010 - 12.2017"</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="forecast_files/figure-html/cell-4-output-1.png" width="645" height="358" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li><p>By looking at the plot, we see that there is not only a trend but also a clear seasonal pattern.</p></li>
+<li><p>But, how to decompose the original series into “trend”, “seasonal” and “residual” components?</p></li>
+<li><p>There are two functions for TS decomposition in <code>statsmodels</code>: <code>seasonal_decompose</code> and <code>STL</code>. The former provides basic functionality using MAs while the latter is more sophisticated and relies on loess smoothing (STL is an acronym for “Seasonal and Trend decomposition using Loess”).</p></li>
+<li><p>Both of these decomposition methods allow us to compute both “seasonal effects” and “seasonally adjusted” series.</p></li>
+<li><p>The basic one is the <code>seasonal_decompose</code> function.</p></li>
+</ul>
+<div id="6540492b" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>el_dec <span class="op">=</span> seasonal_decompose(el, model<span class="op">=</span><span class="st">"additive"</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>el_dec.plot()</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="forecast_files/figure-html/cell-5-output-1.png" width="664" height="470" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>Seasonally adjusted data can be obtained by subtracting the estimated seasonal component from the original data.</li>
+</ul>
+<div id="2ad246dd" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>el_sa <span class="op">=</span> el <span class="op">-</span> el_dec.seasonal</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>ax.plot(el.index, el, color<span class="op">=</span><span class="st">"black"</span>, lw<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>ax.plot(el_sa.index, el_sa, color<span class="op">=</span><span class="st">"red"</span>, lw<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"raw (black) and seasonally adjusted (red) series"</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="forecast_files/figure-html/cell-6-output-1.png" width="645" height="358" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<div id="2ceb9b2b" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>ax.plot(el_dec.seasonal.index, el_dec.seasonal, color<span class="op">=</span><span class="st">"red"</span>, lw<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"seasonal effects"</span>)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="forecast_files/figure-html/cell-7-output-1.png" width="657" height="358" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>But what is going on behind the scenes? To understand it, let us try to get seasonal effects manually. For this we will use again the OLS regression where we computed a linear trend. In reality, the underlying trend is almost never linear. But, this illustrates the idea.</li>
+</ul>
+<div id="f9357971" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(eldf.tail(<span class="dv">3</span>))</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>eldf <span class="op">=</span> eldf.with_row_index(<span class="st">"tr"</span>, offset<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(eldf.head(<span class="dv">3</span>))</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>reg_t <span class="op">=</span> smf.ols(<span class="st">"el ~ tr"</span>, data<span class="op">=</span>eldf.to_pandas()).fit()</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg_t.summary2().tables[<span class="dv">1</span>])</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="co">### get fitted values as a time series</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>fit_el <span class="op">=</span> reg_t.fittedvalues.set_axis(el.index)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>shape: (3, 4)
+┌──────┬───────┬──────────┬────────────┐
+│ year ┆ month ┆ el       ┆ date       │
+│ ---  ┆ ---   ┆ ---      ┆ ---        │
+│ i64  ┆ i64   ┆ f64      ┆ date       │
+╞══════╪═══════╪══════════╪════════════╡
+│ 2017 ┆ 10    ┆ 2.3162e7 ┆ 2017-10-01 │
+│ 2017 ┆ 11    ┆ 2.3861e7 ┆ 2017-11-01 │
+│ 2017 ┆ 12    ┆ 2.5594e7 ┆ 2017-12-01 │
+└──────┴───────┴──────────┴────────────┘
+shape: (3, 5)
+┌─────┬──────┬───────┬──────────┬────────────┐
+│ tr  ┆ year ┆ month ┆ el       ┆ date       │
+│ --- ┆ ---  ┆ ---   ┆ ---      ┆ ---        │
+│ u32 ┆ i64  ┆ i64   ┆ f64      ┆ date       │
+╞═════╪══════╪═══════╪══════════╪════════════╡
+│ 1   ┆ 2010 ┆ 1     ┆ 1.7344e7 ┆ 2010-01-01 │
+│ 2   ┆ 2010 ┆ 2     ┆ 1.5720e7 ┆ 2010-02-01 │
+│ 3   ┆ 2010 ┆ 3     ┆ 1.7041e7 ┆ 2010-03-01 │
+└─────┴──────┴───────┴──────────┴────────────┘
+                  Coef.       Std.Err.          t         P&gt;|t|        [0.025  \
+Intercept  1.743642e+07  296717.938290  58.764297  6.487347e-76  1.684728e+07   
+tr         7.234473e+04    5311.961348  13.619212  5.745039e-24  6.179770e+04   
+
+                 0.975]  
+Intercept  1.802556e+07  
+tr         8.289175e+04  </code></pre>
+</div>
+</div>
+<div id="c000a8e9" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>ax.plot(el.index, el, marker<span class="op">=</span><span class="st">"o"</span>, markersize<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>ax.plot(fit_el.index, fit_el, color<span class="op">=</span><span class="st">"red"</span>, lw<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"electricity cons.: 2010-2017"</span>)</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="forecast_files/figure-html/cell-9-output-1.png" width="645" height="358" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>First, we will get residuals (detrended data) from this regression.</li>
+</ul>
+<div id="2f5befa0" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>eldf <span class="op">=</span> eldf.with_columns(resid<span class="op">=</span>pl.Series(reg_t.resid.to_numpy()))</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>ax.plot(eldf[<span class="st">"tr"</span>], eldf[<span class="st">"resid"</span>], marker<span class="op">=</span><span class="st">"o"</span>, markersize<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"residuals from linear trend model"</span>)</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="forecast_files/figure-html/cell-10-output-1.png" width="652" height="358" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>Then, we will find the mean value of “residuals” for each month (optionally, we will normalize these mean values so that their mean is zero).</li>
+<li>For computing mean values for each month we will use again a simple regression</li>
+</ul>
+<div id="ab7e6c2c" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># eldf.group_by("month").agg(pl.col("resid").mean())</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>reg_r <span class="op">=</span> smf.ols(<span class="st">"resid ~ C(month)"</span>, data<span class="op">=</span>eldf.to_pandas()).fit()</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg_r.summary2().tables[<span class="dv">1</span>])</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>eldf <span class="op">=</span> eldf.with_columns(mon_ef<span class="op">=</span>pl.Series(reg_r.fittedvalues.to_numpy()))</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="co"># eldf = eldf.with_columns(mon_ef=pl.col("mon_ef") - pl.col("mon_ef").mean())  # optional step</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>eldf.head(<span class="dv">16</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                       Coef.       Std.Err.         t         P&gt;|t|  \
+Intercept       1.063345e+06  227437.046451  4.675336  1.108204e-05   
+C(month)[T.2]  -2.183121e+06  321644.555677 -6.787372  1.512270e-09   
+C(month)[T.3]  -1.036659e+06  321644.555677 -3.222994  1.806611e-03   
+C(month)[T.4]  -2.378851e+06  321644.555677 -7.395901  9.676395e-11   
+C(month)[T.5]  -2.022620e+06  321644.555677 -6.288371  1.377240e-08   
+C(month)[T.6]  -1.695929e+06  321644.555677 -5.272680  1.026966e-06   
+C(month)[T.7]   1.060198e+06  321644.555677  3.296179  1.437236e-03   
+C(month)[T.8]   1.296455e+06  321644.555677  4.030708  1.217271e-04   
+C(month)[T.9]  -1.614827e+06  321644.555677 -5.020533  2.849863e-06   
+C(month)[T.10] -2.460066e+06  321644.555677 -7.648399  3.052284e-11   
+C(month)[T.11] -1.922211e+06  321644.555677 -5.976197  5.339292e-08   
+C(month)[T.12]  1.974968e+05  321644.555677  0.614022  5.408602e-01   
+
+                      [0.025        0.975]  
+Intercept       6.110610e+05  1.515628e+06  
+C(month)[T.2]  -2.822747e+06 -1.543496e+06  
+C(month)[T.3]  -1.676284e+06 -3.970332e+05  
+C(month)[T.4]  -3.018477e+06 -1.739226e+06  
+C(month)[T.5]  -2.662246e+06 -1.382995e+06  
+C(month)[T.6]  -2.335554e+06 -1.056303e+06  
+C(month)[T.7]   4.205726e+05  1.699824e+06  
+C(month)[T.8]   6.568299e+05  1.936081e+06  
+C(month)[T.9]  -2.254453e+06 -9.752017e+05  
+C(month)[T.10] -3.099691e+06 -1.820440e+06  
+C(month)[T.11] -2.561837e+06 -1.282586e+06  
+C(month)[T.12] -4.421287e+05  8.371223e+05  </code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="10">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (16, 7)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">tr</th>
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">month</th>
+<th data-quarto-table-cell-role="th">el</th>
+<th data-quarto-table-cell-role="th">date</th>
+<th data-quarto-table-cell-role="th">resid</th>
+<th data-quarto-table-cell-role="th">mon_ef</th>
+</tr>
+<tr class="even">
+<td>u32</td>
+<td>i64</td>
+<td>i64</td>
+<td>f64</td>
+<td>date</td>
+<td>f64</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>2010</td>
+<td>1</td>
+<td>1.7344e7</td>
+<td>2010-01-01</td>
+<td>-164894.377691</td>
+<td>1.0633e6</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>2010</td>
+<td>2</td>
+<td>1.5720e7</td>
+<td>2010-02-01</td>
+<td>-1.8607e6</td>
+<td>-1.1198e6</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>2010</td>
+<td>3</td>
+<td>1.7041e7</td>
+<td>2010-03-01</td>
+<td>-612368.974187</td>
+<td>26685.915639</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>2010</td>
+<td>4</td>
+<td>1.6262e7</td>
+<td>2010-04-01</td>
+<td>-1.4638e6</td>
+<td>-1.3155e6</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>2010</td>
+<td>5</td>
+<td>1.6574e7</td>
+<td>2010-05-01</td>
+<td>-1.2245e6</td>
+<td>-959275.900857</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>2010</td>
+<td>6</td>
+<td>1.7118e7</td>
+<td>2010-06-01</td>
+<td>-752533.468932</td>
+<td>-632584.130355</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>2010</td>
+<td>7</td>
+<td>1.9344e7</td>
+<td>2010-07-01</td>
+<td>1.4007e6</td>
+<td>2.1235e6</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>2010</td>
+<td>8</td>
+<td>2.0368e7</td>
+<td>2010-08-01</td>
+<td>2.3530e6</td>
+<td>2.3598e6</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>2010</td>
+<td>9</td>
+<td>1.7117e7</td>
+<td>2010-09-01</td>
+<td>-970961.493676</td>
+<td>-551482.6451</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>2010</td>
+<td>10</td>
+<td>1.7161e7</td>
+<td>2010-10-01</td>
+<td>-998741.551925</td>
+<td>-1.3967e6</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>2010</td>
+<td>11</td>
+<td>1.6318e7</td>
+<td>2010-11-01</td>
+<td>-1.9138e6</td>
+<td>-858866.774096</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>2010</td>
+<td>12</td>
+<td>1.9127e7</td>
+<td>2010-12-01</td>
+<td>822437.331579</td>
+<td>1.2608e6</td>
+</tr>
+<tr class="odd">
+<td>13</td>
+<td>2011</td>
+<td>1</td>
+<td>1.9632e7</td>
+<td>2011-01-01</td>
+<td>1.2546e6</td>
+<td>1.0633e6</td>
+</tr>
+<tr class="even">
+<td>14</td>
+<td>2011</td>
+<td>2</td>
+<td>1.7818e7</td>
+<td>2011-02-01</td>
+<td>-631161.554917</td>
+<td>-1.1198e6</td>
+</tr>
+<tr class="odd">
+<td>15</td>
+<td>2011</td>
+<td>3</td>
+<td>1.9274e7</td>
+<td>2011-03-01</td>
+<td>752613.036834</td>
+<td>26685.915639</td>
+</tr>
+<tr class="even">
+<td>16</td>
+<td>2011</td>
+<td>4</td>
+<td>1.7870e7</td>
+<td>2011-04-01</td>
+<td>-723694.911414</td>
+<td>-1.3155e6</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<ul>
+<li>Subtracting these monthly averages from the original series will yield the seasonally adjusted series.</li>
+</ul>
+<div id="8cf19ad3" class="cell" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>el_sa2 <span class="op">=</span> (eldf[<span class="st">"el"</span>] <span class="op">-</span> eldf[<span class="st">"mon_ef"</span>]).to_pandas().set_axis(el.index)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>Comparing the “manual way” with the <code>seasonal_decompose</code> function we see almost no differences</li>
+</ul>
+<div id="68dba4d5" class="cell" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>ax.plot(el_sa.index, el_sa, color<span class="op">=</span><span class="st">"black"</span>, lw<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>ax.plot(el_sa2.index, el_sa2, color<span class="op">=</span><span class="st">"red"</span>, lw<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="forecast_files/figure-html/cell-13-output-1.png" width="645" height="352" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="forecasting-electricity-consumption" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="forecasting-electricity-consumption"><span class="header-section-number">2</span> Forecasting electricity consumption</h2>
+<ul>
+<li><p>TS decomposition can also be used for forecasting. To forecast a time series, we separately forecast the seasonal component, and the trend/cycle component.</p></li>
+<li><p>In the simplest version, we assume that the seasonal component is unchanging.</p></li>
+<li><p>How to make predictions with seasonal data? The idea is to use trend + seasonal effects.</p></li>
+<li><p>Let us use data from 2010 to 2016 to predict year 2017 (last 12 months).</p></li>
+</ul>
+<div id="b34f79b1" class="cell" data-execution_count="13">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>eldf <span class="op">=</span> pl.read_csv(<span class="st">"../data/elektrik_df.csv"</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>eldf2 <span class="op">=</span> eldf.<span class="bu">filter</span>(pl.col(<span class="st">"year"</span>) <span class="op">!=</span> <span class="dv">2017</span>).with_row_index(<span class="st">"tr"</span>, offset<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(eldf2.tail(<span class="dv">3</span>))</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>reg_t <span class="op">=</span> smf.ols(<span class="st">"el ~ tr"</span>, data<span class="op">=</span>eldf2.to_pandas()).fit()</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>eldf2 <span class="op">=</span> eldf2.with_columns(resid<span class="op">=</span>pl.Series(reg_t.resid.to_numpy()))</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>reg_r <span class="op">=</span> smf.ols(<span class="st">"resid ~ C(month)"</span>, data<span class="op">=</span>eldf2.to_pandas()).fit()</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>pred_tr <span class="op">=</span> reg_t.predict(pl.DataFrame({<span class="st">"tr"</span>: <span class="bu">range</span>(<span class="dv">85</span>, <span class="dv">97</span>)}).to_pandas())</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>pred_r <span class="op">=</span> reg_r.predict(pl.DataFrame({<span class="st">"month"</span>: <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">13</span>)}).to_pandas())</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>idx17 <span class="op">=</span> el.index[el.index.year <span class="op">==</span> <span class="dv">2017</span>]</span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>el_fct <span class="op">=</span> (pred_tr <span class="op">+</span> pred_r).set_axis(idx17)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>shape: (3, 4)
+┌─────┬──────┬───────┬──────────┐
+│ tr  ┆ year ┆ month ┆ el       │
+│ --- ┆ ---  ┆ ---   ┆ ---      │
+│ u32 ┆ i64  ┆ i64   ┆ f64      │
+╞═════╪══════╪═══════╪══════════╡
+│ 82  ┆ 2016 ┆ 10    ┆ 2.1850e7 │
+│ 83  ┆ 2016 ┆ 11    ┆ 2.2683e7 │
+│ 84  ┆ 2016 ┆ 12    ┆ 2.5161e7 │
+└─────┴──────┴───────┴──────────┘</code></pre>
+</div>
+</div>
+<div id="992d8c3b" class="cell" data-execution_count="14">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>el15 <span class="op">=</span> el[el.index.year <span class="op">&gt;=</span> <span class="dv">2015</span>]  <span class="co"># get last 3 years of original data</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">4</span>))</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>ax.plot(el15.index, el15, color<span class="op">=</span><span class="st">"black"</span>, lw<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>ax.plot(el_fct.index, el_fct, color<span class="op">=</span><span class="st">"red"</span>, lw<span class="op">=</span><span class="dv">2</span>)  <span class="co"># compare fct with observed val.</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="forecast_files/figure-html/cell-15-output-1.png" width="808" height="352" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>The question is how is this successful compared to the famous exponential smoothing methods such as Holt-Winters? Let us check…</li>
+</ul>
+<div id="56f0baca" class="cell" data-execution_count="15">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>el2 <span class="op">=</span> el[el.index.year <span class="op">&lt;=</span> <span class="dv">2016</span>]  <span class="co"># use data between 2010 Jan - 2016 Dec.</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>hw <span class="op">=</span> ExponentialSmoothing(el2, trend<span class="op">=</span><span class="st">"add"</span>, seasonal<span class="op">=</span><span class="st">"add"</span>,</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>                          seasonal_periods<span class="op">=</span><span class="dv">12</span>).fit(smoothing_seasonal<span class="op">=</span><span class="fl">1.0</span>)</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="co"># additive trend and seasonal effects; the seasonal parameter is fixed at 1,</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="co"># as gamma=TRUE in R's HoltWinters (leave it out to estimate it)</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>el_fct_hw <span class="op">=</span> hw.forecast(<span class="dv">12</span>)  <span class="co"># 12 is the # of periods to forecast</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">4</span>))</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>ax.plot(el15.index, el15, color<span class="op">=</span><span class="st">"black"</span>, lw<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>ax.plot(el_fct.index, el_fct, color<span class="op">=</span><span class="st">"red"</span>, lw<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>ax.plot(el_fct_hw.index, el_fct_hw, color<span class="op">=</span><span class="st">"blue"</span>, lw<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="forecast_files/figure-html/cell-16-output-1.png" width="808" height="352" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li><p>The mean squared error (MSE) of an estimator is the average squared difference between the estimated values and the observed value. The formula for the MSE is <span class="math display">\[
+\operatorname {MSE} =\frac {1}{n}\sum_{i=1}^{n}\left(y_i-\hat {y}_i\right)^{2}
+\]</span></p></li>
+<li><p>The mean absolute error (MAE) of an estimator is the average absolute difference between the estimated values and the observed value. The formula for the MAE is <span class="math display">\[
+\operatorname {MAE} =\frac {1}{n}\sum_{i=1}^{n}\left | y_i-\hat {y}_i\right |
+\]</span></p></li>
+<li><p>The mean absolute percentage error (MAPE) is the ratio of the absolute difference between the estimated values and the observed value to the observed value. <span class="math display">\[
+\operatorname {MAPE} =\frac {1}{n}\sum_{i=1}^{n}\left | \frac{y_i-\hat {y}_i}{y_i}\right |
+\]</span></p>
+<p>Applying these formulas to the above forecasts:</p></li>
+</ul>
+<div id="6e5d8324" class="cell" data-execution_count="16">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> MSE(y, yhat):</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.<span class="bu">sum</span>((y <span class="op">-</span> yhat) <span class="op">**</span> <span class="dv">2</span>) <span class="op">/</span> <span class="bu">len</span>(y)</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> MAE(y, yhat):</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.mean(np.<span class="bu">abs</span>(y <span class="op">-</span> yhat))</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> MAPE(y, yhat):</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">100</span> <span class="op">*</span> np.mean(np.<span class="bu">abs</span>(y <span class="op">-</span> yhat) <span class="op">/</span> y)</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>el_obs <span class="op">=</span> el[el.index.year <span class="op">==</span> <span class="dv">2017</span>].to_numpy()</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>fct, fct_hw <span class="op">=</span> el_fct.to_numpy(), el_fct_hw.to_numpy()</span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>e1 <span class="op">=</span> MSE(y<span class="op">=</span>el_obs, yhat<span class="op">=</span>fct)</span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>e2 <span class="op">=</span> MSE(y<span class="op">=</span>el_obs, yhat<span class="op">=</span>fct_hw)</span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(e1, e2, e1 <span class="op">/</span> e2)</span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a>e1 <span class="op">=</span> MAE(y<span class="op">=</span>el_obs, yhat<span class="op">=</span>fct)</span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a>e2 <span class="op">=</span> MAE(y<span class="op">=</span>el_obs, yhat<span class="op">=</span>fct_hw)</span>
+<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(e1, e2, e1 <span class="op">/</span> e2)</span>
+<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a>e1 <span class="op">=</span> MAPE(y<span class="op">=</span>el_obs, yhat<span class="op">=</span>fct)</span>
+<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a>e2 <span class="op">=</span> MAPE(y<span class="op">=</span>el_obs, yhat<span class="op">=</span>fct_hw)</span>
+<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(e1, e2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>677287384678.5045 1302376999280.785 0.5200394241087832
+589911.391377319 841779.414053284 0.7007909453817768
+2.3476672461855737 3.4112208115765084</code></pre>
+</div>
+</div>
+</section>
+<section id="forecasting-election-results" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="forecasting-election-results"><span class="header-section-number">3</span> Forecasting election results</h2>
+<ul>
+<li><p>On 14 May 2023, like most citizens I was waiting for the results of the presidential election.</p></li>
+<li><p>Since the results are learned slowly, it was not certain whether one of candidates could win the election in the first round (get more than 50 % threshold).</p></li>
+<li><p>While waiting for the preliminary results which were available towards midnight, I conducted a forecasting exercise:</p></li>
+</ul>
+<div id="2adf00d4" class="cell" data-execution_count="17">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pl.read_csv(<span class="st">"../data/ballot14may23.csv"</span>)</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> df.with_columns(</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    rte1<span class="op">=</span>pl.when(pl.int_range(pl.<span class="bu">len</span>()) <span class="op">&lt;</span> <span class="dv">15</span>).then(pl.col(<span class="st">"rte"</span>))  <span class="co"># first 15 obs.</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.tail())</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>ax.scatter(df[<span class="st">"ballot_open"</span>], df[<span class="st">"rte"</span>], facecolors<span class="op">=</span><span class="st">"none"</span>, edgecolors<span class="op">=</span><span class="st">"black"</span>)</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>ax.scatter(df[<span class="st">"ballot_open"</span>], df[<span class="st">"rte1"</span>], color<span class="op">=</span><span class="st">"blue"</span>)</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>ax.set_ylim(<span class="dv">45</span>, <span class="dv">60</span>)</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>shape: (5, 3)
+┌─────────────┬───────┬──────┐
+│ ballot_open ┆ rte   ┆ rte1 │
+│ ---         ┆ ---   ┆ ---  │
+│ f64         ┆ f64   ┆ f64  │
+╞═════════════╪═══════╪══════╡
+│ 95.1        ┆ 49.52 ┆ null │
+│ 95.5        ┆ 49.5  ┆ null │
+│ 96.1        ┆ 49.44 ┆ null │
+│ 96.4        ┆ 49.42 ┆ null │
+│ 97.8        ┆ 49.34 ┆ null │
+└─────────────┴───────┴──────┘</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="forecast_files/figure-html/cell-18-output-2.png" width="567" height="417" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<div id="2503fbb6" class="cell" data-execution_count="18">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>d15 <span class="op">=</span> df.head(<span class="dv">15</span>).to_pandas()</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>reg <span class="op">=</span> smf.ols(<span class="st">"rte1 ~ ballot_open + I(ballot_open**2)"</span>, data<span class="op">=</span>d15).fit()</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg.summary())</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>ac <span class="op">=</span> np.arange(<span class="dv">50</span>, <span class="dv">101</span>, <span class="dv">5</span>)</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>p1 <span class="op">=</span> reg.predict(pl.DataFrame({<span class="st">"ballot_open"</span>: ac}).to_pandas())</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(p1.<span class="bu">round</span>(<span class="dv">1</span>).to_numpy())</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>ax.scatter(df[<span class="st">"ballot_open"</span>], df[<span class="st">"rte"</span>], facecolors<span class="op">=</span><span class="st">"none"</span>, edgecolors<span class="op">=</span><span class="st">"black"</span>)</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>ax.scatter(df[<span class="st">"ballot_open"</span>], df[<span class="st">"rte1"</span>], color<span class="op">=</span><span class="st">"blue"</span>)</span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>ax.scatter(ac, p1, color<span class="op">=</span><span class="st">"red"</span>)</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>ax.set_ylim(<span class="dv">45</span>, <span class="dv">60</span>)</span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:                   rte1   R-squared:                       0.995
+Model:                            OLS   Adj. R-squared:                  0.995
+Method:                 Least Squares   F-statistic:                     1316.
+Date:                Fri, 11 Dec 2026   Prob (F-statistic):           8.72e-15
+Time:                        02:14:07   Log-Likelihood:                 10.412
+No. Observations:                  15   AIC:                            -14.82
+Df Residuals:                      12   BIC:                            -12.70
+Df Model:                           2                                         
+Covariance Type:            nonrobust                                         
+=======================================================================================
+                          coef    std err          t      P&gt;|t|      [0.025      0.975]
+---------------------------------------------------------------------------------------
+Intercept              62.5446      0.256    243.937      0.000      61.986      63.103
+ballot_open            -0.4740      0.022    -21.315      0.000      -0.522      -0.426
+I(ballot_open ** 2)     0.0058      0.000     13.222      0.000       0.005       0.007
+==============================================================================
+Omnibus:                        0.533   Durbin-Watson:                   0.684
+Prob(Omnibus):                  0.766   Jarque-Bera (JB):                0.583
+Skew:                           0.198   Prob(JB):                        0.747
+Kurtosis:                       2.119   Cond. No.                     6.49e+03
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+[2] The condition number is large, 6.49e+03. This might indicate that there are
+strong multicollinearity or other numerical problems.
+[53.3 54.  54.9 56.2 57.7 59.6 61.7 64.1 66.8 69.8 73. ]</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="forecast_files/figure-html/cell-19-output-2.png" width="566" height="417" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<div id="68bd2ac9" class="cell" data-execution_count="19">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># cubic regression splines with k basis functions (no penalty)</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cr_predict(x, y, k, xnew):</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>    X <span class="op">=</span> patsy.dmatrix(<span class="ss">f"cr(x, df=</span><span class="sc">{</span>k<span class="sc">}</span><span class="ss">)"</span>, {<span class="st">"x"</span>: x}, return_type<span class="op">=</span><span class="st">"dataframe"</span>)</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>    fit <span class="op">=</span> sm.OLS(y, X).fit()</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>    Xnew <span class="op">=</span> patsy.build_design_matrices([X.design_info], {<span class="st">"x"</span>: xnew})[<span class="dv">0</span>]</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> fit.predict(Xnew)</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>x15, y15 <span class="op">=</span> d15[<span class="st">"ballot_open"</span>].to_numpy(), d15[<span class="st">"rte1"</span>].to_numpy()</span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>p2 <span class="op">=</span> cr_predict(x15, y15, <span class="dv">3</span>, ac)</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>p3 <span class="op">=</span> cr_predict(x15, y15, <span class="dv">4</span>, ac)</span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>p4 <span class="op">=</span> cr_predict(x15, y15, <span class="dv">5</span>, ac)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="b484c23d" class="cell" data-execution_count="20">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>ax.scatter(df[<span class="st">"ballot_open"</span>], df[<span class="st">"rte"</span>], color<span class="op">=</span><span class="st">"black"</span>)</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>ax.scatter(df[<span class="st">"ballot_open"</span>], df[<span class="st">"rte1"</span>], color<span class="op">=</span><span class="st">"blue"</span>)</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>ax.plot(ac, p1, lw<span class="op">=</span><span class="dv">2</span>, color<span class="op">=</span><span class="st">"blue"</span>)</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>ax.plot(ac, p2, lw<span class="op">=</span><span class="dv">2</span>, color<span class="op">=</span><span class="st">"red"</span>)</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>ax.plot(ac, p3, lw<span class="op">=</span><span class="dv">2</span>, color<span class="op">=</span><span class="st">"black"</span>)</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>ax.plot(ac, p4, lw<span class="op">=</span><span class="dv">2</span>, color<span class="op">=</span><span class="st">"purple"</span>)</span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>ax.set_ylim(<span class="dv">45</span>, <span class="dv">60</span>)</span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="forecast_files/figure-html/cell-21-output-1.png" width="566" height="417" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

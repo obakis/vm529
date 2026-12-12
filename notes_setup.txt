@@ -1,0 +1,352 @@
+=====================================================================
+ PYTHON KURULUMU: uv + Positron + Quarto + TinyTeX
+ Windows ve macOS icin, sifirdan
+=====================================================================
+
+KURULACAKLAR
+  1. uv        Python ve paket yoneticisi (Python'u da uv kurar)
+  2. Positron  Editor
+  3. Quarto    .qmd dosyalarini HTML/PDF'e ceviren arac
+  4. TinyTeX   PDF ciktisi icin kucuk bir LaTeX dagitimi
+
+GENEL KURALLAR
+  - Yonetici (admin) yetkisi veya sifre gerekmez.
+  - Komutlari tek tek kopyalayip yapistirin, ciktisini okuyun.
+  - Her kurulumdan sonra terminali KAPATIP YENIDEN ACIN. PATH
+    degisiklikleri ancak yeni acilan terminalde gecerli olur.
+  - Daha once Anaconda veya baska bir Python kurduysaniz silmeyin;
+    bu kurulumu etkilemez.
+  - Ders klasorunuzu OneDrive, Masaustu veya Belgeler icine KOYMAYIN.
+    Klasor yolunda bosluk ve Turkce karakter olmasin:
+      Windows : <work_path>\<ders-kodu>  ornek: C:\work\vm529
+                (work_path, W1 adiminda belirlenir)
+      macOS   : ~/work/<ders-kodu>       ornek: ~/work/vm529
+
+
+=====================================================================
+ WINDOWS: HIZLI KURULUM (ISTEGE BAGLI)
+=====================================================================
+W1-W6 adimlarini tek seferde yapan bir betik vardir (setup_python.ps1). Positron (W7)
+her iki yolda da elle kurulur.
+1. Ders sayfasindan setup_python.ps1 dosyasini indirin.
+2. PowerShell'i acin (yonetici olarak DEGIL), dosyanin bulundugu
+   klasore gidin (ornegin: cd $HOME\Downloads) ve calistirin:
+
+    powershell -ExecutionPolicy Bypass -File .\setup_python.ps1
+
+3. Betik bitince PowerShell'i KAPATIP YENIDEN ACIN ve
+   "SON KONTROL" bolumundeki komutlari calistirin.
+4. Positron'u W7'deki gibi elle kurun (betik indirme sayfasini acar).
+
+Betik hata verirse asagidaki adimlari elle uygulayin.
+
+
+=====================================================================
+ WINDOWS: ADIM ADIM
+=====================================================================
+
+W0. PowerShell'i acin
+---------------------
+Baslat menusune "PowerShell" yazin, "Windows PowerShell"i acin.
+"Yonetici olarak calistir"i SECMEYIN.
+
+
+W1. install_path ve work_path klasorlerini belirleyin
+----------------------------------------------------
+install_path : uv, Quarto gibi araclarin kurulacagi klasor
+work_path    : ders klasorlerinizin duracagi klasor
+
+Once C:\tools ve C:\work denenir. Buraya yazilamiyorsa
+$env:ProgramData\tools ve $env:USERPROFILE\work kullanilir.
+Asagidaki blogun tamamini birlikte yapistirin:
+
+    $install_path = "C:\tools"
+    $work_path    = "C:\work"
+    try {
+        New-Item -ItemType Directory -Force $install_path, $work_path -ErrorAction Stop | Out-Null
+        $t = Join-Path $install_path "yazma_testi.txt"
+        Set-Content $t "ok" -ErrorAction Stop
+        Remove-Item $t
+    } catch {
+        $install_path = "$env:ProgramData\tools"
+        $work_path    = "$env:USERPROFILE\work"
+        New-Item -ItemType Directory -Force $install_path, $work_path | Out-Null
+    }
+    [Environment]::SetEnvironmentVariable("INSTALL_PATH", $install_path, "User")
+    [Environment]::SetEnvironmentVariable("WORK_PATH", $work_path, "User")
+    "install_path = $install_path"
+    "work_path    = $work_path"
+
+Son iki satirda secilen yollar yazilir. Bu iki deger kullanici ortam
+degiskeni olarak kaydedilir (INSTALL_PATH, WORK_PATH). Sonraki
+adimlarda $env:INSTALL_PATH ve $env:WORK_PATH olarak kullanilir.
+
+Yollari elle belirlemek isterseniz (ornegin yollarda bosluk veya
+Turkce karakter cikarsa), yukaridaki blok yerine su satirlari kendi
+yollarinizla duzenleyip calistirin:
+
+    $install_path = "D:\tools"
+    $work_path    = "D:\work"
+    New-Item -ItemType Directory -Force $install_path, $work_path | Out-Null
+    [Environment]::SetEnvironmentVariable("INSTALL_PATH", $install_path, "User")
+    [Environment]::SetEnvironmentVariable("WORK_PATH", $work_path, "User")
+
+PowerShell'i KAPATIP YENIDEN ACIN, sonra kontrol edin:
+
+    $env:INSTALL_PATH
+    $env:WORK_PATH
+
+
+W2. uv
+------
+Kurulum (install_path\uv altina; kullanici PATH'ine kendisi ekler):
+
+    powershell -ExecutionPolicy ByPass -c {$env:UV_INSTALL_DIR = "$env:INSTALL_PATH\uv"; irm https://astral.sh/uv/install.ps1 | iex}
+
+PowerShell'i KAPATIP YENIDEN ACIN, sonra kontrol edin:
+
+    uv --version
+    where.exe uv
+
+Beklenen: bir surum numarasi ve <install_path>\uv\uv.exe
+
+
+W3. Python (uv ile)
+-------------------
+    uv python install 3.14
+    uv run --no-project --python 3.14 python --version
+
+Beklenen: Python 3.14.x
+
+NOT: "... .local\bin is not on your PATH" uyarisini onemsemeyin.
+"uv python update-shell" komutunu CALISTIRMAYIN; Python'u her zaman
+"uv run" ile veya ders klasorundeki .venv uzerinden kullanacagiz.
+
+
+W4. Quarto
+----------
+1. https://quarto.org/docs/download/ adresinden Windows icin ZIP
+   dosyasini indirin (MSI degil, ZIP). Indirilenler klasorunde
+   tek bir quarto ZIP dosyasi olsun.
+2. PowerShell'de:
+
+    Expand-Archive -Path "$HOME\Downloads\quarto-*-win.zip" -DestinationPath "$env:INSTALL_PATH\quarto"
+
+3. quarto.exe dosyasinin yerini kontrol edin:
+
+    Test-Path "$env:INSTALL_PATH\quarto\bin\quarto.exe"
+
+   Beklenen: True
+   False ise: <install_path>\quarto icinde ara bir klasor olusmustur
+   (ornegin <install_path>\quarto\quarto-1.x.y\). Bu ara klasorun
+   ICERIGINI <install_path>\quarto altina tasiyin.
+
+4. ZIP kurulumu PATH'e eklenmez; W6'da eklenecek.
+
+
+W5. TinyTeX
+-----------
+Once (tek seferlik) su iki satiri calistirin:
+
+    $env:TEXLIVE_PREFER_OWN = "1"
+    [Environment]::SetEnvironmentVariable("TEXLIVE_PREFER_OWN", "1", "User")
+
+Sonra:
+
+    & "$env:INSTALL_PATH\quarto\bin\quarto.exe" install tinytex --update-path
+
+NOT: "Verifying tlgpg support" adiminda birkac dakika beklemesi
+normaldir. 10 dakikadan uzun surerse pencereyi kapatin (Ctrl+C
+calismayabilir); dosyalar kurulmustur. Sonraki TinyTeX islemlerinde
+gorulebilecek "pubkey missing" uyarisi zararsizdir.
+
+Kontrol:
+
+    Test-Path "$env:APPDATA\TinyTeX\bin\windows\xelatex.exe"
+
+Beklenen: True
+
+
+W6. Kullanici PATH'ine ekleme ve kontrol
+----------------------------------------
+Asagidaki blogun tamamini birlikte yapistirin. Eksik olan yollari ekler,
+var olanlara dokunmaz:
+
+    $ekle = @("$env:INSTALL_PATH\uv", "$env:INSTALL_PATH\quarto\bin", "$env:APPDATA\TinyTeX\bin\windows")
+    $liste = @([Environment]::GetEnvironmentVariable("Path", "User") -split ";" | Where-Object { $_ -ne "" })
+    $degisti = $false
+    foreach ($y in $ekle) {
+        if (-not (Test-Path $y)) { "Klasor yok, atlandi: $y"; continue }
+        if ($liste -notcontains $y) { $liste += $y; $degisti = $true; "Eklendi: $y" }
+        else { "Zaten var: $y" }
+    }
+    if ($degisti) { [Environment]::SetEnvironmentVariable("Path", ($liste -join ";"), "User") }
+
+PowerShell'i KAPATIP YENIDEN ACIN, sonra kontrol edin:
+
+    [Environment]::GetEnvironmentVariable("Path", "User") -split ";"
+
+Listede su uc yol olmali (install_path = C:\tools ise):
+    C:\tools\uv
+    C:\tools\quarto\bin
+    C:\Users\<adiniz>\AppData\Roaming\TinyTeX\bin\windows
+
+
+W7. Positron
+------------
+1. https://positron.posit.co/download adresine gidin.
+2. Windows surumunu indirin; "User" kurulumunu secin
+   (yonetici yetkisi gerekmez).
+3. Kurun, Positron'u bir kez acip kapatin.
+
+Sonra "SON KONTROL" bolumune gecin.
+
+
+=====================================================================
+ macOS
+=====================================================================
+
+M0. Terminal'i acin
+-------------------
+Uygulamalar > Izlenceler > Terminal
+(veya Cmd+Bosluk, "Terminal" yazin)
+
+    mkdir -p ~/work ~/tools/quarto
+
+M1. uv
+------
+Kurulum (~/.local/bin altina; PATH'i kabuk ayarlarina kendisi ekler):
+
+    curl -LsSf https://astral.sh/uv/install.sh | sh
+
+Terminal'i KAPATIP YENIDEN ACIN, sonra kontrol edin:
+
+    uv --version
+    which uv
+
+Beklenen: bir surum numarasi ve /Users/<adiniz>/.local/bin/uv
+
+
+M2. Python (uv ile)
+-------------------
+    uv python install 3.14
+    uv run --no-project --python 3.14 python --version
+
+Beklenen: Python 3.14.x
+
+NOT: "uv python update-shell" komutunu CALISTIRMAYIN.
+
+
+M3. Quarto
+----------
+    url=$(curl -fsSL https://api.github.com/repos/quarto-dev/quarto-cli/releases/latest | grep -o '"browser_download_url": *"[^"]*macos.tar.gz"' | sed 's/.*"\(https[^"]*\)"/\1/')
+    curl -fL -o /tmp/quarto.tar.gz "$url"
+    tar -xzf /tmp/quarto.tar.gz -C ~/tools/quarto
+    ls ~/tools/quarto/bin/quarto
+
+Beklenen: ~/tools/quarto/bin/quarto yazilmasi. "No such file" derse
+~/tools/quarto icinde ara bir klasor olusmustur; icerigini
+~/tools/quarto altina tasiyin.
+
+PATH'e ekleyin:
+
+    echo 'export PATH="$HOME/tools/quarto/bin:$PATH"' >> ~/.zshrc
+
+
+M4. TinyTeX
+-----------
+    ~/tools/quarto/bin/quarto install tinytex
+    ls ~/Library/TinyTeX/bin
+
+Son komut tek bir klasor adi yazar (ornegin universal-darwin).
+Bu klasoru PATH'e ekleyin (adi farkliysa komutta degistirin):
+
+    echo 'export PATH="$HOME/Library/TinyTeX/bin/universal-darwin:$PATH"' >> ~/.zshrc
+
+
+M5. PATH'i kontrol edin
+-----------------------
+Terminal'i KAPATIP YENIDEN ACIN, sonra:
+
+    echo $PATH | tr ':' '\n'
+
+Listede su yollar olmali:
+    /Users/<adiniz>/.local/bin
+    /Users/<adiniz>/tools/quarto/bin
+    /Users/<adiniz>/Library/TinyTeX/bin/universal-darwin
+
+M6. Positron
+------------
+1. https://positron.posit.co/download adresine gidin.
+2. macOS surumunu indirin. Islemci secimi sorulursa:
+   Apple menusu > Bu Mac Hakkinda > "Apple M..." ise Apple Silicon,
+   "Intel" ise Intel surumunu secin.
+3. .dmg dosyasini acin, Positron'u Uygulamalar klasorune surukleyin.
+4. Positron'u bir kez acip kapatin.
+
+
+=====================================================================
+ SON KONTROL (Windows ve macOS)
+=====================================================================
+Yeni bir terminalde su komutlar hatasiz calismali:
+
+    uv --version
+    uv run --no-project --python 3.14 python --version
+    quarto --version
+    quarto check
+
+quarto check ciktisinda:
+  - "Checking LaTeX" bolumunde TinyTeX gorunmeli.
+  - "Checking Python 3 installation ... Unable to locate" uyarisi
+    NORMALDIR; Python'u "uv run" ile kullanacagiz.
+
+Ayrica Positron acilabiliyor olmali.
+
+
+=====================================================================
+ SORUN GIDERME
+=====================================================================
+"komut bulunamadi" / "is not recognized":
+  1. Terminali kapatip yeniden actiniz mi?
+  2. PATH'i kontrol edin (W6 veya M5).
+  3. Hala olmuyorsa: hata mesajinin ekran goruntusunu ve kullandiginiz
+     isletim sistemini (Windows / macOS, surumu) dersin hocasina iletin.
+
+
+
+
+=====================================================================
+ SAHA TECRUBESI:
+=====================================================================
+Sorun: Okul bilgisayarlarında Windows'un "Device Guard" uygulama denetimi politikası açık. 
+uv, Quarto ve Positron kuruldu; ancak TinyTeX'in kurulum dosyası ve Python çalışırken yüklenen 
+bazı imzasız dosyalar (şimdiye kadar libffi ve pandas'ın bir dosyası) engellendi. 
+Hangi dosyanın engelleneceği önceden bilinemiyor.
+
+Çözüm:
+
+Okul bilgisayarlarında Colab kullanılabilir. 
+
+HER OTURUMDA YAPILACAKLAR
+1. https://colab.research.google.com adresine Google hesabinizla girin.
+2. Dosya > Not defteri yukle ile lab dosyasini (lab_xx.ipynb) acin.
+3. Ilk hucrede eksik paketleri kurun:
+    !wget -q https://obakis.github.io/vm529/pyproject.toml
+    !pip install .
+  yapabilirsiniz. Veya uv kullanmak istersek
+  	!pip install uv && uv pip install --system -r pyproject.toml
+
+Eğer bu yol çalışmazsa en üstteki hücreye dersin `pyproject.toml` 
+  içeriğini `%%writefile pyproject.toml` ile yazdırıp ardından `!pip install .`
+
+
+4. Veriyi okuyun. Iki yol var:
+   - Dogrudan ders sayfasindan:
+       pl.read_csv("https://obakis.github.io/vm529/data/<dosya>")
+   - Ya da soldaki Dosyalar panelinden dosyayi yukleyip:
+       pl.read_csv("<dosya>")
+
+NOT: Açılan defterlere Google Drive'a kaydedilirse diğer oturumlarda da erişilebilir. Fakat,
+"Kurulan paketler, yuklenen veri dosyalari, bellekteki degiskenler ve notebook'un 
+urettigi dosyalar (grafik, csv)" oturum kapaninca ya da uzun sure islem yapilmayinca silinir. 
+Dolayısı ile her oturumda 3. ve 4. adimlari tekrarlanmalı. 

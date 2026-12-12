@@ -1,0 +1,243 @@
+GUNLUK CALISMA AKISI: JUPYTERLAB, POSITRON, COLAB VE QUARTO
+setup_python.txt dosyasındaki kurulumların yapıldığı varsayılmaktadır.
+
+YOL GÖSTERİMİ
+  <work_path> : setup_python.txt, W1'de belirlenen klasör
+                Windows: $env:WORK_PATH  (örn. C:\work)
+                macOS  : ~/work
+Komutlar farklıysa önce Windows (PowerShell), sonra macOS (Terminal)
+için verilmiştir. Tek satır verilen komutlar ikisinde de aynıdır.
+
+
+BOLUM 0: DERS KLASÖRÜ VE ORTAM (YALNIZCA BİR KEZ)
+
+1. Ders klasörünü oluşturun ve içine girin:
+   Windows:
+   New-Item -ItemType Directory -Force "$env:WORK_PATH\vm529"
+   cd "$env:WORK_PATH\vm529"
+   macOS:
+   mkdir -p ~/work/vm529
+   cd ~/work/vm529
+
+2. Ders sayfasından pyproject.toml ve uv.lock dosyalarını indirip
+   bu klasöre koyun.
+
+3. Ortamı kurun:
+   uv sync
+   (Klasörde .venv alt klasörü oluşturulur ve paketler kurulur.
+   İlk seferde birkaç dakika sürebilir.)
+
+4. Kontrol:
+   uv run python -c "import sys; print(sys.executable)"
+   Beklenen:
+   Windows: <work_path>\vm529\.venv\Scripts\python.exe
+   macOS  : /Users/<adınız>/work/vm529/.venv/bin/python
+
+Ders sayfasındaki pyproject.toml / uv.lock güncellenirse, yenilerini
+bu klasöre koyup tekrar "uv sync" çalıştırın.
+
+
+BOLUM 1: KLASÖRÜ POSITRON'DA AÇMA
+
+1. Positron'da File -> Open Folder... ile <work_path>\vm529
+   klasörünü açın.
+2. Terminal -> New Terminal ile terminal açın. Terminal ders
+   klasöründe açılır; aşağıdaki komutları burada çalıştırın.
+
+
+BOLUM 2: JUPYTERLAB (TARAYICIDA)
+
+1. Terminalde:
+   uv run jupyter lab
+   JupyterLab tarayıcıda açılır (http://localhost:8888/lab).
+
+2. "Notebook" satırından "Python 3 (ipykernel)" seçeneğine tıklayın.
+
+3. İlk kod hücresine aşağıdakini yapıştırıp Shift+Enter ile
+   çalıştırın:
+import os, sys
+print("Working Directory:", os.getcwd())
+print("Python Executable:", sys.executable)
+
+KONTROL: "Python Executable" çıktısı mutlaka
+   Windows: .venv\Scripts\python.exe
+   macOS  : .venv/bin/python
+ile bitmelidir. Başka bir yol görüyorsanız (örn. Anaconda veya
+C:\Python3x\...), JupyterLab'i kapatıp ders klasöründe
+"uv run jupyter lab" ile yeniden başlatın.
+
+Kapatmak için: JupyterLab'de File -> Shut Down.
+
+
+BOLUM 3: POSITRON İÇİNDE NOTEBOOK
+
+1. Positron'un dosya gezgininde yeni bir dosya oluşturup adını
+   ilk_deneme.ipynb yapın (veya JupyterLab'de oluşturduğunuz
+   dosyayı açın).
+
+2. Notebook'un sağ üst köşesindeki kernel/yorumlayıcı seçimine
+   tıklayın. Listeden ders klasörünüzdeki .venv ortamını seçin:
+   Windows: <work_path>\vm529\.venv\Scripts\python.exe
+   macOS  : ~/work/vm529/.venv/bin/python
+
+3. Bölüm 2'deki kontrol hücresini çalıştırın; aynı KONTROL geçerlidir.
+
+
+BOLUM 4: MARKDOWN HUCRELERI (METIN, BASLIK, DENKLEM)
+
+1. Hücreye tıklayın -> Esc tuşuna basın (Sol kenar mavi olur,
+   Command Mode).
+2. Klavyeden M tuşuna basın (veya araç çubuğundaki açılır listede
+   "Code" yerine "Markdown" seçin).
+3. İçeriği yazın:
+   - Başlıklar: # Ana Başlık, ## Bölüm, ### Alt Bölüm (# sonrası boşluk şart)
+   - Satır içi matematik: $y_i = \beta_0 + \beta_1 x_i + u_i$
+   - Blok matematik:
+     $$\hat{\beta}_1 = \frac{\sum (x_i-\bar{x})(y_i-\bar{y})}{\sum (x_i-\bar{x})^2}$$
+4. Shift + Enter ile render edin. (Code moduna geri dönmek için Esc -> Y)
+
+- Esc + Y  -> Code cell     
+- Esc + M  -> Markdown cell  
+- Esc + R  -> Raw cell      
+
+
+BOLUM 5: DISA AKTARMA (HTML, PDF, DOCX)
+
+Dışa aktarmadan ÖNCE: kernel'i yeniden başlatıp tüm hücreleri
+çalıştırın (JupyterLab: Kernel -> Restart Kernel and Run All Cells).
+Notebook'u kaydedin.
+
+YONTEM 1: Quarto (ÖNERİLEN; HTML, PDF ve DOCX)
+uv run quarto render ilk_deneme.ipynb --to html
+uv run quarto render ilk_deneme.ipynb --to pdf
+uv run quarto render ilk_deneme.ipynb --to docx
+
+YONTEM 2: JupyterLab Menüsü (YALNIZCA HTML)
+File -> Save and Export Notebook As... -> HTML
+(Bu menüdeki PDF ve diğer seçenekler bu kurulumda çalışmaz;
+onlar için Yöntem 1'i kullanın.)
+
+
+BOLUM 6: JUPYTERLAB CALISIRKEN YENI PAKET EKLEME
+
+JupyterLab çalışırken terminal meşguldür. Positron'da yeni bir
+terminal sekmesi açın (+) ve ders klasöründe:
+uv add <paket-adi>
+
+NOT: Paket eklendikten sonra JupyterLab'de Kernel -> Restart Kernel
+yapmayı unutmayın.
+
+
+BOLUM 7: QMD DOSYALARINI RENDER ETME
+
+.qmd dosyalarındaki Python kodunun ders klasöründeki .venv ortamıyla
+çalışması için Quarto komutlarını her zaman "uv run" ile başlatın.
+
+RENDER: Çıktı dosyasını bir kez üretir.
+uv run quarto render dosya.qmd                (varsayılan: HTML)
+uv run quarto render dosya.qmd --to pdf
+uv run quarto render dosya.qmd --to docx
+Çıktı, .qmd dosyasıyla aynı klasöre yazılır (dosya.html, dosya.pdf ...).
+
+PREVIEW: Çalışırken canlı önizleme sağlar.
+uv run quarto preview dosya.qmd
+Çıktı tarayıcıda açılır. .qmd dosyasını her kaydettiğinizde
+önizleme kendiliğinden yenilenir. Durdurmak için terminalde Ctrl+C.
+
+Hangisini ne zaman kullanmalı:
+  - Yazarken ve düzeltirken     -> preview
+  - Teslim / paylaşım için son çıktı -> render
+
+
+BOLUM 8: GOOGLE COLAB İLE ÇALIŞMAK
+
+1) Yeni Defter Açma ve İsimlendirme
+https://colab.research.google.com/ adresine gidin ve "+ New Notebook" (Yeni Not Defteri) butonuna tıklayın.
+- Açılan sayfanın sol üst köşesindeki `Untitled0.ipynb` yazısına tıklayarak dosyanıza anlamlı bir isim verin (örneğin `hafta1_analiz.ipynb`).
+- Kod yazmak için gri kutucukları (Code cell), açıklama/not eklemek için üstteki "+ Text" butonunu kullanabilirsiniz. Bir hücreyi çalıştırmak için solundaki "Play" (▶) simgesine basabilir veya klavyeden `Shift + Enter` yapabilirsiniz.
+
+2) Çalışma Alanında `pyproject.toml` Dosyası Oluşturma
+İlk kod hücresine aşağıdaki satırları yapıştırıp çalıştırın:
+
+%%writefile pyproject.toml
+[project]
+name = "veri-analizi-ve-quarto"
+version = "0.1.0"
+description = "Python ile Veri Analizi, İstatistik ve Quarto Raporlama Dersi"
+requires-python = ">=3.11"
+dependencies = [
+    "jupyter>=1.0.0",
+    "ipykernel>=6.17.0",
+    "scipy>=1.12.0",
+    "numpy>=1.26.0",
+    "pandas>=2.2.0",
+    "polars>=1.0.0",
+    "pyarrow>=15.0.0",
+    "fastexcel>=0.11.0",
+    "xlsxwriter>=3.1.0",
+    "pyreadstat>=1.2.0",
+    "statsmodels>=0.14.0",
+    "linearmodels>=6.0",
+    "wooldridge>=0.5.0",
+    "matplotlib>=3.8.0",
+    "seaborn>=0.13.0",
+    "nbconvert>=7.16.0",
+]
+
+Not: En baştaki `%%writefile dosya.abc` komutu standart bir Python komutu değil, Jupyter/Colab'a özgü "sihirli" (magic) bir komuttur. Hücrenin en ilk satırında yer almalıdır ve kendisinden sonra gelen tüm satırları `dosya.abc` dosyasının içine yazar.
+
+3) Gerekli Paketlerin Kurulumu
+Yeni bir kod hücresi açıp aşağıdaki satırları çalıştırın:
+
+!pip install . --quiet
+print("All packages installed!")
+
+SONUÇ:
+  Installing build dependencies ... done
+  Getting requirements to build wheel ... done
+  Preparing metadata (pyproject.toml) ... done
+  Building wheel for veri-analizi-ve-quarto (pyproject.toml) ... done
+All packages installed!
+
+Önemli Bilgi (.venv ve Temiz Klasörler):
+Yerel bilgisayarda (`uv` kullanırken) proje klasörünüzde binlerce küçük dosyadan oluşan bir `.venv` klasörü oluşur. Colab ise zaten izole bir bulut konteyneri içinde çalıştığı için `.venv` klasörü OLUŞTURMAZ; paketleri doğrudan Colab'ın kendi sistem Python'ına kurar. Dolayısıyla ne yerel bilgisayarınız ne de GitHub deponuz gereksiz dosyalarla kirlenir.
+
+4) Excel / Veri Dosyası Yüklemek ve Okutmak
+Colab tarayıcıda çalıştığı için bilgisayarınızdaki C:/ veya Masaüstü klasörlerini doğrudan göremez.
+- Önce ekranın en solundaki "Dosyalar" (📁) simgesine tıklayın.
+- Açılan panelin üst kısmındaki "Oturum depolama alanına yükle" (yukarı ok işaretli sayfa) simgesine basarak bilgisayarınızdaki veri dosyasını (örneğin `tur_gdp-un-inf.xlsx`) yükleyin.
+- Ardından kod hücresinde dosyanızı okutun:
+
+import polars as pl
+
+df = pl.read_excel("tur_gdp-un-inf.xlsx")
+df.head()
+
+5) Önemli Uyarı: Colab Oturumları Geçicidir!
+Colab'da yazdığınız kodlar ve metinler kaydedilir; ANCAK sol menüden yüklediğiniz Excel dosyaları ve 3. adımda kurduğunuz paketler geçici oturum belleğinde tutulur. Tarayıcı sekmesini kapatırsanız veya bilgisayar başında uzun süre işlem yapmadan beklerseniz sunucu sıfırlanır. Ertesi gün defteri tekrar açtığınızda:
+- Üst menüden `Runtime > Run all` (Çalışma zamanı > Tümünü çalıştır) diyerek `pyproject.toml` ve `pip install` hücrelerini baştan çalıştırmanız,
+- Excel dosyanızı sol menüden tekrar yüklemeniz gerekir.
+
+6) Çalışmayı Kaydetmek: "Save", "Save a copy in Drive", "GitHub" ve "Download" Farkları
+Yeni başlayanların en çok karıştırdığı nokta kayıt seçenekleridir (`File` menüsü altı):
+
+- `File > Save` (veya `Ctrl + S`): 
+  Defteri otomatik olarak Google Drive'ınızdaki `Colab Notebooks` adlı klasöre kaydeder ve üzerine yazar. (Eğer defteri başkasının paylaştığı bir linkten veya GitHub'dan açtıysanız doğrudan üzerine yazamaz, önce kopya oluşturmanızı ister).
+- `File > Save a copy in Drive`: 
+  Mevcut defterin bağımsız bir yedeğini/kopyasını oluşturup Google Drive'ınıza kaydeder (örneğin "Kopya - hafta1.ipynb" gibi farklı denemeler yapmak için kullanılır).
+- `File > Download > Download .ipynb`: 
+  Defteri doğrudan kendi bilgisayarınızın `İndirilenler` (Downloads) klasörüne indirir. (Not: Kendi bilgisayarınızda Positron/VS Code yoksa bu dosyaya çift tıklayarak açamazsınız; tekrar açmak için Colab'a girip `File > Upload notebook` demeniz gerekir).
+- `File > Save a copy in GitHub`: 
+  Google Drive kullanmak istemiyorsanız çalışmanızı doğrudan kendi GitHub deponuza kaydedebilirsiniz. 
+  * İpucu 1 (Özel Depolar): GitHub'daki özel (Private) depolarınızı görebilmek için Colab'da sağ üstteki Ayarlar (⚙) > GitHub sekmesinden "Access private repositories" kutucuğunu işaretlemelisiniz.
+  * İpucu 2 (Alt Klasöre Kaydetme): Kayıt ekranındaki "File path" kutusuna `test/dene_colab.ipynb` gibi klasör adı yazarsanız GitHub o klasörü otomatik oluşturur.
+  * İpucu 3 (Manuel Kayıt): Drive'ın aksine GitHub'a otomatik kayıt yapılmaz; işiniz bittiğinde `Ctrl + S` ile tekrar kaydetmelisiniz.
+
+7) GitHub'a Kaydedilen Dosyayı Tekrar Colab'da Açmak
+Dosyayı GitHub'a kaydettiğinizde tarayıcı size GitHub önizleme sayfasını açar (orada kod çalıştıramazsınız):
+https://github.com/obakis/vm529/blob/main/test/dene_colab.ipynb
+
+Bu dosyayı tekrar etkileşimli Colab ekranında açmak için adres çubuğundaki `github.com` kısmını `colab.research.google.com/github` ile değiştirmeniz yeterlidir:
+https://colab.research.google.com/github/obakis/vm529/blob/main/test/dene_colab.ipynb
+
+(Bu linki tarayıcınızda yer imlerine eklerseniz tek tıkla doğrudan çalışma ortamınıza dönebilirsiniz).

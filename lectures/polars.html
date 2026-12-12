@@ -1,0 +1,3126 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Ozan Bakış">
+
+<title>Data transformation with polars – VM529</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-6f893ef82d37a47c9571b0fdc519196a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">VM529</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Ana sayfa</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/data_loading.html">Ders notları</a></li><li class="breadcrumb-item"><a href="../lectures/polars.html">2 · Polars ile veri dönüştürme ve temizleme</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Ders notları</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/data_loading.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1 · Jupyter ile dinamik doküman oluşturma; veri yükleme</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/polars.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">2 · Polars ile veri dönüştürme ve temizleme</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/descriptives.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3 · Keşifsel veri analizi</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/ols_short.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4 · Çoklu regresyon analizi</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/inference_short.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5 · Klasik çıkarım: teori ve uygulama</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/resampling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">7 · Modern çıkarım: bootstrap ve permutasyon testleri</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/forecast.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8 · Zaman serileri ile basit tahmin (trend ve mevsimsellik)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/logit.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9 · Lojistik regresyon</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/panel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10 · Panel veri analizi</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#foundations-verbs-and-method-chaining" id="toc-foundations-verbs-and-method-chaining" class="nav-link active" data-scroll-target="#foundations-verbs-and-method-chaining"><span class="header-section-number">1</span> Foundations: Verbs and Method Chaining</a>
+  <ul class="collapse">
+  <li><a href="#the-grammar-of-data-manipulation" id="toc-the-grammar-of-data-manipulation" class="nav-link" data-scroll-target="#the-grammar-of-data-manipulation"><span class="header-section-number">1.1</span> The Grammar of Data Manipulation</a></li>
+  <li><a href="#method-chaining" id="toc-method-chaining" class="nav-link" data-scroll-target="#method-chaining"><span class="header-section-number">1.2</span> Method Chaining</a></li>
+  <li><a href="#loading-and-inspecting-pwt10" id="toc-loading-and-inspecting-pwt10" class="nav-link" data-scroll-target="#loading-and-inspecting-pwt10"><span class="header-section-number">1.3</span> Loading and Inspecting <code>pwt10</code></a></li>
+  </ul></li>
+  <li><a href="#subsetting-and-filtering-data" id="toc-subsetting-and-filtering-data" class="nav-link" data-scroll-target="#subsetting-and-filtering-data"><span class="header-section-number">2</span> Subsetting and Filtering Data</a>
+  <ul class="collapse">
+  <li><a href="#selecting-and-filtering" id="toc-selecting-and-filtering" class="nav-link" data-scroll-target="#selecting-and-filtering"><span class="header-section-number">2.1</span> Selecting and Filtering</a></li>
+  <li><a href="#grouped-filtering-with-.over" id="toc-grouped-filtering-with-.over" class="nav-link" data-scroll-target="#grouped-filtering-with-.over"><span class="header-section-number">2.2</span> Grouped Filtering with <code>.over()</code></a></li>
+  <li><a href="#advanced-selection-and-renaming" id="toc-advanced-selection-and-renaming" class="nav-link" data-scroll-target="#advanced-selection-and-renaming"><span class="header-section-number">2.3</span> Advanced Selection and Renaming</a></li>
+  <li><a href="#reordering-columns" id="toc-reordering-columns" class="nav-link" data-scroll-target="#reordering-columns"><span class="header-section-number">2.4</span> Reordering Columns</a></li>
+  <li><a href="#advanced-filtering-and-handling-missing-values" id="toc-advanced-filtering-and-handling-missing-values" class="nav-link" data-scroll-target="#advanced-filtering-and-handling-missing-values"><span class="header-section-number">2.5</span> Advanced Filtering and Handling Missing Values</a></li>
+  <li><a href="#conditional-filtering-pl.all_horizontal-and-pl.any_horizontal" id="toc-conditional-filtering-pl.all_horizontal-and-pl.any_horizontal" class="nav-link" data-scroll-target="#conditional-filtering-pl.all_horizontal-and-pl.any_horizontal"><span class="header-section-number">2.6</span> Conditional Filtering: <code>pl.all_horizontal()</code> and <code>pl.any_horizontal()</code></a></li>
+  </ul></li>
+  <li><a href="#creating-and-transforming-variables" id="toc-creating-and-transforming-variables" class="nav-link" data-scroll-target="#creating-and-transforming-variables"><span class="header-section-number">3</span> Creating and Transforming Variables</a>
+  <ul class="collapse">
+  <li><a href="#creating-variables-with_columns-and-pl.when" id="toc-creating-variables-with_columns-and-pl.when" class="nav-link" data-scroll-target="#creating-variables-with_columns-and-pl.when"><span class="header-section-number">3.1</span> Creating Variables: <code>with_columns()</code> and <code>pl.when()</code></a></li>
+  <li><a href="#grouped-variables-with-.over" id="toc-grouped-variables-with-.over" class="nav-link" data-scroll-target="#grouped-variables-with-.over"><span class="header-section-number">3.2</span> Grouped Variables with <code>.over()</code></a></li>
+  <li><a href="#recoding-vs.-replacing-a-conceptual-framework" id="toc-recoding-vs.-replacing-a-conceptual-framework" class="nav-link" data-scroll-target="#recoding-vs.-replacing-a-conceptual-framework"><span class="header-section-number">3.3</span> Recoding vs.&nbsp;Replacing: A Conceptual Framework</a></li>
+  <li><a href="#recoding-and-replacing-applications" id="toc-recoding-and-replacing-applications" class="nav-link" data-scroll-target="#recoding-and-replacing-applications"><span class="header-section-number">3.4</span> Recoding and Replacing: Applications</a></li>
+  </ul></li>
+  <li><a href="#panel-and-row-wise-operations" id="toc-panel-and-row-wise-operations" class="nav-link" data-scroll-target="#panel-and-row-wise-operations"><span class="header-section-number">4</span> Panel and Row-wise Operations</a>
+  <ul class="collapse">
+  <li><a href="#window-functions-ranking-and-inequality" id="toc-window-functions-ranking-and-inequality" class="nav-link" data-scroll-target="#window-functions-ranking-and-inequality"><span class="header-section-number">4.1</span> Window Functions: Ranking and Inequality</a></li>
+  <li><a href="#panel-operations-shift" id="toc-panel-operations-shift" class="nav-link" data-scroll-target="#panel-operations-shift"><span class="header-section-number">4.2</span> Panel Operations: <code>shift()</code></a></li>
+  <li><a href="#row-wise-operations-with-pl.mean_horizontal" id="toc-row-wise-operations-with-pl.mean_horizontal" class="nav-link" data-scroll-target="#row-wise-operations-with-pl.mean_horizontal"><span class="header-section-number">4.3</span> Row-wise Operations with <code>pl.mean_horizontal()</code></a></li>
+  </ul></li>
+  <li><a href="#combining-and-reshaping-tables" id="toc-combining-and-reshaping-tables" class="nav-link" data-scroll-target="#combining-and-reshaping-tables"><span class="header-section-number">5</span> Combining and Reshaping Tables</a>
+  <ul class="collapse">
+  <li><a href="#two-table-verbs-mutating-and-filtering-joins" id="toc-two-table-verbs-mutating-and-filtering-joins" class="nav-link" data-scroll-target="#two-table-verbs-mutating-and-filtering-joins"><span class="header-section-number">5.1</span> Two-Table Verbs: Mutating and Filtering Joins</a></li>
+  <li><a href="#reshaping-with-unpivot-and-pivot" id="toc-reshaping-with-unpivot-and-pivot" class="nav-link" data-scroll-target="#reshaping-with-unpivot-and-pivot"><span class="header-section-number">5.2</span> Reshaping with <code>unpivot()</code> and <code>pivot()</code></a></li>
+  <li><a href="#splitting-combining-and-completing-columns" id="toc-splitting-combining-and-completing-columns" class="nav-link" data-scroll-target="#splitting-combining-and-completing-columns"><span class="header-section-number">5.3</span> Splitting, Combining, and Completing Columns</a></li>
+  </ul></li>
+  <li><a href="#lab" id="toc-lab" class="nav-link" data-scroll-target="#lab"><span class="header-section-number">6</span> Lab</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/data_loading.html">Ders notları</a></li><li class="breadcrumb-item"><a href="../lectures/polars.html">2 · Polars ile veri dönüştürme ve temizleme</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Data transformation with polars</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Ozan Bakış </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div id="cell-setup" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> polars <span class="im">as</span> pl</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> polars.selectors <span class="im">as</span> cs</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>pl.Config.set_tbl_rows(<span class="dv">20</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="setup" class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>polars.config.Config</code></pre>
+</div>
+</div>
+<section id="foundations-verbs-and-method-chaining" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Foundations: Verbs and Method Chaining</h1>
+<section id="the-grammar-of-data-manipulation" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="the-grammar-of-data-manipulation"><span class="header-section-number">1.1</span> The Grammar of Data Manipulation</h2>
+<ul>
+<li><code>polars</code> provides a consistent “grammar” for data manipulation, built around a core set of verbs (data frame methods).</li>
+<li>Each verb is called on a data frame and returns a data frame.</li>
+<li><strong>Core Verbs:</strong>
+<ul>
+<li><code>select()</code>: Choose variables (columns) by name.</li>
+<li><code>filter()</code>: Choose observations (rows) by condition.</li>
+<li><code>with_columns()</code>: Create new variables from existing ones.</li>
+<li><code>sort()</code>: Reorder rows.</li>
+<li><code>agg()</code>: Collapse data into summary statistics.</li>
+<li><code>group_by()</code>: Group data to apply “split-apply-combine” operations.</li>
+</ul></li>
+<li>This grammar ensures code is readable, reproducible, and theoretically transparent.</li>
+</ul>
+</section>
+<section id="method-chaining" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="method-chaining"><span class="header-section-number">1.2</span> Method Chaining</h2>
+<ul>
+<li><p>In polars, verbs are chained: each method works on the output of the previous one.</p></li>
+<li><p><strong>Economic Insight:</strong> It allows us to write data transformations in the logical order of operations, mirroring the mathematical sequence of data conditioning.</p></li>
+<li><p><strong>Without chaining:</strong> <code>np.sqrt(np.mean(x))</code></p></li>
+<li><p><strong>With chaining:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>df.select(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    pl.col(<span class="st">"x"</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    .mean()</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    .sqrt()</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
+<li><p>Wrapping a long chain in parentheses allows one verb per line.</p></li>
+</ul>
+</section>
+<section id="loading-and-inspecting-pwt10" class="level2" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="loading-and-inspecting-pwt10"><span class="header-section-number">1.3</span> Loading and Inspecting <code>pwt10</code></h2>
+<div id="51a78617" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pwt10 <span class="op">=</span> (</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    pl.read_parquet(<span class="st">"../data/pwt10.parquet"</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    .with_columns(pl.col(<span class="st">"country"</span>).cast(pl.String))  <span class="co"># country names as text</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co"># selecting columns</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>my_cols <span class="op">=</span> [<span class="st">"country"</span>, <span class="st">"year"</span>, <span class="st">"rgdpe"</span>, <span class="st">"pop"</span>, <span class="st">"hc"</span>]</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>pwt10.select(my_cols).head(<span class="dv">3</span>)  <span class="co"># show only first 3 observations</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="2">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (3, 5)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">country</th>
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">rgdpe</th>
+<th data-quarto-table-cell-role="th">pop</th>
+<th data-quarto-table-cell-role="th">hc</th>
+</tr>
+<tr class="even">
+<td>str</td>
+<td>i32</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"Aruba"</td>
+<td>1950</td>
+<td>null</td>
+<td>null</td>
+<td>null</td>
+</tr>
+<tr class="even">
+<td>"Aruba"</td>
+<td>1951</td>
+<td>null</td>
+<td>null</td>
+<td>null</td>
+</tr>
+<tr class="odd">
+<td>"Aruba"</td>
+<td>1952</td>
+<td>null</td>
+<td>null</td>
+<td>null</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<ul>
+<li><code>rgdpe</code>: Expenditure-side real GDP at chained PPPs (in mil. 2017 USD).</li>
+<li><code>pop</code>: Population (in millions).</li>
+</ul>
+</section>
+</section>
+<section id="subsetting-and-filtering-data" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Subsetting and Filtering Data</h1>
+<section id="selecting-and-filtering" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="selecting-and-filtering"><span class="header-section-number">2.1</span> Selecting and Filtering</h2>
+<ul>
+<li><code>select()</code> isolates relevant variables, reducing memory footprint and cognitive load.</li>
+<li><code>filter()</code> subsets the data based on logical conditions, crucial for focusing on specific time periods or country groups.</li>
+</ul>
+<div id="e7b74b07" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pwt_sub <span class="op">=</span> (</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    pwt10</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"year"</span>) <span class="op">&gt;=</span> <span class="dv">2000</span>, pl.col(<span class="st">"year"</span>) <span class="op">&lt;=</span> <span class="dv">2019</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    .select(<span class="st">"country"</span>, <span class="st">"year"</span>, <span class="st">"rgdpe"</span>, <span class="st">"pop"</span>, <span class="st">"hc"</span>)  <span class="co"># same selection, inside a chain</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>pwt_sub.head(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="3">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (3, 5)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">country</th>
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">rgdpe</th>
+<th data-quarto-table-cell-role="th">pop</th>
+<th data-quarto-table-cell-role="th">hc</th>
+</tr>
+<tr class="even">
+<td>str</td>
+<td>i32</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"Aruba"</td>
+<td>2000</td>
+<td>4031.134277</td>
+<td>0.090853</td>
+<td>null</td>
+</tr>
+<tr class="even">
+<td>"Aruba"</td>
+<td>2001</td>
+<td>4122.958496</td>
+<td>0.092898</td>
+<td>null</td>
+</tr>
+<tr class="odd">
+<td>"Aruba"</td>
+<td>2002</td>
+<td>4101.703125</td>
+<td>0.094992</td>
+<td>null</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+<section id="grouped-filtering-with-.over" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="grouped-filtering-with-.over"><span class="header-section-number">2.2</span> Grouped Filtering with <code>.over()</code></h2>
+<ul>
+<li>A grouped <code>filter()</code> computes a logical condition per group, allowing summary functions (e.g., <code>max()</code>) inside the condition. In polars the group is given with <code>.over()</code>.</li>
+</ul>
+<div id="c4f122b9" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># .over() does temporary grouping</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>(</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    pwt10</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"rgdpe"</span>).is_not_null(), pl.col(<span class="st">"pop"</span>).is_not_null())</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    .with_columns(gdp_pc<span class="op">=</span>pl.col(<span class="st">"rgdpe"</span>) <span class="op">/</span> pl.col(<span class="st">"pop"</span>))</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"gdp_pc"</span>) <span class="op">==</span> pl.col(<span class="st">"gdp_pc"</span>).<span class="bu">max</span>().over(<span class="st">"country"</span>))</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    .select(<span class="st">"country"</span>, <span class="st">"year"</span>, <span class="st">"gdp_pc"</span>)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    .sort(<span class="st">"gdp_pc"</span>, descending<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    .head(<span class="dv">3</span>)</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="4">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (3, 3)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">country</th>
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">gdp_pc</th>
+</tr>
+<tr class="even">
+<td>str</td>
+<td>i32</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"United Arab Emirates"</td>
+<td>1970</td>
+<td>283541.174514</td>
+</tr>
+<tr class="even">
+<td>"Brunei Darussalam"</td>
+<td>1980</td>
+<td>177110.647137</td>
+</tr>
+<tr class="odd">
+<td>"Qatar"</td>
+<td>2011</td>
+<td>166520.481283</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+<section id="advanced-selection-and-renaming" class="level2" data-number="2.3">
+<h2 data-number="2.3" class="anchored" data-anchor-id="advanced-selection-and-renaming"><span class="header-section-number">2.3</span> Advanced Selection and Renaming</h2>
+<ul>
+<li>Column selectors (<code>cs.starts_with()</code>, <code>cs.ends_with()</code>, <code>cs.contains()</code>) efficiently match variable names without typing them all out.</li>
+<li>You can rename variables on the fly with <code>.alias()</code> inside <code>select()</code>.</li>
+</ul>
+<div id="e6630c27" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Select expenditure shares and rename human capital on the fly</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>(</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    pwt10</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"year"</span>) <span class="op">==</span> <span class="dv">2019</span>, pl.col(<span class="st">"country"</span>) <span class="op">==</span> <span class="st">"United States of America"</span>)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    .select(</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>        <span class="st">"country"</span>, <span class="st">"year"</span>,</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>        cs.starts_with(<span class="st">"csh_"</span>),  <span class="co"># csh_c, csh_i, csh_g, csh_x, csh_m, csh_r</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>        pl.col(<span class="st">"hc"</span>).alias(<span class="st">"human_capital"</span>),</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="5">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (1, 9)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">country</th>
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">csh_c</th>
+<th data-quarto-table-cell-role="th">csh_i</th>
+<th data-quarto-table-cell-role="th">csh_g</th>
+<th data-quarto-table-cell-role="th">csh_x</th>
+<th data-quarto-table-cell-role="th">csh_m</th>
+<th data-quarto-table-cell-role="th">csh_r</th>
+<th data-quarto-table-cell-role="th">human_capital</th>
+</tr>
+<tr class="even">
+<td>str</td>
+<td>i32</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"United States of America"</td>
+<td>2019</td>
+<td>0.703201</td>
+<td>0.221594</td>
+<td>0.114955</td>
+<td>0.11149</td>
+<td>-0.165832</td>
+<td>0.014591</td>
+<td>3.749341</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+<section id="reordering-columns" class="level2" data-number="2.4">
+<h2 data-number="2.4" class="anchored" data-anchor-id="reordering-columns"><span class="header-section-number">2.4</span> Reordering Columns</h2>
+<ul>
+<li><code>select()</code> can change the physical order of columns without dropping any variables: list the key columns first and keep the rest with <code>pl.exclude()</code>.</li>
+<li>Highly useful for moving newly created indices or key identifiers to the front of wide macroeconomic datasets for easier inspection.</li>
+</ul>
+<div id="e6a7b59f" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>(</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    pwt10</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    .with_columns(gdp_pc<span class="op">=</span>pl.col(<span class="st">"rgdpe"</span>) <span class="op">/</span> pl.col(<span class="st">"pop"</span>))</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    .select(<span class="st">"country"</span>, <span class="st">"year"</span>, <span class="st">"gdp_pc"</span>, pl.exclude(<span class="st">"country"</span>, <span class="st">"year"</span>, <span class="st">"gdp_pc"</span>))</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    .select(cs.by_index(<span class="bu">range</span>(<span class="dv">5</span>)))</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    .head(<span class="dv">3</span>)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="6">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (3, 5)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">country</th>
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">gdp_pc</th>
+<th data-quarto-table-cell-role="th">isocode</th>
+<th data-quarto-table-cell-role="th">currency</th>
+</tr>
+<tr class="even">
+<td>str</td>
+<td>i32</td>
+<td>f64</td>
+<td>cat</td>
+<td>cat</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"Aruba"</td>
+<td>1950</td>
+<td>null</td>
+<td>"ABW"</td>
+<td>"Aruban Guilder"</td>
+</tr>
+<tr class="even">
+<td>"Aruba"</td>
+<td>1951</td>
+<td>null</td>
+<td>"ABW"</td>
+<td>"Aruban Guilder"</td>
+</tr>
+<tr class="odd">
+<td>"Aruba"</td>
+<td>1952</td>
+<td>null</td>
+<td>"ABW"</td>
+<td>"Aruban Guilder"</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+<section id="advanced-filtering-and-handling-missing-values" class="level2" data-number="2.5">
+<h2 data-number="2.5" class="anchored" data-anchor-id="advanced-filtering-and-handling-missing-values"><span class="header-section-number">2.5</span> Advanced Filtering and Handling Missing Values</h2>
+<ul>
+<li>Use <code>is_in()</code> to match multiple values simultaneously (a highly efficient, vectorized OR operator).</li>
+<li>Explicitly handle missing values with <code>is_null()</code> to avoid the silent dropping of rows or logical errors.</li>
+<li>Use <code>is_not_null()</code>, or <code>~</code> to negate a condition (e.g., <code>~pl.col("x").is_null()</code>), to keep non-missing data.</li>
+</ul>
+<div id="71d59af4" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Filter for G7 countries and ensure GDP data is present</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>g7 <span class="op">=</span> [<span class="st">"United States of America"</span>, <span class="st">"United Kingdom"</span>, <span class="st">"France"</span>, <span class="st">"Germany"</span>,</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Japan"</span>, <span class="st">"Italy"</span>, <span class="st">"Canada"</span>]</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>(</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    pwt10</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"country"</span>).is_in(g7), pl.col(<span class="st">"rgdpe"</span>).is_not_null(),</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>            pl.col(<span class="st">"year"</span>) <span class="op">&gt;=</span> <span class="dv">2018</span>)</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    .select(<span class="st">"country"</span>, <span class="st">"year"</span>, <span class="st">"rgdpe"</span>)</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    .sort(<span class="st">"country"</span>, <span class="st">"year"</span>)</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    .head(<span class="dv">6</span>)</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="7">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (6, 3)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">country</th>
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">rgdpe</th>
+</tr>
+<tr class="even">
+<td>str</td>
+<td>i32</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"Canada"</td>
+<td>2018</td>
+<td>1.8156e6</td>
+</tr>
+<tr class="even">
+<td>"Canada"</td>
+<td>2019</td>
+<td>1.8466e6</td>
+</tr>
+<tr class="odd">
+<td>"France"</td>
+<td>2018</td>
+<td>2.9655e6</td>
+</tr>
+<tr class="even">
+<td>"France"</td>
+<td>2019</td>
+<td>3.0189e6</td>
+</tr>
+<tr class="odd">
+<td>"Germany"</td>
+<td>2018</td>
+<td>4275108.5</td>
+</tr>
+<tr class="even">
+<td>"Germany"</td>
+<td>2019</td>
+<td>4308861.5</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+<section id="conditional-filtering-pl.all_horizontal-and-pl.any_horizontal" class="level2" data-number="2.6">
+<h2 data-number="2.6" class="anchored" data-anchor-id="conditional-filtering-pl.all_horizontal-and-pl.any_horizontal"><span class="header-section-number">2.6</span> Conditional Filtering: <code>pl.all_horizontal()</code> and <code>pl.any_horizontal()</code></h2>
+<ul>
+<li>A standard condition in <code>filter()</code> refers to a single column at a time.</li>
+<li><code>pl.all_horizontal()</code> keeps rows where the predicate is true for <em>every</em> selected column (e.g., ensuring no missingness across a block of variables).</li>
+<li><code>pl.any_horizontal()</code> keeps rows where the predicate is true for <em>at least one</em> selected column.</li>
+</ul>
+<div id="cdbba10d" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Keep only rows where ALL selected core variables are non-missing</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>(</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    pwt10</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"year"</span>) <span class="op">&gt;=</span> <span class="dv">2015</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.all_horizontal(pl.col(<span class="st">"rgdpe"</span>, <span class="st">"pop"</span>, <span class="st">"hc"</span>).is_not_null()))</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    .select(<span class="st">"country"</span>, <span class="st">"year"</span>, <span class="st">"rgdpe"</span>, <span class="st">"pop"</span>, <span class="st">"hc"</span>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    .head(<span class="dv">3</span>)</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="8">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (3, 5)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">country</th>
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">rgdpe</th>
+<th data-quarto-table-cell-role="th">pop</th>
+<th data-quarto-table-cell-role="th">hc</th>
+</tr>
+<tr class="even">
+<td>str</td>
+<td>i32</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"Angola"</td>
+<td>2015</td>
+<td>216207.09375</td>
+<td>27.884381</td>
+<td>1.452803</td>
+</tr>
+<tr class="even">
+<td>"Angola"</td>
+<td>2016</td>
+<td>211653.796875</td>
+<td>28.842489</td>
+<td>1.460044</td>
+</tr>
+<tr class="odd">
+<td>"Angola"</td>
+<td>2017</td>
+<td>223326.734375</td>
+<td>29.816766</td>
+<td>1.467321</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div id="9c6c010c" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Keep rows where ANY capital-related variable exceeds a threshold</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>(</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    pwt10</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"year"</span>) <span class="op">==</span> <span class="dv">2019</span>)</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.any_horizontal(pl.col(<span class="st">"rkna"</span>, <span class="st">"rnna"</span>) <span class="op">&gt;</span> <span class="dv">10000</span>))</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    .select(<span class="st">"country"</span>, <span class="st">"rkna"</span>, <span class="st">"rnna"</span>)</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    .head(<span class="dv">3</span>)</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="9">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (3, 3)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">country</th>
+<th data-quarto-table-cell-role="th">rkna</th>
+<th data-quarto-table-cell-role="th">rnna</th>
+</tr>
+<tr class="even">
+<td>str</td>
+<td>f64</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"Aruba"</td>
+<td>1.032467</td>
+<td>17390.271484</td>
+</tr>
+<tr class="even">
+<td>"Angola"</td>
+<td>1.005457</td>
+<td>1.300951e6</td>
+</tr>
+<tr class="odd">
+<td>"Albania"</td>
+<td>null</td>
+<td>222623.453125</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="creating-and-transforming-variables" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Creating and Transforming Variables</h1>
+<section id="creating-variables-with_columns-and-pl.when" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="creating-variables-with_columns-and-pl.when"><span class="header-section-number">3.1</span> Creating Variables: <code>with_columns()</code> and <code>pl.when()</code></h2>
+<ul>
+<li><code>with_columns()</code> appends new columns. It is essential for constructing economic indicators (e.g., GDP per capita).</li>
+<li><code>pl.when().then().otherwise()</code> provides a rigorous, vectorized alternative to nested if-else statements.</li>
+<li><strong>Empirical Best Practice:</strong> Always handle missing values explicitly to prevent silent misclassification into the default category.</li>
+</ul>
+<div id="deb2574a" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>pwt_clean <span class="op">=</span> (</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    pwt10</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"year"</span>) <span class="op">&gt;=</span> <span class="dv">2000</span>, pl.col(<span class="st">"year"</span>) <span class="op">&lt;=</span> <span class="dv">2019</span>)</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    .select(<span class="st">"country"</span>, <span class="st">"year"</span>, <span class="st">"rgdpe"</span>, <span class="st">"pop"</span>, <span class="st">"hc"</span>)</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    .with_columns(gdp_pc<span class="op">=</span>pl.col(<span class="st">"rgdpe"</span>) <span class="op">/</span> pl.col(<span class="st">"pop"</span>))</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    .with_columns(</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>        income_group<span class="op">=</span>pl.when(pl.col(<span class="st">"gdp_pc"</span>).is_null()).then(pl.lit(<span class="st">"Missing"</span>))</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>        .when(pl.col(<span class="st">"gdp_pc"</span>) <span class="op">&lt;</span> <span class="dv">5000</span>).then(pl.lit(<span class="st">"Low Income"</span>))</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>        .when(pl.col(<span class="st">"gdp_pc"</span>) <span class="op">&lt;</span> <span class="dv">15000</span>).then(pl.lit(<span class="st">"Middle Income"</span>))</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>        .otherwise(pl.lit(<span class="st">"High Income"</span>))</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>pwt_clean.head(<span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="10">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (4, 7)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">country</th>
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">rgdpe</th>
+<th data-quarto-table-cell-role="th">pop</th>
+<th data-quarto-table-cell-role="th">hc</th>
+<th data-quarto-table-cell-role="th">gdp_pc</th>
+<th data-quarto-table-cell-role="th">income_group</th>
+</tr>
+<tr class="even">
+<td>str</td>
+<td>i32</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+<td>str</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"Aruba"</td>
+<td>2000</td>
+<td>4031.134277</td>
+<td>0.090853</td>
+<td>null</td>
+<td>44369.85325</td>
+<td>"High Income"</td>
+</tr>
+<tr class="even">
+<td>"Aruba"</td>
+<td>2001</td>
+<td>4122.958496</td>
+<td>0.092898</td>
+<td>null</td>
+<td>44381.563608</td>
+<td>"High Income"</td>
+</tr>
+<tr class="odd">
+<td>"Aruba"</td>
+<td>2002</td>
+<td>4101.703125</td>
+<td>0.094992</td>
+<td>null</td>
+<td>43179.458533</td>
+<td>"High Income"</td>
+</tr>
+<tr class="even">
+<td>"Aruba"</td>
+<td>2003</td>
+<td>4209.140137</td>
+<td>0.097017</td>
+<td>null</td>
+<td>43385.593625</td>
+<td>"High Income"</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+<section id="grouped-variables-with-.over" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="grouped-variables-with-.over"><span class="header-section-number">3.2</span> Grouped Variables with <code>.over()</code></h2>
+<ul>
+<li><code>.over()</code> computes an expression per group and returns a value for <em>every</em> row.</li>
+<li><strong>Advantage:</strong> The output is never grouped; there is nothing to “ungroup”.</li>
+</ul>
+<div id="a4b5626b" class="cell" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>gdp_ind <span class="op">=</span> (</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    pwt10</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"rgdpe"</span>).is_not_null(), pl.col(<span class="st">"pop"</span>).is_not_null())</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    .with_columns(gdp_pc<span class="op">=</span>pl.col(<span class="st">"rgdpe"</span>) <span class="op">/</span> pl.col(<span class="st">"pop"</span>))</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    .with_columns(</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>        gdp_pc_ind<span class="op">=</span>pl.col(<span class="st">"gdp_pc"</span>)</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>        <span class="op">/</span> pl.col(<span class="st">"gdp_pc"</span>).<span class="bu">filter</span>(pl.col(<span class="st">"year"</span>) <span class="op">==</span> <span class="dv">2019</span>).first().over(<span class="st">"country"</span>)</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    .select(<span class="st">"year"</span>, <span class="st">"country"</span>, cs.starts_with(<span class="st">"gdp_pc"</span>))</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>tr_us <span class="op">=</span> gdp_ind.<span class="bu">filter</span>(pl.col(<span class="st">"country"</span>).is_in([<span class="st">"Turkey"</span>, <span class="st">"United States of America"</span>]))</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>tr_us.group_by(<span class="st">"country"</span>, maintain_order<span class="op">=</span><span class="va">True</span>).head(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="11">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (6, 4)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">country</th>
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">gdp_pc</th>
+<th data-quarto-table-cell-role="th">gdp_pc_ind</th>
+</tr>
+<tr class="even">
+<td>str</td>
+<td>i32</td>
+<td>f64</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"Turkey"</td>
+<td>1950</td>
+<td>3340.401022</td>
+<td>0.12511</td>
+</tr>
+<tr class="even">
+<td>"Turkey"</td>
+<td>1951</td>
+<td>3981.233842</td>
+<td>0.149112</td>
+</tr>
+<tr class="odd">
+<td>"Turkey"</td>
+<td>1952</td>
+<td>4258.105765</td>
+<td>0.159482</td>
+</tr>
+<tr class="even">
+<td>"United States of America"</td>
+<td>1950</td>
+<td>15733.918175</td>
+<td>0.248195</td>
+</tr>
+<tr class="odd">
+<td>"United States of America"</td>
+<td>1951</td>
+<td>16560.230803</td>
+<td>0.26123</td>
+</tr>
+<tr class="even">
+<td>"United States of America"</td>
+<td>1952</td>
+<td>16890.197166</td>
+<td>0.266435</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div id="33dddf82" class="cell" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>tr_us.group_by(<span class="st">"country"</span>, maintain_order<span class="op">=</span><span class="va">True</span>).tail(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="12">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (6, 4)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">country</th>
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">gdp_pc</th>
+<th data-quarto-table-cell-role="th">gdp_pc_ind</th>
+</tr>
+<tr class="even">
+<td>str</td>
+<td>i32</td>
+<td>f64</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"Turkey"</td>
+<td>2017</td>
+<td>25971.683302</td>
+<td>0.972736</td>
+</tr>
+<tr class="even">
+<td>"Turkey"</td>
+<td>2018</td>
+<td>26861.372191</td>
+<td>1.006059</td>
+</tr>
+<tr class="odd">
+<td>"Turkey"</td>
+<td>2019</td>
+<td>26699.610804</td>
+<td>1.0</td>
+</tr>
+<tr class="even">
+<td>"United States of America"</td>
+<td>2017</td>
+<td>60768.010912</td>
+<td>0.958588</td>
+</tr>
+<tr class="odd">
+<td>"United States of America"</td>
+<td>2018</td>
+<td>62273.532839</td>
+<td>0.982336</td>
+</tr>
+<tr class="even">
+<td>"United States of America"</td>
+<td>2019</td>
+<td>63393.284797</td>
+<td>1.0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div id="0e6b6d2e" class="cell" data-execution_count="13">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>gdp_rel_usa <span class="op">=</span> (</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    pwt10</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"rgdpe"</span>).is_not_null(), pl.col(<span class="st">"pop"</span>).is_not_null())</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    .with_columns(gdp_pc<span class="op">=</span>pl.col(<span class="st">"rgdpe"</span>) <span class="op">/</span> pl.col(<span class="st">"pop"</span>))</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    .with_columns(</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>        gdp_pc_rel_usa<span class="op">=</span>pl.col(<span class="st">"gdp_pc"</span>)</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>        <span class="op">/</span> pl.col(<span class="st">"gdp_pc"</span>).<span class="bu">filter</span>(pl.col(<span class="st">"country"</span>) <span class="op">==</span> <span class="st">"United States of America"</span>)</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>        .first().over(<span class="st">"year"</span>)</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    .select(<span class="st">"year"</span>, <span class="st">"country"</span>, cs.starts_with(<span class="st">"gdp_pc"</span>))</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>(</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    gdp_rel_usa</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"country"</span>).is_in([<span class="st">"Turkey"</span>, <span class="st">"United States of America"</span>]))</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>    .group_by(<span class="st">"country"</span>, maintain_order<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>    .tail(<span class="dv">3</span>)</span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="13">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (6, 4)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">country</th>
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">gdp_pc</th>
+<th data-quarto-table-cell-role="th">gdp_pc_rel_usa</th>
+</tr>
+<tr class="even">
+<td>str</td>
+<td>i32</td>
+<td>f64</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"Turkey"</td>
+<td>2017</td>
+<td>25971.683302</td>
+<td>0.427391</td>
+</tr>
+<tr class="even">
+<td>"Turkey"</td>
+<td>2018</td>
+<td>26861.372191</td>
+<td>0.431345</td>
+</tr>
+<tr class="odd">
+<td>"Turkey"</td>
+<td>2019</td>
+<td>26699.610804</td>
+<td>0.421174</td>
+</tr>
+<tr class="even">
+<td>"United States of America"</td>
+<td>2017</td>
+<td>60768.010912</td>
+<td>1.0</td>
+</tr>
+<tr class="odd">
+<td>"United States of America"</td>
+<td>2018</td>
+<td>62273.532839</td>
+<td>1.0</td>
+</tr>
+<tr class="even">
+<td>"United States of America"</td>
+<td>2019</td>
+<td>63393.284797</td>
+<td>1.0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+<section id="recoding-vs.-replacing-a-conceptual-framework" class="level2" data-number="3.3">
+<h2 data-number="3.3" class="anchored" data-anchor-id="recoding-vs.-replacing-a-conceptual-framework"><span class="header-section-number">3.3</span> Recoding vs.&nbsp;Replacing: A Conceptual Framework</h2>
+<ul>
+<li><strong>Recoding</strong> creates an entirely <em>new</em> column from an existing one. The output type may differ from the input (e.g., numeric <span class="math inline">\(\to\)</span> character).</li>
+<li><strong>Replacing</strong> partially <em>updates</em> an existing column. The result maintains the <strong>same type</strong> as the original column (type-stable).</li>
+</ul>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 28%">
+<col style="width: 26%">
+<col style="width: 44%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th><strong>Recoding</strong></th>
+<th><strong>Replacing</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Match with <em>conditions</em></td>
+<td><code>pl.when().then()</code></td>
+<td><code>pl.when().then().otherwise(pl.col())</code></td>
+</tr>
+<tr class="even">
+<td>Match with <em>values</em></td>
+<td><code>replace_strict()</code></td>
+<td><code>replace()</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>pl.when().then()</code>: Most general; evaluates conditions sequentially (first match wins).</li>
+<li><code>replace_strict()</code>: Efficient for value-to-value mappings (like a lookup table); eliminates repetition.</li>
+<li><code>pl.when().then().otherwise(pl.col())</code>: Partial updates using logical conditions; unmatched rows keep their value.</li>
+<li><code>replace()</code>: Type-stable partial updates using value matching; ideal for standardizing names.</li>
+</ul>
+</section>
+<section id="recoding-and-replacing-applications" class="level2" data-number="3.4">
+<h2 data-number="3.4" class="anchored" data-anchor-id="recoding-and-replacing-applications"><span class="header-section-number">3.4</span> Recoding and Replacing: Applications</h2>
+<div id="e91008b9" class="cell" data-execution_count="14">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. RECODING with replace_strict(): labels to tiers (lookup table style)</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>income_codes <span class="op">=</span> [<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>]</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>income_labels <span class="op">=</span> [<span class="st">"Low"</span>, <span class="st">"Lower-Middle"</span>, <span class="st">"Middle"</span>, <span class="st">"Upper-Middle"</span>, <span class="st">"High"</span>]</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> (</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>    pwt10</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"year"</span>) <span class="op">==</span> <span class="dv">2019</span>, pl.col(<span class="st">"country"</span>).is_in([<span class="st">"Turkey"</span>, <span class="st">"Germany"</span>, <span class="st">"Japan"</span>]))</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>    .with_columns(gdp_pc<span class="op">=</span>pl.col(<span class="st">"rgdpe"</span>) <span class="op">/</span> pl.col(<span class="st">"pop"</span>))</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a><span class="co"># 5 equal-width intervals between min and max (as R's cut(x, breaks = 5))</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>cuts <span class="op">=</span> np.linspace(d[<span class="st">"gdp_pc"</span>].<span class="bu">min</span>(), d[<span class="st">"gdp_pc"</span>].<span class="bu">max</span>(), <span class="dv">6</span>)[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>].tolist()</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>(</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>    d</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>    .with_columns(</span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>        income_tier<span class="op">=</span>pl.col(<span class="st">"gdp_pc"</span>).cut(cuts, labels<span class="op">=</span>income_labels)</span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>        .cast(pl.String)</span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>        .replace_strict(income_labels, [<span class="ss">f"Tier </span><span class="sc">{</span>i<span class="sc">}</span><span class="ss">"</span> <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">6</span>)])</span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>    .select(<span class="st">"country"</span>, <span class="st">"gdp_pc"</span>, <span class="st">"income_tier"</span>)</span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="14">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (3, 3)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">country</th>
+<th data-quarto-table-cell-role="th">gdp_pc</th>
+<th data-quarto-table-cell-role="th">income_tier</th>
+</tr>
+<tr class="even">
+<td>str</td>
+<td>f64</td>
+<td>str</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"Germany"</td>
+<td>51592.600049</td>
+<td>"Tier 5"</td>
+</tr>
+<tr class="even">
+<td>"Japan"</td>
+<td>39636.891607</td>
+<td>"Tier 3"</td>
+</tr>
+<tr class="odd">
+<td>"Turkey"</td>
+<td>26699.610804</td>
+<td>"Tier 1"</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div id="b42011e8" class="cell" data-execution_count="15">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. REPLACING with replace(): Type-stable standardization</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>countries_raw <span class="op">=</span> pl.Series([<span class="st">"United States"</span>, <span class="st">"USA"</span>, <span class="st">"United States"</span>, <span class="st">"Germany"</span>, <span class="st">"TUR"</span>])</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>countries_std <span class="op">=</span> countries_raw.replace(</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"USA"</span>: <span class="st">"US"</span>, <span class="st">"United States"</span>: <span class="st">"US"</span>, <span class="st">"TUR"</span>: <span class="st">"Turkey"</span>}</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>pl.DataFrame({<span class="st">"raw"</span>: countries_raw, <span class="st">"standardized"</span>: countries_std})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="15">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (5, 2)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">raw</th>
+<th data-quarto-table-cell-role="th">standardized</th>
+</tr>
+<tr class="even">
+<td>str</td>
+<td>str</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"United States"</td>
+<td>"US"</td>
+</tr>
+<tr class="even">
+<td>"USA"</td>
+<td>"US"</td>
+</tr>
+<tr class="odd">
+<td>"United States"</td>
+<td>"US"</td>
+</tr>
+<tr class="even">
+<td>"Germany"</td>
+<td>"Germany"</td>
+</tr>
+<tr class="odd">
+<td>"TUR"</td>
+<td>"Turkey"</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div id="4a1bfbcc" class="cell" data-execution_count="16">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. REPLACING with when/then/otherwise: Conditional updates with type stability</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>(</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    pwt10</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"year"</span>) <span class="op">==</span> <span class="dv">2019</span>,</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>            pl.col(<span class="st">"country"</span>).is_in([<span class="st">"Turkey"</span>, <span class="st">"Germany"</span>, <span class="st">"Japan"</span>, <span class="st">"China"</span>]))</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>    .with_columns(gdp_pc<span class="op">=</span>pl.col(<span class="st">"rgdpe"</span>) <span class="op">/</span> pl.col(<span class="st">"pop"</span>))</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    .with_columns(</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>        gdp_pc_adj<span class="op">=</span>pl.when(pl.col(<span class="st">"country"</span>) <span class="op">==</span> <span class="st">"China"</span>).then(pl.col(<span class="st">"gdp_pc"</span>) <span class="op">*</span> <span class="fl">1.1</span>)</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>        .when(pl.col(<span class="st">"country"</span>) <span class="op">==</span> <span class="st">"Turkey"</span>).then(pl.col(<span class="st">"gdp_pc"</span>) <span class="op">*</span> <span class="fl">0.95</span>)</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>        .otherwise(pl.col(<span class="st">"gdp_pc"</span>))</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>    .select(<span class="st">"country"</span>, <span class="st">"gdp_pc"</span>, <span class="st">"gdp_pc_adj"</span>)</span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="16">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (4, 3)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">country</th>
+<th data-quarto-table-cell-role="th">gdp_pc</th>
+<th data-quarto-table-cell-role="th">gdp_pc_adj</th>
+</tr>
+<tr class="even">
+<td>str</td>
+<td>f64</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"China"</td>
+<td>13988.209097</td>
+<td>15387.030007</td>
+</tr>
+<tr class="even">
+<td>"Germany"</td>
+<td>51592.600049</td>
+<td>51592.600049</td>
+</tr>
+<tr class="odd">
+<td>"Japan"</td>
+<td>39636.891607</td>
+<td>39636.891607</td>
+</tr>
+<tr class="even">
+<td>"Turkey"</td>
+<td>26699.610804</td>
+<td>25364.630263</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="panel-and-row-wise-operations" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Panel and Row-wise Operations</h1>
+<section id="window-functions-ranking-and-inequality" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="window-functions-ranking-and-inequality"><span class="header-section-number">4.1</span> Window Functions: Ranking and Inequality</h2>
+<ul>
+<li>Window functions return a value for <em>every</em> row, unlike <code>agg()</code> which collapses the group.</li>
+<li><code>rank("min")</code>, <code>rank("ordinal")</code>: Ranking (within groups with <code>.over()</code>).</li>
+<li><code>ntile()</code>: Divides data into <span class="math inline">\(n\)</span> buckets for quantile analysis (e.g., top 10% vs.&nbsp;bottom 10%). polars has no built-in <code>ntile()</code>; the small function below does the same.</li>
+<li><code>cume_dist()</code>: Computes cumulative distribution function (0 to 1); in polars <code>rank("max") / count()</code>.</li>
+</ul>
+<div id="5a8b000c" class="cell" data-execution_count="17">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Rank top 3 countries by GDP per capita in 2019</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>(</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    pwt10</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"year"</span>) <span class="op">==</span> <span class="dv">2019</span>, pl.col(<span class="st">"rgdpe"</span>).is_not_null(), pl.col(<span class="st">"pop"</span>).is_not_null())</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    .with_columns(gdp_pc<span class="op">=</span>pl.col(<span class="st">"rgdpe"</span>) <span class="op">/</span> pl.col(<span class="st">"pop"</span>))</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    .with_columns(rank<span class="op">=</span>pl.col(<span class="st">"gdp_pc"</span>).rank(<span class="st">"min"</span>, descending<span class="op">=</span><span class="va">True</span>))</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"rank"</span>) <span class="op">&lt;=</span> <span class="dv">3</span>)</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>    .select(<span class="st">"country"</span>, <span class="st">"gdp_pc"</span>, <span class="st">"rank"</span>)</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="17">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (3, 3)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">country</th>
+<th data-quarto-table-cell-role="th">gdp_pc</th>
+<th data-quarto-table-cell-role="th">rank</th>
+</tr>
+<tr class="even">
+<td>str</td>
+<td>f64</td>
+<td>u32</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"Luxembourg"</td>
+<td>112941.453342</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>"China, Macao SAR"</td>
+<td>105337.890061</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td>"Qatar"</td>
+<td>103445.127269</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div id="46f9b5a5" class="cell" data-execution_count="18">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ntile(col, n):</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Bucket number 1..n, as dplyr::ntile()."""</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (n <span class="op">*</span> (pl.col(col).rank(<span class="st">"ordinal"</span>) <span class="op">-</span> <span class="dv">1</span>)) <span class="op">//</span> pl.col(col).count() <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Compute decile ranks for inequality analysis</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>(</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>    pwt10</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"year"</span>) <span class="op">==</span> <span class="dv">2019</span>, pl.col(<span class="st">"rgdpe"</span>).is_not_null(), pl.col(<span class="st">"pop"</span>).is_not_null())</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>    .with_columns(gdp_pc<span class="op">=</span>pl.col(<span class="st">"rgdpe"</span>) <span class="op">/</span> pl.col(<span class="st">"pop"</span>))</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>    .with_columns(</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>        decile<span class="op">=</span>ntile(<span class="st">"gdp_pc"</span>, <span class="dv">10</span>),</span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>        cume<span class="op">=</span>pl.col(<span class="st">"gdp_pc"</span>).rank(<span class="st">"max"</span>) <span class="op">/</span> pl.col(<span class="st">"gdp_pc"</span>).count(),</span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>    .select(<span class="st">"country"</span>, <span class="st">"gdp_pc"</span>, <span class="st">"decile"</span>, <span class="st">"cume"</span>)</span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a>    .sort(<span class="st">"gdp_pc"</span>, descending<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>    .sample(n<span class="op">=</span><span class="dv">5</span>)</span>
+<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="18">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (5, 4)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">country</th>
+<th data-quarto-table-cell-role="th">gdp_pc</th>
+<th data-quarto-table-cell-role="th">decile</th>
+<th data-quarto-table-cell-role="th">cume</th>
+</tr>
+<tr class="even">
+<td>str</td>
+<td>f64</td>
+<td>u32</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"China, Macao SAR"</td>
+<td>105337.890061</td>
+<td>10</td>
+<td>0.994536</td>
+</tr>
+<tr class="even">
+<td>"Fiji"</td>
+<td>13748.438251</td>
+<td>5</td>
+<td>0.469945</td>
+</tr>
+<tr class="odd">
+<td>"Singapore"</td>
+<td>88619.305271</td>
+<td>10</td>
+<td>0.978142</td>
+</tr>
+<tr class="even">
+<td>"Ghana"</td>
+<td>5546.511377</td>
+<td>3</td>
+<td>0.256831</td>
+</tr>
+<tr class="odd">
+<td>"Belarus"</td>
+<td>21313.611482</td>
+<td>7</td>
+<td>0.612022</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+<section id="panel-operations-shift" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="panel-operations-shift"><span class="header-section-number">4.2</span> Panel Operations: <code>shift()</code></h2>
+<ul>
+<li>For panel data, <code>shift(1)</code> (lag) and <code>shift(-1)</code> (lead) compute temporal differences.</li>
+<li><strong>Critical:</strong> Always sort by time first (and use <code>.over()</code> for several units) to guarantee chronological correctness.</li>
+</ul>
+<div id="913af6a6" class="cell" data-execution_count="19">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Safe lagging for growth rates</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>(</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    pwt10</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"country"</span>) <span class="op">==</span> <span class="st">"Turkey"</span>)</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>    .sort(<span class="st">"year"</span>)</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>    .with_columns(gdp_pc<span class="op">=</span>pl.col(<span class="st">"rgdpe"</span>) <span class="op">/</span> pl.col(<span class="st">"pop"</span>))</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>    .with_columns(</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>        gr<span class="op">=</span><span class="dv">100</span> <span class="op">*</span> (pl.col(<span class="st">"gdp_pc"</span>) <span class="op">-</span> pl.col(<span class="st">"gdp_pc"</span>).shift(<span class="dv">1</span>)) <span class="op">/</span> pl.col(<span class="st">"gdp_pc"</span>).shift(<span class="dv">1</span>)</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>    .select(<span class="st">"year"</span>, <span class="st">"gdp_pc"</span>, <span class="st">"gr"</span>)</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>    .tail(<span class="dv">5</span>)</span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="19">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (5, 3)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">gdp_pc</th>
+<th data-quarto-table-cell-role="th">gr</th>
+</tr>
+<tr class="even">
+<td>i32</td>
+<td>f64</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2015</td>
+<td>25297.968306</td>
+<td>6.194642</td>
+</tr>
+<tr class="even">
+<td>2016</td>
+<td>25007.046098</td>
+<td>-1.149983</td>
+</tr>
+<tr class="odd">
+<td>2017</td>
+<td>25971.683302</td>
+<td>3.857462</td>
+</tr>
+<tr class="even">
+<td>2018</td>
+<td>26861.372191</td>
+<td>3.425611</td>
+</tr>
+<tr class="odd">
+<td>2019</td>
+<td>26699.610804</td>
+<td>-0.602208</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+<section id="row-wise-operations-with-pl.mean_horizontal" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="row-wise-operations-with-pl.mean_horizontal"><span class="header-section-number">4.3</span> Row-wise Operations with <code>pl.mean_horizontal()</code></h2>
+<ul>
+<li>Horizontal functions (<code>pl.mean_horizontal()</code>, <code>pl.sum_horizontal()</code>, …) aggregate across columns within each row, without explicit loops.</li>
+<li>Column selectors (e.g., <code>cs.ends_with("gr")</code>) gather the columns to aggregate.</li>
+</ul>
+<div id="b97f9626" class="cell" data-execution_count="20">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate a row-wise average of growth rates</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>(</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>    pwt10</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"country"</span>) <span class="op">==</span> <span class="st">"Turkey"</span>, pl.col(<span class="st">"year"</span>) <span class="op">&gt;=</span> <span class="dv">2015</span>)</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>    .select(<span class="st">"year"</span>, <span class="st">"rgdpe"</span>, <span class="st">"emp"</span>)</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    .sort(<span class="st">"year"</span>)</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>    .with_columns(</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>        gdp_gr<span class="op">=</span>(pl.col(<span class="st">"rgdpe"</span>) <span class="op">-</span> pl.col(<span class="st">"rgdpe"</span>).shift(<span class="dv">1</span>)) <span class="op">/</span> pl.col(<span class="st">"rgdpe"</span>).shift(<span class="dv">1</span>),</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>        emp_gr<span class="op">=</span>(pl.col(<span class="st">"emp"</span>) <span class="op">-</span> pl.col(<span class="st">"emp"</span>).shift(<span class="dv">1</span>)) <span class="op">/</span> pl.col(<span class="st">"emp"</span>).shift(<span class="dv">1</span>),</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>    .with_columns(avg_growth<span class="op">=</span>pl.mean_horizontal(cs.ends_with(<span class="st">"gr"</span>)))</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>    .select(<span class="st">"year"</span>, <span class="st">"gdp_gr"</span>, <span class="st">"emp_gr"</span>, <span class="st">"avg_growth"</span>)</span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="20">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (5, 4)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">gdp_gr</th>
+<th data-quarto-table-cell-role="th">emp_gr</th>
+<th data-quarto-table-cell-role="th">avg_growth</th>
+</tr>
+<tr class="even">
+<td>i32</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2015</td>
+<td>null</td>
+<td>null</td>
+<td>null</td>
+</tr>
+<tr class="even">
+<td>2016</td>
+<td>0.004845</td>
+<td>0.021976</td>
+<td>0.01341</td>
+</tr>
+<tr class="odd">
+<td>2017</td>
+<td>0.055339</td>
+<td>0.03617</td>
+<td>0.045755</td>
+</tr>
+<tr class="even">
+<td>2018</td>
+<td>0.049858</td>
+<td>0.019582</td>
+<td>0.03472</td>
+</tr>
+<tr class="odd">
+<td>2019</td>
+<td>0.00713</td>
+<td>-0.022743</td>
+<td>-0.007807</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="combining-and-reshaping-tables" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> Combining and Reshaping Tables</h1>
+<section id="two-table-verbs-mutating-and-filtering-joins" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="two-table-verbs-mutating-and-filtering-joins"><span class="header-section-number">5.1</span> Two-Table Verbs: Mutating and Filtering Joins</h2>
+<ul>
+<li><code>join(how="left")</code> appends matching columns from a secondary dataset, preserving all rows in the primary dataset.</li>
+<li><code>join(how="anti")</code> is a critical data validation tool: it returns rows in <code>x</code> that have <em>no match</em> in <code>y</code>.</li>
+</ul>
+<div id="dcca0f91" class="cell" data-execution_count="21">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>df1 <span class="op">=</span> pl.DataFrame({</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"pop"</span>: [<span class="dv">12</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>, <span class="dv">14</span>, <span class="dv">2</span>],</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"province"</span>: [<span class="st">"ist"</span>, <span class="st">"ank"</span>, <span class="st">"ank"</span>, <span class="st">"ank"</span>, <span class="st">"ist"</span>, <span class="st">"bur"</span>],</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"year"</span>: <span class="bu">list</span>(<span class="bu">range</span>(<span class="dv">2002</span>, <span class="dv">2008</span>)),</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>df1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="21">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (6, 3)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">pop</th>
+<th data-quarto-table-cell-role="th">province</th>
+<th data-quarto-table-cell-role="th">year</th>
+</tr>
+<tr class="even">
+<td>i64</td>
+<td>str</td>
+<td>i64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>12</td>
+<td>"ist"</td>
+<td>2002</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>"ank"</td>
+<td>2003</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>"ank"</td>
+<td>2004</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>"ank"</td>
+<td>2005</td>
+</tr>
+<tr class="odd">
+<td>14</td>
+<td>"ist"</td>
+<td>2006</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>"bur"</td>
+<td>2007</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div id="530b6dd1" class="cell" data-execution_count="22">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>df2 <span class="op">=</span> pl.DataFrame({</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"province"</span>: [<span class="st">"ist"</span>, <span class="st">"ank"</span>, <span class="st">"izm"</span>],</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"gdp"</span>: [<span class="dv">15</span>, <span class="dv">12</span>, <span class="dv">11</span>],</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"year"</span>: [<span class="dv">2002</span>, <span class="dv">2003</span>, <span class="dv">2002</span>],</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>df2</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="22">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (3, 3)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">province</th>
+<th data-quarto-table-cell-role="th">gdp</th>
+<th data-quarto-table-cell-role="th">year</th>
+</tr>
+<tr class="even">
+<td>str</td>
+<td>i64</td>
+<td>i64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"ist"</td>
+<td>15</td>
+<td>2002</td>
+</tr>
+<tr class="even">
+<td>"ank"</td>
+<td>12</td>
+<td>2003</td>
+</tr>
+<tr class="odd">
+<td>"izm"</td>
+<td>11</td>
+<td>2002</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div id="f118f5f5" class="cell" data-execution_count="23">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co">#### inner join</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>df1.join(df2, on<span class="op">=</span>[<span class="st">"province"</span>, <span class="st">"year"</span>], how<span class="op">=</span><span class="st">"inner"</span>).sort(<span class="st">"province"</span>, <span class="st">"year"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="23">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (2, 4)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">pop</th>
+<th data-quarto-table-cell-role="th">province</th>
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">gdp</th>
+</tr>
+<tr class="even">
+<td>i64</td>
+<td>str</td>
+<td>i64</td>
+<td>i64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>4</td>
+<td>"ank"</td>
+<td>2003</td>
+<td>12</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>"ist"</td>
+<td>2002</td>
+<td>15</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div id="d9505f9a" class="cell" data-execution_count="24">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co">### left join</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>df1.join(df2, on<span class="op">=</span>[<span class="st">"province"</span>, <span class="st">"year"</span>], how<span class="op">=</span><span class="st">"left"</span>).sort(<span class="st">"province"</span>, <span class="st">"year"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="24">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (6, 4)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">pop</th>
+<th data-quarto-table-cell-role="th">province</th>
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">gdp</th>
+</tr>
+<tr class="even">
+<td>i64</td>
+<td>str</td>
+<td>i64</td>
+<td>i64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>4</td>
+<td>"ank"</td>
+<td>2003</td>
+<td>12</td>
+</tr>
+<tr class="even">
+<td>5</td>
+<td>"ank"</td>
+<td>2004</td>
+<td>null</td>
+</tr>
+<tr class="odd">
+<td>6</td>
+<td>"ank"</td>
+<td>2005</td>
+<td>null</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>"bur"</td>
+<td>2007</td>
+<td>null</td>
+</tr>
+<tr class="odd">
+<td>12</td>
+<td>"ist"</td>
+<td>2002</td>
+<td>15</td>
+</tr>
+<tr class="even">
+<td>14</td>
+<td>"ist"</td>
+<td>2006</td>
+<td>null</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div id="df1c14f2" class="cell" data-execution_count="25">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co">### right join</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>df1.join(df2, on<span class="op">=</span>[<span class="st">"province"</span>, <span class="st">"year"</span>], how<span class="op">=</span><span class="st">"right"</span>).sort(<span class="st">"province"</span>, <span class="st">"year"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="25">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (3, 4)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">pop</th>
+<th data-quarto-table-cell-role="th">province</th>
+<th data-quarto-table-cell-role="th">gdp</th>
+<th data-quarto-table-cell-role="th">year</th>
+</tr>
+<tr class="even">
+<td>i64</td>
+<td>str</td>
+<td>i64</td>
+<td>i64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>4</td>
+<td>"ank"</td>
+<td>12</td>
+<td>2003</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>"ist"</td>
+<td>15</td>
+<td>2002</td>
+</tr>
+<tr class="odd">
+<td>null</td>
+<td>"izm"</td>
+<td>11</td>
+<td>2002</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div id="08e35bd2" class="cell" data-execution_count="26">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="co">### full join</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>df1.join(df2, on<span class="op">=</span>[<span class="st">"province"</span>, <span class="st">"year"</span>], how<span class="op">=</span><span class="st">"full"</span>, coalesce<span class="op">=</span><span class="va">True</span>).sort(<span class="st">"province"</span>, <span class="st">"year"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="26">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (7, 4)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">pop</th>
+<th data-quarto-table-cell-role="th">province</th>
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">gdp</th>
+</tr>
+<tr class="even">
+<td>i64</td>
+<td>str</td>
+<td>i64</td>
+<td>i64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>4</td>
+<td>"ank"</td>
+<td>2003</td>
+<td>12</td>
+</tr>
+<tr class="even">
+<td>5</td>
+<td>"ank"</td>
+<td>2004</td>
+<td>null</td>
+</tr>
+<tr class="odd">
+<td>6</td>
+<td>"ank"</td>
+<td>2005</td>
+<td>null</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>"bur"</td>
+<td>2007</td>
+<td>null</td>
+</tr>
+<tr class="odd">
+<td>12</td>
+<td>"ist"</td>
+<td>2002</td>
+<td>15</td>
+</tr>
+<tr class="even">
+<td>14</td>
+<td>"ist"</td>
+<td>2006</td>
+<td>null</td>
+</tr>
+<tr class="odd">
+<td>null</td>
+<td>"izm"</td>
+<td>2002</td>
+<td>11</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div id="e918c94d" class="cell" data-execution_count="27">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co">### anti join: rows of df1 with no match in df2</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>df1.join(df2, on<span class="op">=</span>[<span class="st">"province"</span>, <span class="st">"year"</span>], how<span class="op">=</span><span class="st">"anti"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="27">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (4, 3)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">pop</th>
+<th data-quarto-table-cell-role="th">province</th>
+<th data-quarto-table-cell-role="th">year</th>
+</tr>
+<tr class="even">
+<td>i64</td>
+<td>str</td>
+<td>i64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>5</td>
+<td>"ank"</td>
+<td>2004</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>"ank"</td>
+<td>2005</td>
+</tr>
+<tr class="odd">
+<td>14</td>
+<td>"ist"</td>
+<td>2006</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>"bur"</td>
+<td>2007</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+<section id="reshaping-with-unpivot-and-pivot" class="level2" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="reshaping-with-unpivot-and-pivot"><span class="header-section-number">5.2</span> Reshaping with <code>unpivot()</code> and <code>pivot()</code></h2>
+<ul>
+<li><code>unpivot()</code> and <code>pivot()</code> reshape data between <strong>long</strong> and <strong>wide</strong> formats.</li>
+<li><strong>Long format:</strong> one row per observation (e.g., country–year–variable). Ideal for panel regressions and <code>seaborn</code>.</li>
+<li><strong>Wide format:</strong> one row per unit, multiple columns for variables or time periods. Ideal for correlation matrices and cross-sectional tables.</li>
+<li><strong>Empirical use case:</strong> Convert PWT expenditure shares into long format for faceted plots, then back to wide for a country <span class="math inline">\(\times\)</span> year table.</li>
+</ul>
+<div id="12512788" class="cell" data-execution_count="28">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>tab <span class="op">=</span> (</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>    pwt10</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"year"</span>) <span class="op">==</span> <span class="dv">2019</span>, pl.col(<span class="st">"country"</span>).is_in([<span class="st">"Turkey"</span>, <span class="st">"Germany"</span>, <span class="st">"Japan"</span>]))</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>    .select(<span class="st">"country"</span>, <span class="st">"year"</span>, <span class="st">"csh_c"</span>, <span class="st">"csh_i"</span>, <span class="st">"csh_g"</span>)</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>tab</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="28">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (3, 5)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">country</th>
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">csh_c</th>
+<th data-quarto-table-cell-role="th">csh_i</th>
+<th data-quarto-table-cell-role="th">csh_g</th>
+</tr>
+<tr class="even">
+<td>str</td>
+<td>i32</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"Germany"</td>
+<td>2019</td>
+<td>0.536769</td>
+<td>0.227068</td>
+<td>0.183425</td>
+</tr>
+<tr class="even">
+<td>"Japan"</td>
+<td>2019</td>
+<td>0.531638</td>
+<td>0.24601</td>
+<td>0.21662</td>
+</tr>
+<tr class="odd">
+<td>"Turkey"</td>
+<td>2019</td>
+<td>0.489421</td>
+<td>0.267736</td>
+<td>0.203183</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div id="e6ca7f92" class="cell" data-execution_count="29">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co"># WIDE -&gt; LONG: PWT expenditure shares become one row per country-year-component</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>pwt_long <span class="op">=</span> (</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>    tab</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>    .unpivot(on<span class="op">=</span>cs.starts_with(<span class="st">"csh_"</span>), index<span class="op">=</span>[<span class="st">"country"</span>, <span class="st">"year"</span>],</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>             variable_name<span class="op">=</span><span class="st">"component"</span>, value_name<span class="op">=</span><span class="st">"share"</span>)</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>    .sort(<span class="st">"country"</span>, maintain_order<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>pwt_long.head(<span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="29">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (6, 4)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">country</th>
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">component</th>
+<th data-quarto-table-cell-role="th">share</th>
+</tr>
+<tr class="even">
+<td>str</td>
+<td>i32</td>
+<td>str</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"Germany"</td>
+<td>2019</td>
+<td>"csh_c"</td>
+<td>0.536769</td>
+</tr>
+<tr class="even">
+<td>"Germany"</td>
+<td>2019</td>
+<td>"csh_i"</td>
+<td>0.227068</td>
+</tr>
+<tr class="odd">
+<td>"Germany"</td>
+<td>2019</td>
+<td>"csh_g"</td>
+<td>0.183425</td>
+</tr>
+<tr class="even">
+<td>"Japan"</td>
+<td>2019</td>
+<td>"csh_c"</td>
+<td>0.531638</td>
+</tr>
+<tr class="odd">
+<td>"Japan"</td>
+<td>2019</td>
+<td>"csh_i"</td>
+<td>0.24601</td>
+</tr>
+<tr class="even">
+<td>"Japan"</td>
+<td>2019</td>
+<td>"csh_g"</td>
+<td>0.21662</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div id="18eaae70" class="cell" data-execution_count="30">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="co"># LONG -&gt; WIDE: back to one row per country-year</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>pwt_wide <span class="op">=</span> pwt_long.pivot(on<span class="op">=</span><span class="st">"component"</span>, index<span class="op">=</span>[<span class="st">"country"</span>, <span class="st">"year"</span>], values<span class="op">=</span><span class="st">"share"</span>)</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>pwt_wide.head(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="30">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (3, 5)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">country</th>
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">csh_c</th>
+<th data-quarto-table-cell-role="th">csh_i</th>
+<th data-quarto-table-cell-role="th">csh_g</th>
+</tr>
+<tr class="even">
+<td>str</td>
+<td>i32</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"Germany"</td>
+<td>2019</td>
+<td>0.536769</td>
+<td>0.227068</td>
+<td>0.183425</td>
+</tr>
+<tr class="even">
+<td>"Japan"</td>
+<td>2019</td>
+<td>0.531638</td>
+<td>0.24601</td>
+<td>0.21662</td>
+</tr>
+<tr class="odd">
+<td>"Turkey"</td>
+<td>2019</td>
+<td>0.489421</td>
+<td>0.267736</td>
+<td>0.203183</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+<section id="splitting-combining-and-completing-columns" class="level2" data-number="5.3">
+<h2 data-number="5.3" class="anchored" data-anchor-id="splitting-combining-and-completing-columns"><span class="header-section-number">5.3</span> Splitting, Combining, and Completing Columns</h2>
+<ul>
+<li><code>pl.concat_str()</code> combines several columns into one (e.g., a composite key).</li>
+<li><code>str.split_exact()</code> splits one character column into several (e.g., a “country-year” label).</li>
+<li><code>drop_nulls()</code> removes rows with missing values in selected columns (a clean alternative to <code>filter(pl.all_horizontal(...))</code>).</li>
+<li>Completing: a cross join of all units and all periods, joined back to the data, fills in missing combinations — essential for building balanced panels.</li>
+</ul>
+<div id="d4c4ddf9" class="cell" data-execution_count="31">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. concat_str(): build a country-year key</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>pwt_key <span class="op">=</span> (</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>    pwt10</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"year"</span>).is_in([<span class="dv">2018</span>, <span class="dv">2019</span>]), pl.col(<span class="st">"country"</span>).is_in([<span class="st">"Turkey"</span>, <span class="st">"Germany"</span>]))</span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>    .select(</span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>        pl.concat_str(<span class="st">"country"</span>, pl.col(<span class="st">"year"</span>).cast(pl.String), separator<span class="op">=</span><span class="st">"_"</span>)</span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>        .alias(<span class="st">"country_year"</span>),</span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>        <span class="st">"rgdpe"</span>,</span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a>pwt_key.head(<span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="31">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (4, 2)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">country_year</th>
+<th data-quarto-table-cell-role="th">rgdpe</th>
+</tr>
+<tr class="even">
+<td>str</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"Germany_2018"</td>
+<td>4275108.5</td>
+</tr>
+<tr class="even">
+<td>"Germany_2019"</td>
+<td>4308861.5</td>
+</tr>
+<tr class="odd">
+<td>"Turkey_2018"</td>
+<td>2.2118e6</td>
+</tr>
+<tr class="even">
+<td>"Turkey_2019"</td>
+<td>2.2275e6</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div id="606e5770" class="cell" data-execution_count="32">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. str.split_exact(): split the key back into components</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>(</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>    pwt_key</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>    .with_columns(</span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>        pl.col(<span class="st">"country_year"</span>).<span class="bu">str</span>.split_exact(<span class="st">"_"</span>, <span class="dv">1</span>)</span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>        .struct.rename_fields([<span class="st">"country"</span>, <span class="st">"year"</span>])</span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>    .unnest(<span class="st">"country_year"</span>)</span>
+<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a>    .with_columns(pl.col(<span class="st">"year"</span>).cast(pl.Int32))  <span class="co"># convert year to integer</span></span>
+<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a>    .head(<span class="dv">4</span>)</span>
+<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="32">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (4, 3)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">country</th>
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">rgdpe</th>
+</tr>
+<tr class="even">
+<td>str</td>
+<td>i32</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"Germany"</td>
+<td>2018</td>
+<td>4275108.5</td>
+</tr>
+<tr class="even">
+<td>"Germany"</td>
+<td>2019</td>
+<td>4308861.5</td>
+</tr>
+<tr class="odd">
+<td>"Turkey"</td>
+<td>2018</td>
+<td>2.2118e6</td>
+</tr>
+<tr class="even">
+<td>"Turkey"</td>
+<td>2019</td>
+<td>2.2275e6</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div id="abea2397" class="cell" data-execution_count="33">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. drop_nulls(): remove rows with missing GDP or human capital</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>(</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>    pwt10</span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"year"</span>) <span class="op">&gt;=</span> <span class="dv">2015</span>)</span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>    .drop_nulls(subset<span class="op">=</span>[<span class="st">"rgdpe"</span>, <span class="st">"hc"</span>])</span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>    .select(<span class="st">"country"</span>, <span class="st">"year"</span>, <span class="st">"rgdpe"</span>, <span class="st">"hc"</span>)</span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a>    .head(<span class="dv">3</span>)</span>
+<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="33">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (3, 4)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">country</th>
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">rgdpe</th>
+<th data-quarto-table-cell-role="th">hc</th>
+</tr>
+<tr class="even">
+<td>str</td>
+<td>i32</td>
+<td>f64</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"Angola"</td>
+<td>2015</td>
+<td>216207.09375</td>
+<td>1.452803</td>
+</tr>
+<tr class="even">
+<td>"Angola"</td>
+<td>2016</td>
+<td>211653.796875</td>
+<td>1.460044</td>
+</tr>
+<tr class="odd">
+<td>"Angola"</td>
+<td>2017</td>
+<td>223326.734375</td>
+<td>1.467321</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div id="b45bab1e" class="cell" data-execution_count="34">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. completing: fill in missing country-year combinations</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>sub <span class="op">=</span> (</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>    pwt10</span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"country"</span>).is_in([<span class="st">"Turkey"</span>, <span class="st">"Germany"</span>]), pl.col(<span class="st">"year"</span>).is_in([<span class="dv">2017</span>, <span class="dv">2018</span>, <span class="dv">2019</span>]))</span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>    .select(<span class="st">"country"</span>, <span class="st">"year"</span>, <span class="st">"rgdpe"</span>)</span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a>keys <span class="op">=</span> sub.select(<span class="st">"country"</span>).unique().join(sub.select(<span class="st">"year"</span>).unique(), how<span class="op">=</span><span class="st">"cross"</span>)</span>
+<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a>keys.join(sub, on<span class="op">=</span>[<span class="st">"country"</span>, <span class="st">"year"</span>], how<span class="op">=</span><span class="st">"left"</span>).sort(<span class="st">"country"</span>, <span class="st">"year"</span>).head(<span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="34">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (6, 3)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">country</th>
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">rgdpe</th>
+</tr>
+<tr class="even">
+<td>str</td>
+<td>i32</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"Germany"</td>
+<td>2017</td>
+<td>4237502.5</td>
+</tr>
+<tr class="even">
+<td>"Germany"</td>
+<td>2018</td>
+<td>4275108.5</td>
+</tr>
+<tr class="odd">
+<td>"Germany"</td>
+<td>2019</td>
+<td>4308861.5</td>
+</tr>
+<tr class="even">
+<td>"Turkey"</td>
+<td>2017</td>
+<td>2.1067e6</td>
+</tr>
+<tr class="odd">
+<td>"Turkey"</td>
+<td>2018</td>
+<td>2.2118e6</td>
+</tr>
+<tr class="even">
+<td>"Turkey"</td>
+<td>2019</td>
+<td>2.2275e6</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="lab" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> Lab</h1>
+<p>The exercises for this lecture are in <code>lab/lab_polars.ipynb</code>.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
