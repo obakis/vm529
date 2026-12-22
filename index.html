@@ -99,6 +99,13 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Ana sayfa</span></a>
   </li>  
 </ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/obakis/vm529"> <i class="bi bi-github" role="img" aria-label="GitHub repository">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
 </div>
@@ -213,6 +220,7 @@ ul.task-list li input[type="checkbox"] {
 
 
 <p>Ders izlencesi (syllabus): <a href="syllabus_tr.pdf">Türkçe</a> · <a href="syllabus.pdf">English</a> · <a href="syllabus_fr.pdf">Français</a></p>
+<p>Kaynak dosyalar (veri, notebook’lar, kurulum dosyaları): <a href="https://github.com/obakis/vm529" class="uri">https://github.com/obakis/vm529</a></p>
 <section id="başlarken" class="level2">
 <h2 class="anchored" data-anchor-id="başlarken">Başlarken</h2>
 <p>İlk derste aşağıdaki adımları birlikte yapacağız.</p>
@@ -414,7 +422,7 @@ ul.task-list li input[type="checkbox"] {
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp("https:\/\/obakis\.github\.io\/vm529\/");
+        var filterRegex = new RegExp('/' + window.location.host + '/');
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
