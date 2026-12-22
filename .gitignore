@@ -27,7 +27,7 @@ solutions/
 # management files
 _create.sh
 _update.sh
-_my_notes.txt
+_yayin.sh
 _prompt_*.txt
 CLAUDE.md
 .claude/

@@ -10,8 +10,8 @@ project:
     - /lab/*.ipynb
     - /test/
     - /references/UPfIE_web.pdf
-    - /syllabus_tr.pdf
     - /syllabus.pdf
+    - /syllabus_tr.pdf
     - /syllabus_fr.pdf
     - /notes_setup.txt
     - /notes_workflow.txt
@@ -29,6 +29,10 @@ website:
     left:
       - text: "Ana sayfa"
         href: index.qmd
+    right:
+      - icon: github
+        href: https://github.com/obakis/vm529
+        aria-label: GitHub repository        
   sidebar:
     style: docked
     contents:

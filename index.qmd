@@ -6,6 +6,8 @@ number-sections: false
 
 Ders izlencesi (syllabus): [Türkçe](syllabus_tr.pdf) · [English](syllabus.pdf) · [Français](syllabus_fr.pdf)
 
+Kaynak dosyalar (veri, notebook'lar, kurulum dosyaları): <https://github.com/obakis/vm529>
+
 ## Başlarken
 
 İlk derste aşağıdaki adımları birlikte yapacağız.
