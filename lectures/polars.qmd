@@ -23,10 +23,10 @@ pl.Config.set_tbl_rows(20)
   - `select()`: Choose variables (columns) by name.
   - `filter()`: Choose observations (rows) by condition.
   - `with_columns()`: Create new variables from existing ones.
-  - `sort()`: Reorder rows.
+  - `sort()`: Reorder rows (used throughout as a supporting verb).
   - `agg()`: Collapse data into summary statistics.
-  - `group_by()`: Group data to apply "split-apply-combine" operations.
-- This grammar ensures code is readable, reproducible, and theoretically transparent.
+- **Grouping** is specified *inside* an expression with `.over()`, e.g. `pl.col("x").mean().over("country")`: one value for every row.
+- `group_by().agg()` collapses each group into one row.
 
 ## Method Chaining
 
@@ -77,24 +77,7 @@ pwt_sub = (
 pwt_sub.head(3)
 ```
 
-## Grouped Filtering with `.over()`
-
-- A grouped `filter()` computes a logical condition per group, allowing summary functions (e.g., `max()`) inside the condition. In polars the group is given with `.over()`.
-
-```{python}
-# .over() does temporary grouping
-(
-    pwt10
-    .filter(pl.col("rgdpe").is_not_null(), pl.col("pop").is_not_null())
-    .with_columns(gdp_pc=pl.col("rgdpe") / pl.col("pop"))
-    .filter(pl.col("gdp_pc") == pl.col("gdp_pc").max().over("country"))
-    .select("country", "year", "gdp_pc")
-    .sort("gdp_pc", descending=True)
-    .head(3)
-)
-```
-
-## Advanced Selection and Renaming
+## Column Selectors and Renaming
 
 - Column selectors (`cs.starts_with()`, `cs.ends_with()`, `cs.contains()`) efficiently match variable names without typing them all out.
 - You can rename variables on the fly with `.alias()` inside `select()`.
@@ -121,13 +104,13 @@ pwt_sub.head(3)
 (
     pwt10
     .with_columns(gdp_pc=pl.col("rgdpe") / pl.col("pop"))
+    .select("country", "year", "rgdpe", "gdp_pc")
     .select("country", "year", "gdp_pc", pl.exclude("country", "year", "gdp_pc"))
-    .select(cs.by_index(range(5)))
     .head(3)
 )
 ```
 
-## Advanced Filtering and Handling Missing Values
+## Filtering by Values and Handling Missing Values
 
 - Use `is_in()` to match multiple values simultaneously (a highly efficient, vectorized OR operator).
 - Explicitly handle missing values with `is_null()` to avoid the silent dropping of rows or logical errors.
@@ -176,6 +159,23 @@ g7 = ["United States of America", "United Kingdom", "France", "Germany",
 )
 ```
 
+## Grouped Filtering with `.over()`
+
+A grouped `filter()` computes a logical condition per group, allowing summary functions inside the condition. In polars the group is given with `.over()`.
+
+```{python}
+# .over() does temporary grouping
+rgdpe_2010 = pl.col("rgdpe").filter(pl.col("year") == 2010).first()
+(
+    pwt10
+    .with_columns(ind=pl.col("rgdpe") / rgdpe_2010.over("country"))
+    .filter(pl.col("ind").is_between(0.8, 0.9))
+    .select("country", "year", "rgdpe", "ind")
+    .sort(["country", "ind"], descending=[False, True])
+    .head(8)
+)
+```
+
 # Creating and Transforming Variables
 
 ## Creating Variables: `with_columns()` and `pl.when()`
@@ -185,29 +185,25 @@ g7 = ["United States of America", "United Kingdom", "France", "Germany",
 - **Empirical Best Practice:** Always handle missing values explicitly to prevent silent misclassification into the default category.
 
 ```{python}
-pwt_clean = (
+(
     pwt10
     .filter(pl.col("year") >= 2000, pl.col("year") <= 2019)
-    .select("country", "year", "rgdpe", "pop", "hc")
     .with_columns(gdp_pc=pl.col("rgdpe") / pl.col("pop"))
     .with_columns(
-        income_group=pl.when(pl.col("gdp_pc").is_null()).then(pl.lit("Missing"))
-        .when(pl.col("gdp_pc") < 5000).then(pl.lit("Low Income"))
-        .when(pl.col("gdp_pc") < 15000).then(pl.lit("Middle Income"))
+        inc_gr=pl.when(pl.col("gdp_pc").is_null()).then(pl.lit("Missing"))
+        .when(pl.col("gdp_pc") < 10000).then(pl.lit("Low Income"))
+        .when(pl.col("gdp_pc") < 50000).then(pl.lit("Middle Income"))
         .otherwise(pl.lit("High Income"))
     )
+    .select("country", "year", "gdp_pc", "inc_gr")
+    .sample(n=4, seed=179)
 )
-
-pwt_clean.head(4)
 ```
 
-## Grouped Variables with `.over()`
-
-- `.over()` computes an expression per group and returns a value for *every* row.
-- **Advantage:** The output is never grouped; there is nothing to "ungroup".
+**Grouped variables with `.over()`:**
 
 ```{python}
-gdp_ind = (
+(
     pwt10
     .filter(pl.col("rgdpe").is_not_null(), pl.col("pop").is_not_null())
     .with_columns(gdp_pc=pl.col("rgdpe") / pl.col("pop"))
@@ -216,38 +212,13 @@ gdp_ind = (
         / pl.col("gdp_pc").filter(pl.col("year") == 2019).first().over("country")
     )
     .select("year", "country", cs.starts_with("gdp_pc"))
-)
-
-tr_us = gdp_ind.filter(pl.col("country").is_in(["Turkey", "United States of America"]))
-tr_us.group_by("country", maintain_order=True).head(3)
-```
-
-```{python}
-tr_us.group_by("country", maintain_order=True).tail(3)
-```
-
-```{python}
-gdp_rel_usa = (
-    pwt10
-    .filter(pl.col("rgdpe").is_not_null(), pl.col("pop").is_not_null())
-    .with_columns(gdp_pc=pl.col("rgdpe") / pl.col("pop"))
-    .with_columns(
-        gdp_pc_rel_usa=pl.col("gdp_pc")
-        / pl.col("gdp_pc").filter(pl.col("country") == "United States of America")
-        .first().over("year")
-    )
-    .select("year", "country", cs.starts_with("gdp_pc"))
-)
-
-(
-    gdp_rel_usa
     .filter(pl.col("country").is_in(["Turkey", "United States of America"]))
     .group_by("country", maintain_order=True)
-    .tail(3)
+    .head(2)
 )
 ```
 
-## Recoding vs. Replacing: A Conceptual Framework
+## Recoding vs. Replacing: Which Method?
 
 - **Recoding** creates an entirely *new* column from an existing one. The output type may differ from the input (e.g., numeric $\to$ character).
 - **Replacing** partially *updates* an existing column. The result maintains the **same type** as the original column (type-stable).
@@ -265,39 +236,16 @@ gdp_rel_usa = (
 ## Recoding and Replacing: Applications
 
 ```{python}
-# 1. RECODING with replace_strict(): labels to tiers (lookup table style)
-income_codes = [1, 2, 3, 4, 5]
-income_labels = ["Low", "Lower-Middle", "Middle", "Upper-Middle", "High"]
-
-d = (
-    pwt10
-    .filter(pl.col("year") == 2019, pl.col("country").is_in(["Turkey", "Germany", "Japan"]))
-    .with_columns(gdp_pc=pl.col("rgdpe") / pl.col("pop"))
-)
-# 5 equal-width intervals between min and max (as R's cut(x, breaks = 5))
-cuts = np.linspace(d["gdp_pc"].min(), d["gdp_pc"].max(), 6)[1:-1].tolist()
-(
-    d
-    .with_columns(
-        income_tier=pl.col("gdp_pc").cut(cuts, labels=income_labels)
-        .cast(pl.String)
-        .replace_strict(income_labels, [f"Tier {i}" for i in range(1, 6)])
-    )
-    .select("country", "gdp_pc", "income_tier")
-)
-```
-
-```{python}
-# 2. REPLACING with replace(): Type-stable standardization
-countries_raw = pl.Series(["United States", "USA", "United States", "Germany", "TUR"])
+# REPLACING with replace(): Type-stable standardization
+countries_raw = pl.Series(["United States", "USA", "United States", "Germany", "TUR", "Turkey"])
 countries_std = countries_raw.replace(
-    {"USA": "US", "United States": "US", "TUR": "Turkey"}
+    {"USA": "US", "United States": "US", "TUR": "TR", "Turkey": "TR"}
 )
 pl.DataFrame({"raw": countries_raw, "standardized": countries_std})
 ```
 
 ```{python}
-# 3. REPLACING with when/then/otherwise: Conditional updates with type stability
+# REPLACING with when/then/otherwise: Conditional updates with type stability
 (
     pwt10
     .filter(pl.col("year") == 2019,
@@ -312,48 +260,56 @@ pl.DataFrame({"raw": countries_raw, "standardized": countries_std})
 )
 ```
 
+## Selecting Rows within Groups
+
+| Rows                   | whole table         | per group                                        |
+|------------------------|---------------------|--------------------------------------------------|
+| first / last           | `head()`, `tail()`  | `group_by(...).head()`, `.tail()`                |
+| given positions        | `df[[0, 2]]`        | `filter(pl.int_range(pl.len()).over(...).is_in([0, 2]))` |
+| smallest / largest     | `bottom_k()`, `top_k()` | `sort()`, then `group_by(...).head()`        |
+| random                 | `sample()`          | `filter()` on a shuffled position with `.over()` |
+
+```{python}
+sub = (
+    pwt10
+    .filter(pl.col("year").is_between(2010, 2013))
+    .select("country", "year", "rgdpe")
+    .sort("rgdpe")
+)
+sub.head(6)
+```
+
+```{python}
+# given positions per group: rows 1 and 3 of each country (positions start at 0)
+sub.filter(pl.int_range(pl.len()).over("country").is_in([0, 2])).head(6)
+```
+
+```{python}
+# the 3 smallest years per country
+(
+    pwt10
+    .filter(pl.col("year") >= 2010)
+    .select("country", "year", "rgdpe")
+    .sort("rgdpe")
+    .group_by("country", maintain_order=True)
+    .head(3)
+    .head(6)
+)
+```
+
+```{python}
+# 3 random countries per year
+(
+    sub
+    .filter(pl.int_range(pl.len()).shuffle(seed=1).over("year") < 3)
+    .sort("year")
+    .head(6)
+)
+```
+
 # Panel and Row-wise Operations
 
-## Window Functions: Ranking and Inequality
-
-- Window functions return a value for *every* row, unlike `agg()` which collapses the group.
-- `rank("min")`, `rank("ordinal")`: Ranking (within groups with `.over()`).
-- `ntile()`: Divides data into $n$ buckets for quantile analysis (e.g., top 10% vs. bottom 10%). polars has no built-in `ntile()`; the small function below does the same.
-- `cume_dist()`: Computes cumulative distribution function (0 to 1); in polars `rank("max") / count()`.
-
-```{python}
-# Rank top 3 countries by GDP per capita in 2019
-(
-    pwt10
-    .filter(pl.col("year") == 2019, pl.col("rgdpe").is_not_null(), pl.col("pop").is_not_null())
-    .with_columns(gdp_pc=pl.col("rgdpe") / pl.col("pop"))
-    .with_columns(rank=pl.col("gdp_pc").rank("min", descending=True))
-    .filter(pl.col("rank") <= 3)
-    .select("country", "gdp_pc", "rank")
-)
-```
-
-```{python}
-def ntile(col, n):
-    """Bucket number 1..n, as dplyr::ntile()."""
-    return (n * (pl.col(col).rank("ordinal") - 1)) // pl.col(col).count() + 1
-
-# Compute decile ranks for inequality analysis
-(
-    pwt10
-    .filter(pl.col("year") == 2019, pl.col("rgdpe").is_not_null(), pl.col("pop").is_not_null())
-    .with_columns(gdp_pc=pl.col("rgdpe") / pl.col("pop"))
-    .with_columns(
-        decile=ntile("gdp_pc", 10),
-        cume=pl.col("gdp_pc").rank("max") / pl.col("gdp_pc").count(),
-    )
-    .select("country", "gdp_pc", "decile", "cume")
-    .sort("gdp_pc", descending=True)
-    .sample(n=5)
-)
-```
-
-## Panel Operations: `shift()`
+## Lags and Leads for Panel Data: `shift()`
 
 - For panel data, `shift(1)` (lag) and `shift(-1)` (lead) compute temporal differences.
 - **Critical:** Always sort by time first (and use `.over()` for several units) to guarantee chronological correctness.
@@ -477,7 +433,7 @@ pwt_wide = pwt_long.pivot(on="component", index=["country", "year"], values="sha
 pwt_wide.head(3)
 ```
 
-## Splitting, Combining, and Completing Columns
+## Uniting, Splitting, Dropping, Completing
 
 - `pl.concat_str()` combines several columns into one (e.g., a composite key).
 - `str.split_exact()` splits one character column into several (e.g., a "country-year" label).
@@ -532,6 +488,39 @@ sub = (
 )
 keys = sub.select("country").unique().join(sub.select("year").unique(), how="cross")
 keys.join(sub, on=["country", "year"], how="left").sort("country", "year").head(6)
+```
+
+# Writing Functions with polars
+
+## Writing Functions for Summaries
+
+- When writing custom wrapper functions, the column name is passed as a string and used with `pl.col()`.
+- The same function can be called in a loop over a list of column names.
+- Essential for building reusable, modular empirical pipelines.
+
+```{python}
+# Custom function to compute summary stats for any variable
+def my_summary(data, var, yr):
+    return (
+        data
+        .filter(pl.col("year") == yr, pl.col(var).is_not_null())
+        .select(
+            n=pl.len(),
+            mean_val=pl.col(var).mean(),
+            sd_val=pl.col(var).std(),
+        )
+    )
+
+pwt1 = (
+    pwt10
+    .filter(pl.col("year") > 2000, pl.col("rgdpe").is_not_null(), pl.col("pop").is_not_null())
+    .with_columns(gdp_pc=pl.col("rgdpe") / pl.col("pop"))
+    .select("country", "year", "pop", "gdp_pc")
+)
+
+# Apply the custom function in a loop
+for v in ["gdp_pc", "pop"]:
+    print(my_summary(pwt1, v, 2010))
 ```
 
 # Lab

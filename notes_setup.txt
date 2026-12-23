@@ -26,8 +26,8 @@ GENEL KURALLAR
 =====================================================================
  WINDOWS: HIZLI KURULUM (ISTEGE BAGLI)
 =====================================================================
-W1-W6 adimlarini tek seferde yapan bir betik vardir (setup_python.ps1). Positron (W7)
-her iki yolda da elle kurulur.
+W1-W6 adimlarini tek seferde yapan bir betik vardir (setup_python.ps1). 
+Positron (W7) her iki yolda da elle kurulur.
 1. Ders sayfasindan setup_python.ps1 dosyasini indirin.
 2. PowerShell'i acin (yonetici olarak DEGIL), dosyanin bulundugu
    klasore gidin (ornegin: cd $HOME\Downloads) ve calistirin:

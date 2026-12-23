@@ -1,0 +1,379 @@
+---
+title: "Data Input--Output and Dynamic Documents"
+author: "Ozan Bakış"
+lang: en
+---
+
+```{python}
+#| label: setup
+import os
+import tempfile
+
+import polars as pl
+import wooldridge as woo
+
+pl.Config.set_tbl_rows(20);
+```
+
+# Dynamic documents
+
+## Notebooks and documents
+
+- Two formats, two purposes:
+  - Jupyter notebook (`.ipynb`): cells, run interactively. Labs, exploration.
+  - Quarto document (`.qmd`): plain text with code chunks. Reports, notes.
+- A **dynamic document** contains the code, its output and the text that interprets it. When the data change, you re-run the document and every number, table and figure is updated.
+- A document is **rendered**: code, output and text are produced together.
+
+## Rendering a document
+
+- Quarto turns a `.qmd` or an `.ipynb` into HTML, PDF or Word:
+
+```bash
+uv run quarto render report.qmd --to pdf
+uv run quarto render lab_io.ipynb --to html
+```
+
+- **Rendering a `.qmd` runs all chunks from the top, in a new Python session.** Objects you created in the console do not exist.
+- Rendering a notebook uses the outputs saved in it. Before rendering: **Restart Kernel and Run All Cells**. A notebook whose cells were run out of order may show results that the code no longer produces.
+- So: restart, run all and render before you hand in. A document that does not run from the top is not a reproducible analysis.
+- Setup and first steps: `notes_setup.txt`, `notes_workflow.txt` and the test files on the course page.
+
+## Chunk options: what the reader sees
+
+- Each chunk of a `.qmd` carries its own options, written as `#|` lines at its top:
+
+```
+#| echo: true      show the code
+#| eval: false     do not run it
+#| warning: false  hide warnings
+```
+
+- `echo` controls visibility, `eval` controls execution. They are independent: you can show code you do not run, and run code you do not show.
+- For a report: the code that produces a table, a figure or a regression belongs next to it, visible. Long data-preparation code belongs in an appendix, still visible.
+- Hidden code in a submitted report is not a reproducible report.
+
+## Numbers in the text
+
+- A number in a sentence can come from the code instead of your keyboard.
+- In a Quarto document: `` `{{python}} gdp.height` ``
+- If the file changes, the sentence changes with it. A typed number does not.
+- This is the whole point of a dynamic document: no number in the text is ever copied by hand.
+- A live example follows once we have read a file.
+
+# Paths
+
+## Use relative paths
+
+- Python looks for a file relative to the **working directory**:
+
+```{python}
+#| eval: false
+print(os.getcwd())
+```
+
+- In these notes the data are one folder up: `"../data/<file>"`.
+- In the labs the data are in a `data` folder next to the notebook: `"data/<file>"`.
+- When you **render** a document, the working directory is the folder of that document.
+- Never `"C:/Users/...."`: it works on one computer only, and breaks on every other one (and on Colab) --- including your own, after you move the folder.
+
+## Your own project folder
+
+- For your report, keep the data in a `data` folder next to the document:
+
+```
+my_project/
+    report.qmd
+    data/
+        raw_file.xlsx
+        raw_file.csv
+```
+
+- The path in your code is then `"data/raw_file.xlsx"`.
+- Open `my_project` in Positron (File $\rightarrow$ Open Folder): the console starts there.
+- `report.qmd` sits at the root of the folder you opened, so the console and the render see the same directory. Put the report in a subfolder and they no longer do: the console stays at the folder root, the render goes to the subfolder.
+- A project that runs on another machine without edits is the practical definition of reproducible.
+
+# Where data come from
+
+## Sources and formats
+
+| Source | Typical format | polars |
+|--------|----------------|--------|
+| Text files, colleagues | CSV | `pl.read_csv()` |
+| TURKSTAT, CBRT, ministries | Excel (`.xlsx`) | `pl.read_excel()` |
+| Large data sets, your own saved data | Parquet | `pl.read_parquet()`, `pl.scan_parquet()` |
+| Textbook data | Python package | `woo.data()` + `pl.from_pandas()` |
+| Files on the web | CSV/Excel at a URL | same functions |
+| Institutions' APIs | JSON via a package | (later) |
+
+- Whatever the source, the result is a polars **DataFrame**: rows are observations, columns are variables, every column has one type.
+- Loading is not finished when the file is read. It is finished when the types, the units and the missing values are what you think they are.
+
+# CSV files
+
+## Reading a CSV file
+
+```{python}
+gdp = pl.read_csv("../data/tur_gdp-un-inf.csv")
+print(gdp.shape)
+gdp.head()
+```
+
+- Check the types in the header row: `gdp_gr_1`, `d_un`, ... are read as `str`, not as numbers. Why?
+
+```{python}
+gdp.select("year", "gdp_gr_1", "d_un").head(3)
+```
+
+## These notes are a dynamic document
+
+- The file read above has `{python} gdp.height` rows and `{python} gdp.width` columns.
+- Nobody typed those two numbers. In the source they are `` `{{python}} gdp.height` `` and `` `{{python}} gdp.width` ``.
+- Replace the data file, re-render, and this sentence is still true.
+- The same sentence with a hand-typed number would now be false --- and nothing would warn you.
+
+## Missing values written as text
+
+- This file writes missing values as `NA`. polars reads `NA` as text, so the whole column becomes text.
+- Tell polars which strings mean "missing":
+
+```{python}
+gdp = pl.read_csv("../data/tur_gdp-un-inf.csv", null_values="NA")
+gdp.schema
+```
+
+- A file that marks missing values differently (`"-"`, `".."`) needs those strings in `null_values=`.
+- Always look at the schema after loading. A number column read as `str` is the most common loading error.
+
+## Separator and decimal comma
+
+- Files written with Turkish (or French, German) settings often use `;` as separator and `,` as decimal mark: `4,85` not `4.85`.
+- We write such a file from our own data and read it back:
+
+```{python}
+tmp = tempfile.mkdtemp()
+path_tr = os.path.join(tmp, "gdp_tr.csv")
+gdp.write_csv(path_tr, separator=";", decimal_comma=True)
+print("\n".join(open(path_tr, encoding="utf-8").read().splitlines()[:3]))
+```
+
+```{python}
+gdp_tr = pl.read_csv(path_tr, separator=";", decimal_comma=True)
+print(gdp_tr.equals(gdp))
+```
+
+- Read with the default settings, `pl.read_csv(path_tr)`, the same file stops with an error ("found more fields than defined"): the sign of a wrong separator or decimal mark.
+
+## Other useful arguments
+
+- `skip_rows=`: skip title lines above the header.
+- `columns=[...]`: read only some columns.
+- `schema_overrides={"code": pl.String}`: keep codes such as `"01"` as text (leading zeros).
+- `try_parse_dates=True`: read dates as dates.
+- `encoding="utf8-lossy"`: if Turkish characters break the reading (files saved in an old Windows encoding).
+
+# Excel files
+
+## A clean Excel file
+
+```{python}
+isgucu = pl.read_excel("../data/il_isgucu.xlsx")
+print(isgucu.schema)
+isgucu.head()
+```
+
+- One header row, one table per sheet: `pl.read_excel()` reads it directly. Default is the first sheet; another sheet: `sheet_name="..."`.
+- Quick check of a panel: how many provinces per year?
+
+```{python}
+isgucu.group_by("year").len().sort("year")
+```
+
+## Dates and column names
+
+```{python}
+corona = pl.read_excel("../data/corona_tur_10mar-29nis_2020.xlsx")
+print(corona.schema)
+```
+
+- `tarih` is read as a date. The column names contain spaces (and one starts with a space, `" Toplam Vaka"`): rename them before working with them.
+
+```{python}
+corona = corona.rename(
+    {"tarih": "date", "Yeni Ölüm": "new_deaths", "Toplam Ölüm": "total_deaths",
+     "Yeni  Vaka": "new_cases", " Toplam Vaka": "total_cases",
+     "Yeni Test": "new_tests", "Toplam Test": "total_tests"}
+).sort("date")
+corona.head(3)
+```
+
+## A real table from a statistical office
+
+- `il_ihracat.xlsx`: exports by province and month, as published (one sheet, 2002--2018). Opened without a header, first five columns:
+
+```{python}
+raw = pl.read_excel("../data/il_ihracat.xlsx", has_header=False)
+print(raw.shape)
+raw[:, :5].head(8)
+```
+
+## What is wrong with this table
+
+- title, unit and a two-row (Turkish/English) header above the data;
+- the year appears only in the first row of each block (`"2017 (r)"`: revised);
+- each block starts with a `Toplam - Total` row;
+- `"-"` means "magnitude nil" (see the footnotes);
+- notes below the table;
+- all columns are read as text.
+
+Unit (row 3): thousand US dollars.
+
+A published table is a **document**, not a data file. Reading it is input--output; turning it into a data frame is data management, the subject of the polars notes. The two sections below show the steps the lab asks for.
+
+## Cleaning the table, step by step
+
+```{python}
+months = ["jan", "feb", "mar", "apr", "may", "jun",
+          "jul", "aug", "sep", "oct", "nov", "dec"]
+names = ["year", "pr_code", "pr_name", "total"] + months
+
+exports = (
+    raw.slice(5)                                  # drop title, unit, header rows
+    .rename(dict(zip(raw.columns, names)))        # our own column names
+    .filter(pl.col("pr_name").is_not_null())      # drop footnotes
+    .with_columns(
+        pl.col("year").str.extract(r"(\d{4})")    # "2017 (r)" -> "2017"
+        .cast(pl.Int32)
+        .forward_fill()                           # fill the year down the block
+    )
+)
+official = exports.filter(pl.col("pr_name").str.starts_with("Toplam"))
+exports = (
+    exports.filter(~pl.col("pr_name").str.starts_with("Toplam"))
+    .with_columns(
+        pl.col("pr_code").cast(pl.Int32),
+        pl.col(["total"] + months).replace("-", "0").cast(pl.Float64),
+    )
+)
+print(exports.schema)
+exports.head()
+```
+
+## Check against the published totals
+
+- A cleaning step is correct only if the numbers still add up: the sum over provinces must equal the `Toplam` row of each year.
+
+```{python}
+check = (
+    exports.group_by("year").agg(pl.col("total").sum().alias("sum_provinces"))
+    .join(official.select("year", pl.col("total").cast(pl.Float64).alias("published")),
+          on="year")
+    .with_columns(diff=pl.col("sum_provinces") - pl.col("published"))
+    .sort("year")
+)
+check
+```
+
+- The differences are rounding errors. 2018 contains only January: its `total` is not an annual value.
+
+# Other sources and formats
+
+## Parquet files
+
+```{python}
+pwt = pl.read_parquet("../data/pwt10.parquet")
+print(pwt.shape)
+```
+
+- Parquet stores the column types with the data: no type problems, and fast to read.
+- For large files read only what you need. `scan_parquet()` reads lazily; `collect()` runs the query:
+
+```{python}
+tur = (
+    pl.scan_parquet("../data/pwt10.parquet")
+    .filter(pl.col("country").cast(pl.String) == "Turkey")
+    .select("year", "rgdpna", "pop")
+    .collect()
+)
+tur.tail(3)
+```
+
+## Data from a Python package
+
+- The `wooldridge` package contains the data sets of Wooldridge's textbook. It returns a pandas data frame; convert it to polars:
+
+```{python}
+wage1 = pl.from_pandas(woo.data("wage1"))
+print(wage1.shape)
+woo.data("wage1", description=True)
+```
+
+## Files on the web
+
+- The reading functions accept a URL in place of a path. The data files of this course are on the course page:
+
+```{python}
+#| eval: false
+gdp_web = pl.read_csv(
+    "https://obakis.github.io/vm529/data/tur_gdp-un-inf.csv", null_values="NA"
+)
+```
+
+- On Google Colab this saves uploading the file in every session.
+- But a URL is not an archive: the file behind it can change or disappear. For your project, keep a local copy of the raw file and record the URL and the download date.
+
+# After loading
+
+## Look before you analyze
+
+```{python}
+print(gdp.shape)          # rows, columns
+print(gdp.schema)         # types
+gdp.tail(3)               # the end of the file (totals, footnotes?)
+```
+
+```{python}
+gdp.null_count()          # missing values per column
+```
+
+```{python}
+gdp.select("year").describe()   # range of years
+```
+
+## Questions to answer every time
+
+- Is the number of rows what I expect (years, provinces, ...)?
+- Are numbers numbers and dates dates?
+- Where are the missing values, and why?
+- What is the unit of each variable?
+- Does the last row contain a total or a footnote rather than an observation?
+- These five questions belong in your report, not only in your head: they are the "first look at the data".
+
+## Saving your work
+
+- Save the data you prepared. Never overwrite the raw file: you must be able to redo the preparation from the original.
+
+```{python}
+corona.write_parquet(os.path.join(tmp, "corona_clean.parquet"))
+corona.write_csv(os.path.join(tmp, "corona_clean.csv"))
+print(sorted(os.listdir(tmp)))
+```
+
+- Parquet for your own work: types kept, small. CSV to share with people who use other software.
+
+## A round trip is not free
+
+```{python}
+print(corona.schema["date"])
+back = pl.read_csv(os.path.join(tmp, "corona_clean.csv"))
+print(back.schema["date"])
+```
+
+- Parquet would have returned a `Date`. CSV has no types: the date went out as text and came back as text.
+- So after every re-read, check the types again --- and convert: `pl.col("date").str.to_date()`.
+- The file format is part of the method, not a detail.
+
+# Lab
+
+The exercises for this lecture are in `lab/lab_io.ipynb`.

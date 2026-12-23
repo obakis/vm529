@@ -39,7 +39,7 @@ website:
       - section: "Ders notları"
         contents:
           - text: "1 · Jupyter ile dinamik doküman oluşturma; veri yükleme"
-            href: lectures/data_loading.qmd
+            href: lectures/io.qmd
           - text: "2 · Polars ile veri dönüştürme ve temizleme"
             href: lectures/polars.qmd
           - text: "3 · Keşifsel veri analizi"

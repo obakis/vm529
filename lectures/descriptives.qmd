@@ -400,39 +400,42 @@ q = lambda p: pl.col("dem_lev").quantile(p, interpolation="linear")
 )
 ```
 
-# Writing Functions with Polars
+# Ranking and Inequality
 
-## Writing Functions for Summaries
+## Ranking and Inequality
 
-- When writing custom wrapper functions, the column name is passed as a string and used with `pl.col()`.
-- The same function can be called in a loop over a list of column names.
-- Essential for building reusable, modular empirical pipelines.
+- `rank("min")`: Ranking (within groups with `.over()`).
+- `ntile()`: Divides data into $n$ buckets for quantile analysis (e.g., top 10% vs. bottom 10%). polars has no built-in `ntile()`; the small function below does the same.
+- Cumulative distribution function (0 to 1): `rank("max") / count()`.
 
 ```{python}
-# Custom function to compute summary stats for any variable
-def my_summary(data, var, yr):
-    return (
-        data
-        .filter(pl.col("year") == yr, pl.col(var).is_not_null())
-        .select(
-            n=pl.len(),
-            mean_val=pl.col(var).mean(),
-            sd_val=pl.col(var).std(),
-        )
-    )
-
-# Apply the custom function to gdp_pc
-print(my_summary(vdem, "gdp_pc", 2010))
-print(my_summary(vdem, "dem_lib", 2010))
+# Rank top 3 countries by GDP per capita in 2019
+(
+    vdem
+    .filter(pl.col("year") == 2019)
+    .with_columns(rank=pl.col("gdp_pc").rank("min", descending=True))
+    .filter(pl.col("rank") <= 3)
+    .select("country", "year", "gdp_pc", "rank")
+)
 ```
 
 ```{python}
-vars_to_summarize = ["gdp_pc", "dem_lib"]
+def ntile(col, n):
+    """Bucket number 1..n, equal-sized groups."""
+    return (n * (pl.col(col).rank("ordinal") - 1)) // pl.col(col).count() + 1
 
-# The same function inside a loop
-for v in vars_to_summarize:
-    res = my_summary(vdem, v, 2010)
-    print(res)
+# Compute decile ranks for inequality analysis in 2019
+(
+    vdem
+    .filter(pl.col("year") == 2019, pl.col("gdp_pc").is_not_null())
+    .with_columns(
+        decile=ntile("gdp_pc", 10),
+        cum_d=pl.col("gdp_pc").rank("max") / pl.col("gdp_pc").count(),
+    )
+    .select("country", "gdp_pc", "decile", "cum_d")
+    .sort("gdp_pc", descending=True)
+    .slice(13, 6)
+)
 ```
 
 # Lab

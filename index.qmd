@@ -42,7 +42,7 @@ hücresi, veri dosyalarının nereye konacağını söyler.
 
 | Hafta | Konu | Ders notu | Lab | Veri |
 |-------|------|-----------|-----|------|
-| 1 | Jupyter ile dinamik doküman oluşturma; veri yükleme | [Not](lectures/data_loading.qmd) | [lab_data_loading.ipynb](lab/lab_data_loading.ipynb){download="lab_data_loading.ipynb"} | [tur_gdp-un-inf.csv](data/tur_gdp-un-inf.csv), [il_isgucu.xlsx](data/il_isgucu.xlsx), [il_ihracat.xlsx](data/il_ihracat.xlsx), [corona_tur_10mar-29nis_2020.xlsx](data/corona_tur_10mar-29nis_2020.xlsx), [pwt10.parquet](data/pwt10.parquet) |
+| 1 | Jupyter ile dinamik doküman oluşturma; veri yükleme | [Not](lectures/io.qmd) | [lab_io.ipynb](lab/lab_io.ipynb){download="lab_io.ipynb"} | [tur_gdp-un-inf.csv](data/tur_gdp-un-inf.csv), [il_isgucu.xlsx](data/il_isgucu.xlsx), [il_ihracat.xlsx](data/il_ihracat.xlsx), [corona_tur_10mar-29nis_2020.xlsx](data/corona_tur_10mar-29nis_2020.xlsx), [pwt10.parquet](data/pwt10.parquet) |
 | 2 | Polars ile veri dönüştürme ve temizleme | [Not](lectures/polars.qmd) | [lab_polars.ipynb](lab/lab_polars.ipynb){download="lab_polars.ipynb"} | [pwt10.parquet](data/pwt10.parquet) |
 | 3 | Keşifsel veri analizi | [Not](lectures/descriptives.qmd) | [lab_descriptives.ipynb](lab/lab_descriptives.ipynb){download="lab_descriptives.ipynb"} | [vdem1.parquet](data/vdem1.parquet) |
 | 4 | Çoklu regresyon analizi | [Not](lectures/ols_short.qmd) | [lab_ols_short.ipynb](lab/lab_ols_short.ipynb){download="lab_ols_short.ipynb"} | `wooldridge` paketi (dosya gerekmez) |
