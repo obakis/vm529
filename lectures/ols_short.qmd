@@ -75,37 +75,181 @@ pl.Config.set_tbl_rows(20)
   a price change on quantity demanded.
 - Unfortunately, "holding other factors fixed" is not easy in practice. **The key question in most empirical studies is: Have enough other factors been held fixed to make a case for causality?**
 
-## The simple regression model and first differences
+## The simple regression model
 
 - We try to explain how $y$ changes with $x$. The Simple Linear Regression Model (SRM) is defined as
+
   $$
   y=\beta_0+\beta_1 x+u
   $$
+
   - $y$: dependent variable or explained variable or response variable or regressand
+
   - $x$: independent variable or explanatory variable or control variable or regressor or covariate
+
   - $u$: error term or disturbance that represents all factors other than $x$ that affect $y$.
+
   - $\beta_1$: slope parameter; $\beta_0$: constant term or intercept
 
-- **Ex.** $wage=\beta_0+\beta_1 educ+u$, where $u$ represents experience, ability, family background, quality of education, etc.
-- Let us take first differences of the SRM:
+```{python}
+#| include: false
+import matplotlib.pyplot as plt
+from IPython.display import Markdown
+
+wage1 = woo.data("wage1")
+s = smf.ols("wage ~ educ", data=wage1).fit().params            # SRM
+m = smf.ols("wage ~ educ + exper", data=wage1).fit().params    # MRM
+a1 = s["educ"]                                                 # wage  on educ
+a2 = smf.ols("exper ~ educ", data=wage1).fit().params["educ"]  # exper on educ
+b1 = smf.ols("wage ~ exper", data=wage1).fit().params["exper"] # wage  on exper
+b2 = smf.ols("educ ~ exper", data=wage1).fit().params["exper"] # educ  on exper
+# Markdown(): the numbers also stand inside formulas
+f2 = lambda x: Markdown(f"{x:.2f}")
+f3 = lambda x: Markdown(f"{x:.3f}")
+```
+
+## Comparing two people
+
+- We want to know the effect of education on wage:
+
   $$
-  \Delta wage=\beta_1\Delta educ + \Delta u
+  wage=\beta_0+\beta_1 educ+u
   $$
-- What is $\Delta$? The first thing that comes to mind is the change over time. However, with the typical data we have (cross-sectional data), $\Delta$ refers to the difference between any two individuals.
-- When we compare any two individuals, the difference in $wage$ may come either from differences in $educ$, or from differences in other factors ($u$).
-- In order to have a causal effect of education on wage, we need education levels to differ among selected individuals ($\Delta educ\neq 0$) while *all other characteristics in $u$* are the same ($\Delta u = 0$). This guarantees that the wage difference comes exclusively from education differences.
 
-- Since
-  $u$ represents all factors other than $educ$, "hold other factors fixed" translates as $\Delta u = 0$.
-  Thus, $\Delta wage=\beta_1\Delta educ$ only if $\Delta u = 0$.
-- When $\Delta u=0$, this gives $\beta_1=\Delta wage/\Delta educ$: ceteris paribus is what allows us to recover $\beta_1$ directly from the comparison.
+  $u$ contains all other factors that affect wage: experience, ability, family background, etc.
 
-- In practice, this would require individuals with different levels of education to have the same levels of IQ, experience, family background, etc.
+- **Meaning of $\beta_1$**: how much the wage changes with one more year of education when everything in $u$ stays the same (*ceteris paribus*).
 
-- Unfortunately, that cannot be true in this SRM. We will see in the next weeks that accounting for experience is easy, while we will have a hard time controlling for IQ and family background.
+- How can we find it? Compare two people. Let $\Delta$ be the difference *between these two people* (not a change over time):
 
-- Thus, the major issue is whether the *ceteris paribus* principle is respected. How can we be sure that $\Delta u = 0$ when $educ$
-  changes, while we cannot observe $u$ directly? $\Rightarrow$ randomization (if possible!).
+  $$
+  \Delta wage=\beta_1\Delta educ+\Delta u
+  $$
+
+- Say the first one has one more year of education, $\Delta educ=1$. Then
+
+  $$
+  \Delta wage=\beta_1+\Delta u
+  $$
+
+- We see $\Delta wage$ in the data. We do not know $\beta_1$, and we do not see $\Delta u$: **one equation, two unknowns**.
+
+- If the two people were the same in everything else, we would have $\Delta u=0$ and the wage difference would be $\beta_1$. But two people are never the same in everything else.
+
+- Does a third person help? We get one more equation, but also one more unknown: this person has his or her own $u$.
+
+- So more data alone do not solve the problem. We need an assumption about $u$.
+
+## From two people to averages
+
+- We cannot ask that two people are the same. We can ask for less: that people with different education are the same **on average** in everything else. This is the **zero conditional mean assumption** (ZCMA):
+
+  $$
+  E(u\mid educ)=0
+  $$
+
+- Compare the average wage of two groups, with $x+1$ and with $x$ years of education:
+
+  $$
+  E(wage\mid x+1)-E(wage\mid x)=\beta_1+\underbrace{E(u\mid x+1)-E(u\mid x)}_{=\,0\text{ with ZCMA}}
+  $$
+
+  Again one equation and two unknowns. ZCMA says that the second unknown is zero: we put $\Delta u=0$.
+
+- ZCMA does *not* say that $\Delta u=0$ for each pair of people. For some pairs $\Delta u$ is positive, for others negative. On average they cancel.
+
+## What do we do with $\Delta u$?
+
+- In the `wage1` data we compare all people with each other and take a (weighted) average of the wage differences per year of education:
+
+  | On average, people with | educ | $u$ | wage |
+  |---|---|---|---|
+  | one more year of education | 1 | ? | `{python} f3(a1)` |
+
+  We do not see the difference in $u$. Put the numbers into the model:
+
+  $$
+  `{python} f3(a1)`=\beta_1+\Delta u
+  $$
+
+  One equation, two unknowns.
+
+- With ZCMA **we put $\Delta u=0$**. Only now can we find $\beta_1$: $\hat\beta_1=$ `{python} f3(a1)`. This is what OLS does:
+
+```{python}
+wage1 = woo.data("wage1")
+print(smf.ols("wage ~ educ", data=wage1).fit().params)
+```
+
+- One equation with one unknown is easy. The difficult step is $\Delta u=0$.
+
+- `smf.ols` puts $\Delta u=0$ in every data set. It does not ask us if this is true. We must ask it ourselves.
+
+- What if it is not true? Say people with more education also have more ability. Then a part of the `{python} f3(a1)` dollars comes from ability. But we put $\Delta u=0$, so this part goes to education.
+
+- Experience is also in $u$. Do people with more and with less education have the same experience? We will check this later.
+
+- Do not mix three things:
+
+  - **Meaning**: $\beta_1$ is the effect of one more year of education, other factors fixed. This is what we want to know.
+
+  - **Assumption**: ZCMA, $\Delta u=0$ on average. It allows us to learn $\beta_1$ from the data.
+
+  - **Estimation**: OLS. It puts $\Delta u=0$ and gives a number, $\hat\beta_1$, in every data set. This number is a good estimate of $\beta_1$ only if the assumption is true.
+
+## And $\beta_0$? How high is the line?
+
+- The slope says how *steep* the line is. It does not say how *high* it is: we can move the line up or down and the slope stays the same.
+
+```{python}
+#| echo: false
+#| fig-align: center
+x = np.array([-0.7, 18.7])
+fig, ax = plt.subplots(figsize=(7, 3.4))
+ax.scatter(wage1["educ"], wage1["wage"], s=8, color="0.75")
+ax.plot(x, s["Intercept"] + 2 + a1 * x, "--", color="firebrick", lw=1)
+ax.plot(x, s["Intercept"] + a1 * x, color="darkcyan", lw=2)
+ax.plot(x, s["Intercept"] - 2 + a1 * x, "--", color="firebrick", lw=1)
+ax.plot(wage1["educ"].mean(), wage1["wage"].mean(), "o", color="black", ms=7)
+ax.plot(0, s["Intercept"], "o", mfc="none", mec="black", mew=1.8, ms=8)
+ax.text(0.5, s["Intercept"] - 0.9, r"$\hat\beta_0$")
+ax.text(3, s["Intercept"] + 2.8 + a1 * 3, "too high", color="firebrick", ha="center")
+ax.text(6, s["Intercept"] - 3.6 + a1 * 6, "too low", color="firebrick", ha="center")
+ax.annotate("average person", xy=(wage1["educ"].mean() + 0.1, wage1["wage"].mean() - 0.4),
+            xytext=(wage1["educ"].mean() + 0.6, -0.5), arrowprops=dict(arrowstyle="->"))
+ax.text(0, 13, f"{(wage1['wage'] > 14).sum()} wages above 14 are not shown", color="0.4", fontsize=8)
+ax.set(xlim=(-0.7, 18.7), ylim=(-3.7, 14.5), xlabel="educ", ylabel="wage")
+plt.show()
+```
+
+- Look at the average person. We know the slope, $\hat\beta_1=$ `{python} f3(a1)`:
+
+  $$
+  \underbrace{`{python} f2(wage1["wage"].mean())`}_{\text{average wage}}
+  =\beta_0+`{python} f3(a1)`\times
+  \underbrace{`{python} f3(wage1["educ"].mean())`}_{\text{average educ}}
+  +\underbrace{\;?\;}_{\text{average } u}
+  $$
+
+  Again one equation, two unknowns: $\beta_0$ and the average of $u$.
+
+- Again we need an assumption: $E(u)=0$. **We put the average of $u$ equal to zero**. Then
+
+  $$
+  \hat\beta_0=`{python} f2(wage1["wage"].mean())`-`{python} f2(a1*wage1["educ"].mean())`=`{python} f2(s["Intercept"])`
+  $$
+
+  This is the formula $\hat\beta_0=\bar y-\hat\beta_1\bar x$.
+
+- So the line goes through the average person. If it is higher, people earn on average less than the line says. If it is lower, they earn on average more.
+
+- What does `{python} f2(s["Intercept"])` mean? It is the predicted wage of somebody with no education at all. A negative wage makes no sense, and only `{python} int((wage1["educ"] == 0).sum())` of the `{python} len(wage1)` people have $educ=0$. Here $\hat\beta_0$ only sets the height of the line.
+
+- What if $E(u)=0$ is not true? Say the other factors add 2 dollars to the wage on average. Then these 2 dollars go into $\hat\beta_0$: the line is higher by 2, but the slope does not change. So this assumption is harmless for $\hat\beta_1$.
+
+- The strong assumption is the other one, $\Delta u=0$: the average of $u$ is the same *at every level of education*.
+
+- How can we be sure that $\Delta u=0$ when $educ$ changes, while we do not observe $u$? $\Rightarrow$ randomization (if possible!)
 
 ## Randomization
 
@@ -143,87 +287,164 @@ pl.Config.set_tbl_rows(20)
   when estimating the effect of education on wages, it is easy to hold experience fixed, but
   accounting for unobservable factors such as ability is much more difficult.
 
-## Causality problem through MRM: motivation
+## Why the simple regression is not enough
 
-- As we saw in the case of SRM, the main problem is omitted variables in the
-  error term. SRM requires $E(u \mid educ)=0$: on average, omitted factors
-  in $u$ do not vary systematically with education.
+- Back to education and wage. In the simple regression experience is a part of $u$. ZCMA then needs that people with different education have the same experience *on average*. We can check this:
 
-- When we have more information on characteristics relevant for wage
-  determination---say experience ($Exper$) and a proxy for innate ability
-  ($IQ$)---we can check whether this assumption is plausible. In practice,
-  it almost never is.
+```{python}
+print(
+    pl.from_pandas(wage1)
+    .filter(pl.col("educ").is_in([8, 12, 16]))
+    .group_by("educ").agg(pl.col("exper").mean())
+    .sort("educ")
+)
+```
 
-- What to do? Drop the SRM and use an MRM:
+- It is not true. People who stay at school longer start to work later.
+
+- So when we compare two groups with different education, two things change at the same time: education goes up and experience goes down. The slope `{python} f2(a1)` mixes the two effects.
+
+- Remark: the simple regression does *not* need people with exactly the same experience. It needs that experience and education are not related.
+
+## A shopping example
+
+- You buy apples and bread. You have two receipts. They show what you bought and the total, but *not* the prices:
+
+  |  | apples (kg) | bread | total |
+  |---|---|---|---|
+  | Receipt 1 | 4 | 1 | 14 |
+  | Receipt 2 | 2 | 3 | 12 |
+
+- What is the price of apples? The first receipt alone does not tell us. Apples at 3 and bread at 2 give 14. Apples at 2 and bread at 6 also give 14. One equation, two unknowns.
+
+- With two receipts there is only one answer: apples 3, bread 2.
+
   $$
-  wage=\beta_0+\beta_1 educ + \beta_2 Exper + \beta_3 IQ + u
+  4\times 3+1\times 2=14,\qquad 2\times 3+3\times 2=12
   $$
 
-- The MRM does not require the omitted factors (in $u$) to be identical across individuals; it requires them to be uncorrelated (in mean) with the included regressors. We correct for differences in $Exper$ and $IQ$ when
-  estimating $\beta_1$.
+- We did not find one price first and then the other. We found the two prices **together**: they fit both receipts.
 
-- Even if individuals differ in $Exper$ and $IQ$, the estimate of
-  $\beta_1$ measures the effect of $educ$ on wage *after*
-  controlling for those differences---as if everyone had the same
-  $Exper$ and $IQ$.
+## From the shop to wages
 
-- We do not change the data. Yet the MRM lets us compute the wage difference
-  that would arise *if compared individuals had the same experience and
-  IQ*. This is what *controlling for* (or *holding other factors
-  fixed*) means.
+- Take experience out of $u$ and put it into the model, $wage=\beta_0+\beta_1educ+\beta_2exper+u$. For two people:
+
+  $$
+  \Delta wage=\beta_1\Delta educ+\beta_2\Delta exper+\Delta u
+  $$
+
+  Each comparison of two people is like a receipt:
+
+  | Shop | Wages |
+  |---|---|
+  | total | difference in wage |
+  | quantities of apples and bread | differences in education and experience |
+  | the two prices (unknown) | $\beta_1$ and $\beta_2$ (unknown) |
+  | we forget the bread | simple regression: experience is in $u$ |
+
+- There is one difference. A receipt contains only apples and bread. Wages also contain $u$: ability, family background, etc. So each comparison has one more unknown, $\Delta u$. What do we do with it?
+
+## What do we do with $\Delta u$ this time?
+
+- We need two "receipts". We do not take two people, but two averages from the `wage1` data:
+
+  | On average, people with | educ | exper | $u$ | wage |
+  |---|---|---|---|---|
+  | (A) one more year of education | 1 | `{python} f3(a2)` | ? | `{python} f3(a1)` |
+  | (B) one more year of experience | `{python} f3(b2)` | 1 | ? | `{python} f3(b1)` |
+
+  For example (A): people with one more year of education have `{python} f3(-a2)` years less experience, and their wage is higher by `{python} f3(a1)` dollars. We do not see the difference in $u$.
+
+- Put them into the model:
+
+  $$
+  \begin{aligned}
+  `{python} f3(a1)` &= \beta_1-`{python} f3(-a2)`\,\beta_2+\Delta u_A && \text{(A)}\\
+  `{python} f3(b1)` &= -`{python} f3(-b2)`\,\beta_1+\beta_2+\Delta u_B && \text{(B)}
+  \end{aligned}
+  $$
+
+  Two equations, but **four** unknowns: $\beta_1$, $\beta_2$, $\Delta u_A$, $\Delta u_B$.
+
+- What is $\Delta u_A$? It is the difference in everything else, for example ability, between people with one more year of education and the others.
+
+- Here we use the zero conditional mean assumption:
+
+  $$
+  E(u\mid educ, exper)=0
+  $$
+
+  On average, people with different education and experience are the same in everything else. So **we put $\Delta u_A=0$ and $\Delta u_B=0$**.
+
+- Only now do we have two equations and two unknowns, as with the receipts. The two numbers that fit both are $\hat\beta_1=$ `{python} f3(m["educ"])` and $\hat\beta_2=$ `{python} f3(m["exper"])`. OLS gives the same:
+
+```{python}
+print(smf.ols("wage ~ educ + exper", data=wage1).fit().params)
+```
+
+- Two equations with two unknowns are easy. The difficult step is $\Delta u=0$.
+
+- `smf.ols` puts $\Delta u=0$ in every data set. It does not ask us if this is true. We must ask it ourselves.
+
+- What if it is not true? Say people with more education also have more ability. Then $\Delta u_A>0$: a part of the `{python} f3(a1)` dollars comes from ability. But we put $\Delta u_A=0$, so this part goes to education, and `{python} f3(m["educ"])` is too high.
+
+- The same thing happened in the simple regression. There we also put $\Delta u=0$. But experience was in $u$, and we saw that it is not the same.
+
+## Is "holding experience fixed" also an assumption?
+
+- **Question**: in the simple regression we *assume* that people have the same experience. In the multiple regression we say "*if* they had the same experience". Is this not the same assumption?
+
+- No. Look at receipt 1 again: 4 kilos of apples, 1 bread, total 14.
+
+  - The simple regression makes a **claim**: "There is no bread in the bag." So a kilo of apples costs $14/4=3.5$. The claim is false, and the price is wrong.
+
+  - The multiple regression asks a **question**: "How much would we pay without the bread?" We know that there is bread in the bag, and we know its price, 2. So we can calculate: $14-2=12$, and a kilo of apples costs $12/4=3$.
+
+- A claim can be false. A question cannot be false: we never said that there is no bread.
+
+- The same with wages. Take (A), people with one more year of education:
+
+  $$
+  `{python} f3(a1)` = \beta_1-`{python} f3(-a2)`\,\beta_2+\Delta u_A
+  $$
+
+  - The simple regression **claims**: "Their experience is the same as the others." This is false: they have `{python} f3(-a2)` years less. The result is `{python} f3(a1)`.
+
+  - The multiple regression **asks**: "How much more would they earn with the same experience?" We know that they do not have the same experience. They have `{python} f3(-a2)` years less, and one year is worth `{python} f3(m["exper"])` dollars. This costs them `{python} f3(-a2)` $\times$ `{python} f3(m["exper"])` $=$ `{python} f3(-a2*m["exper"])` dollars. With the same experience the difference would be `{python} f3(a1)` $+$ `{python} f3(-a2*m["exper"])` $=$ `{python} f3(m["educ"])` dollars.
+
+- This is **holding experience fixed**, or **controlling for experience**. It is a calculation. It says nothing about who is in the data.
+
+- So, is there no assumption in the multiple regression? There is one. But it is not about experience, it is about what is still in $u$:
+
+  |  | Simple regression | Multiple regression |
+  |---|---|---|
+  | What is in $u$? | experience, ability, ... | ability, ... |
+  | We put $\Delta u=0$. So we claim: | on average the same experience, the same ability, ... | on average the same ability, ... |
+  | Is this true? | No. We see that experience is different. | We do not know. We do not see ability. |
+
+- We need this assumption to find the "price" of experience, `{python} f3(m["exper"])`. And we suppose that each year of experience has the same price.
+
+- In the multiple regression we assume *less*, not nothing. We control for what we can measure, so that $\Delta u=0$ becomes more plausible for what we cannot measure.
 
 ## Causality problem through MRM: ZCMA
 
-- Unfortunately, not all variables we want to control for are available.
-  Typically $IQ$ is missing. To simplify, assume $u$ is mainly ability.
-  Then we estimate
+- Unfortunately, not all variables we want to control for are available. Typically \(IQ\) (ability) is missing. It stays in \(u\):
+
   $$
   wage = \beta_0+\beta_1 educ + \beta_2 Exper + u
   $$
-  which will bias the parameter estimates.
 
-- We need two hypotheses to estimate the $\beta$'s:
-  - $E(u)=0$: the average value of $u$ is zero in the population.
-  - $E(u \mid x_1,x_2,...)=E(u)$: the average value of $u$ does not
-    depend on the values of the $x$'s.
+- ZCMA implies \(E(u\mid educ, Exper)=0\): the *average* ability level is the same at all education and experience levels (not that every individual has the same ability). For example,
 
-- Combining these gives the *zero conditional mean assumption* (ZCMA):
-  $$
-  E(u \mid x_1,x_2,\dots)=0.
-  $$
-
-- How to interpret these hypotheses? Consider again
-  $$
-  wage = \beta_0+\beta_1 educ + \beta_2 Exper + u.
-  $$
-  ZCMA implies $E(u\mid educ, Exper)=0$: the *average* ability level is
-  the same at all education and experience levels (not that every individual has
-  the same ability). Then
-  $$
-  \beta_1 = E(wage\mid educ=x+1, Exper=y) - E(wage\mid educ=x, Exper=y),
-  $$
-  the return to education **for individuals with the same experience level
-  $y$**. Since this corrects for differences in experience, it increases the
-  chances that ZCMA holds.
-
-- The ZCMA hypothesis $E(u\mid x)=E(u)$ implies, for example,
   $$
   E(IQ \mid educ=5, Exper=10) = E(IQ \mid educ=15, Exper=10) = E(IQ).
   $$
-  Average ability is the same at all combinations of education and experience levels.
 
-- If ability is correlated with education, experience, or any other regressor, we cannot, *in general*,
-  get unbiased estimates of all parameters. And since ability is unobserved, we
-  can never know for sure whether it is balanced across education--experience combinations.
+- If ability is correlated with education, experience, or any other regressor, we cannot, *in general*, get unbiased estimates of all parameters. And since ability is unobserved, we can never know for sure whether it is balanced across education--experience combinations.
 
-- In the fertilizer example, fertilizer levels are chosen independently of
-  other factors (especially land quality), so $E(u\mid x)=0$ holds by
-  construction. This is the power of *randomization*.
+- In the fertilizer example, fertilizer levels are chosen independently of other factors (especially land quality), so \(E(u\mid x)=0\) holds by construction. This is the power of *randomization*.
 
-- Since randomization is rarely possible in the social sciences, we need
-  other strategies. Panel data methods and difference-in-differences are two
-  options: both use within-unit variation over time to difference out
-  time-invariant omitted factors like ability.
+- Since randomization is rarely possible in the social sciences, we need other strategies. Panel data methods and difference-in-differences are two options: both use within-unit variation over time to difference out time-invariant omitted factors like ability.
 
 # Multiple regression: mechanics and bias
 
@@ -456,7 +677,7 @@ print(b["Intercept"] + b["female"])
   \delta_0 = E(wage \mid female=1) - E(wage \mid female=0)
   $$
   so that the difference in hourly wages ($\delta_0$) is only due to gender itself.
-  All other characteristics are assumed to be the same for both genders.
+  All other characteristics are assumed to be the same on average for both genders.
 
 - In reality, we doubt that the zero conditional mean assumption holds.
   There are various factors that differ between women and men. Think about average education, experience, job quality, etc. All these factors are likely to affect wages.

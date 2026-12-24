@@ -342,7 +342,7 @@ print(APE_pirat)
   $$
   So a one percentage point increase in P/I ratio is associated with an average increase in denial probability of about 0.52 percentage points.
 - This masks heterogeneity: marginal effect is largest near $p \approx 0.5$, smaller at extremes. APE summarizes into one sample-wide measure.
-- **Compare with LPM:** LPM gave $\approx 0.60$ pp per one pp increase. Logit APE is slightly smaller (0.52), reflecting the logistic bound. Both agree on direction and magnitude.
+- **Compare with LPM:** With the same regressors (including `black`) LPM gives $\approx$ `{python} f"{lpm2.params['pirat']:.2f}"` pp per one pp increase. Logit APE is slightly smaller (0.52), reflecting the logistic bound. Both agree on direction and magnitude.
 
 ## LPM vs Logit vs Probit: MROZ Comparison
 
@@ -360,7 +360,7 @@ print(logi.get_margeff(at="overall").summary_frame().loc[["educ", "kidslt6"]].il
 ```
 
 - Raw coefficients differ wildly across models (different scales!)
-- **APEs are nearly identical:** Educ $\approx +3.9$ pp, Kidslt6 $\approx -24$ to $-25$ pp
+- **APEs are nearly identical:** Educ $\approx +3.9$ pp, Kidslt6 $\approx -26$ pp
 - **Takeaway:** LPM often approximates nonlinear APEs well in the middle of the data. Discrepancies appear near boundaries.
 
 ## Quick Reference Table (Binary Outcomes)
