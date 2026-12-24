@@ -8,7 +8,7 @@
 
 <meta name="author" content="Ozan Bakış">
 
-<title>Dynamic Documents and Data Loading – VM529</title>
+<title>Data Input–Output and Dynamic Documents – VM529</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -117,6 +117,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
 
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -159,7 +188,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/data_loading.html">Ders notları</a></li><li class="breadcrumb-item"><a href="../lectures/data_loading.html">1 · Jupyter ile dinamik doküman oluşturma; veri yükleme</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/io.html">Ders notları</a></li><li class="breadcrumb-item"><a href="../lectures/io.html">1 · Jupyter ile dinamik doküman oluşturma; veri yükleme</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
     </div>
@@ -179,7 +208,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../lectures/data_loading.html" class="sidebar-item-text sidebar-link active">
+  <a href="../lectures/io.html" class="sidebar-item-text sidebar-link active">
  <span class="menu-text">1 · Jupyter ile dinamik doküman oluşturma; veri yükleme</span></a>
   </div>
 </li>
@@ -245,49 +274,60 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul>
   <li><a href="#dynamic-documents" id="toc-dynamic-documents" class="nav-link active" data-scroll-target="#dynamic-documents"><span class="header-section-number">1</span> Dynamic documents</a>
   <ul class="collapse">
-  <li><a href="#notebooks-and-quarto-documents" id="toc-notebooks-and-quarto-documents" class="nav-link" data-scroll-target="#notebooks-and-quarto-documents"><span class="header-section-number">1.1</span> Notebooks and Quarto documents</a></li>
-  <li><a href="#numbers-in-the-text" id="toc-numbers-in-the-text" class="nav-link" data-scroll-target="#numbers-in-the-text"><span class="header-section-number">1.2</span> Numbers in the text</a></li>
+  <li><a href="#notebooks-and-documents" id="toc-notebooks-and-documents" class="nav-link" data-scroll-target="#notebooks-and-documents"><span class="header-section-number">1.1</span> Notebooks and documents</a></li>
+  <li><a href="#rendering-a-document" id="toc-rendering-a-document" class="nav-link" data-scroll-target="#rendering-a-document"><span class="header-section-number">1.2</span> Rendering a document</a></li>
+  <li><a href="#chunk-options-what-the-reader-sees" id="toc-chunk-options-what-the-reader-sees" class="nav-link" data-scroll-target="#chunk-options-what-the-reader-sees"><span class="header-section-number">1.3</span> Chunk options: what the reader sees</a></li>
+  <li><a href="#numbers-in-the-text" id="toc-numbers-in-the-text" class="nav-link" data-scroll-target="#numbers-in-the-text"><span class="header-section-number">1.4</span> Numbers in the text</a></li>
   </ul></li>
-  <li><a href="#where-data-come-from" id="toc-where-data-come-from" class="nav-link" data-scroll-target="#where-data-come-from"><span class="header-section-number">2</span> Where data come from</a>
+  <li><a href="#paths" id="toc-paths" class="nav-link" data-scroll-target="#paths"><span class="header-section-number">2</span> Paths</a>
   <ul class="collapse">
-  <li><a href="#sources-and-formats" id="toc-sources-and-formats" class="nav-link" data-scroll-target="#sources-and-formats"><span class="header-section-number">2.1</span> Sources and formats</a></li>
-  <li><a href="#paths-and-the-working-directory" id="toc-paths-and-the-working-directory" class="nav-link" data-scroll-target="#paths-and-the-working-directory"><span class="header-section-number">2.2</span> Paths and the working directory</a></li>
+  <li><a href="#use-relative-paths" id="toc-use-relative-paths" class="nav-link" data-scroll-target="#use-relative-paths"><span class="header-section-number">2.1</span> Use relative paths</a></li>
+  <li><a href="#your-own-project-folder" id="toc-your-own-project-folder" class="nav-link" data-scroll-target="#your-own-project-folder"><span class="header-section-number">2.2</span> Your own project folder</a></li>
   </ul></li>
-  <li><a href="#csv-files" id="toc-csv-files" class="nav-link" data-scroll-target="#csv-files"><span class="header-section-number">3</span> CSV files</a>
+  <li><a href="#where-data-come-from" id="toc-where-data-come-from" class="nav-link" data-scroll-target="#where-data-come-from"><span class="header-section-number">3</span> Where data come from</a>
   <ul class="collapse">
-  <li><a href="#reading-a-csv-file" id="toc-reading-a-csv-file" class="nav-link" data-scroll-target="#reading-a-csv-file"><span class="header-section-number">3.1</span> Reading a CSV file</a></li>
-  <li><a href="#missing-values-written-as-text" id="toc-missing-values-written-as-text" class="nav-link" data-scroll-target="#missing-values-written-as-text"><span class="header-section-number">3.2</span> Missing values written as text</a></li>
-  <li><a href="#separator-and-decimal-comma" id="toc-separator-and-decimal-comma" class="nav-link" data-scroll-target="#separator-and-decimal-comma"><span class="header-section-number">3.3</span> Separator and decimal comma</a></li>
-  <li><a href="#other-useful-arguments" id="toc-other-useful-arguments" class="nav-link" data-scroll-target="#other-useful-arguments"><span class="header-section-number">3.4</span> Other useful arguments</a></li>
+  <li><a href="#sources-and-formats" id="toc-sources-and-formats" class="nav-link" data-scroll-target="#sources-and-formats"><span class="header-section-number">3.1</span> Sources and formats</a></li>
   </ul></li>
-  <li><a href="#excel-files" id="toc-excel-files" class="nav-link" data-scroll-target="#excel-files"><span class="header-section-number">4</span> Excel files</a>
+  <li><a href="#csv-files" id="toc-csv-files" class="nav-link" data-scroll-target="#csv-files"><span class="header-section-number">4</span> CSV files</a>
   <ul class="collapse">
-  <li><a href="#a-clean-excel-file" id="toc-a-clean-excel-file" class="nav-link" data-scroll-target="#a-clean-excel-file"><span class="header-section-number">4.1</span> A clean Excel file</a></li>
-  <li><a href="#dates-and-column-names" id="toc-dates-and-column-names" class="nav-link" data-scroll-target="#dates-and-column-names"><span class="header-section-number">4.2</span> Dates and column names</a></li>
-  <li><a href="#a-real-table-from-a-statistical-office" id="toc-a-real-table-from-a-statistical-office" class="nav-link" data-scroll-target="#a-real-table-from-a-statistical-office"><span class="header-section-number">4.3</span> A real table from a statistical office</a></li>
-  <li><a href="#cleaning-the-table-step-by-step" id="toc-cleaning-the-table-step-by-step" class="nav-link" data-scroll-target="#cleaning-the-table-step-by-step"><span class="header-section-number">4.4</span> Cleaning the table, step by step</a></li>
-  <li><a href="#check-against-the-published-totals" id="toc-check-against-the-published-totals" class="nav-link" data-scroll-target="#check-against-the-published-totals"><span class="header-section-number">4.5</span> Check against the published totals</a></li>
+  <li><a href="#reading-a-csv-file" id="toc-reading-a-csv-file" class="nav-link" data-scroll-target="#reading-a-csv-file"><span class="header-section-number">4.1</span> Reading a CSV file</a></li>
+  <li><a href="#these-notes-are-a-dynamic-document" id="toc-these-notes-are-a-dynamic-document" class="nav-link" data-scroll-target="#these-notes-are-a-dynamic-document"><span class="header-section-number">4.2</span> These notes are a dynamic document</a></li>
+  <li><a href="#missing-values-written-as-text" id="toc-missing-values-written-as-text" class="nav-link" data-scroll-target="#missing-values-written-as-text"><span class="header-section-number">4.3</span> Missing values written as text</a></li>
+  <li><a href="#separator-and-decimal-comma" id="toc-separator-and-decimal-comma" class="nav-link" data-scroll-target="#separator-and-decimal-comma"><span class="header-section-number">4.4</span> Separator and decimal comma</a></li>
+  <li><a href="#other-useful-arguments" id="toc-other-useful-arguments" class="nav-link" data-scroll-target="#other-useful-arguments"><span class="header-section-number">4.5</span> Other useful arguments</a></li>
   </ul></li>
-  <li><a href="#other-sources" id="toc-other-sources" class="nav-link" data-scroll-target="#other-sources"><span class="header-section-number">5</span> Other sources</a>
+  <li><a href="#excel-files" id="toc-excel-files" class="nav-link" data-scroll-target="#excel-files"><span class="header-section-number">5</span> Excel files</a>
   <ul class="collapse">
-  <li><a href="#parquet-files" id="toc-parquet-files" class="nav-link" data-scroll-target="#parquet-files"><span class="header-section-number">5.1</span> Parquet files</a></li>
-  <li><a href="#data-from-a-python-package" id="toc-data-from-a-python-package" class="nav-link" data-scroll-target="#data-from-a-python-package"><span class="header-section-number">5.2</span> Data from a Python package</a></li>
-  <li><a href="#files-on-the-web" id="toc-files-on-the-web" class="nav-link" data-scroll-target="#files-on-the-web"><span class="header-section-number">5.3</span> Files on the web</a></li>
+  <li><a href="#a-clean-excel-file" id="toc-a-clean-excel-file" class="nav-link" data-scroll-target="#a-clean-excel-file"><span class="header-section-number">5.1</span> A clean Excel file</a></li>
+  <li><a href="#dates-and-column-names" id="toc-dates-and-column-names" class="nav-link" data-scroll-target="#dates-and-column-names"><span class="header-section-number">5.2</span> Dates and column names</a></li>
+  <li><a href="#a-real-table-from-a-statistical-office" id="toc-a-real-table-from-a-statistical-office" class="nav-link" data-scroll-target="#a-real-table-from-a-statistical-office"><span class="header-section-number">5.3</span> A real table from a statistical office</a></li>
+  <li><a href="#what-is-wrong-with-this-table" id="toc-what-is-wrong-with-this-table" class="nav-link" data-scroll-target="#what-is-wrong-with-this-table"><span class="header-section-number">5.4</span> What is wrong with this table</a></li>
+  <li><a href="#cleaning-the-table-step-by-step" id="toc-cleaning-the-table-step-by-step" class="nav-link" data-scroll-target="#cleaning-the-table-step-by-step"><span class="header-section-number">5.5</span> Cleaning the table, step by step</a></li>
+  <li><a href="#check-against-the-published-totals" id="toc-check-against-the-published-totals" class="nav-link" data-scroll-target="#check-against-the-published-totals"><span class="header-section-number">5.6</span> Check against the published totals</a></li>
   </ul></li>
-  <li><a href="#after-loading-a-checklist" id="toc-after-loading-a-checklist" class="nav-link" data-scroll-target="#after-loading-a-checklist"><span class="header-section-number">6</span> After loading: a checklist</a>
+  <li><a href="#other-sources-and-formats" id="toc-other-sources-and-formats" class="nav-link" data-scroll-target="#other-sources-and-formats"><span class="header-section-number">6</span> Other sources and formats</a>
   <ul class="collapse">
-  <li><a href="#look-before-you-analyze" id="toc-look-before-you-analyze" class="nav-link" data-scroll-target="#look-before-you-analyze"><span class="header-section-number">6.1</span> Look before you analyze</a></li>
-  <li><a href="#saving-data" id="toc-saving-data" class="nav-link" data-scroll-target="#saving-data"><span class="header-section-number">6.2</span> Saving data</a></li>
+  <li><a href="#parquet-files" id="toc-parquet-files" class="nav-link" data-scroll-target="#parquet-files"><span class="header-section-number">6.1</span> Parquet files</a></li>
+  <li><a href="#data-from-a-python-package" id="toc-data-from-a-python-package" class="nav-link" data-scroll-target="#data-from-a-python-package"><span class="header-section-number">6.2</span> Data from a Python package</a></li>
+  <li><a href="#files-on-the-web" id="toc-files-on-the-web" class="nav-link" data-scroll-target="#files-on-the-web"><span class="header-section-number">6.3</span> Files on the web</a></li>
   </ul></li>
+  <li><a href="#after-loading" id="toc-after-loading" class="nav-link" data-scroll-target="#after-loading"><span class="header-section-number">7</span> After loading</a>
+  <ul class="collapse">
+  <li><a href="#look-before-you-analyze" id="toc-look-before-you-analyze" class="nav-link" data-scroll-target="#look-before-you-analyze"><span class="header-section-number">7.1</span> Look before you analyze</a></li>
+  <li><a href="#questions-to-answer-every-time" id="toc-questions-to-answer-every-time" class="nav-link" data-scroll-target="#questions-to-answer-every-time"><span class="header-section-number">7.2</span> Questions to answer every time</a></li>
+  <li><a href="#saving-your-work" id="toc-saving-your-work" class="nav-link" data-scroll-target="#saving-your-work"><span class="header-section-number">7.3</span> Saving your work</a></li>
+  <li><a href="#a-round-trip-is-not-free" id="toc-a-round-trip-is-not-free" class="nav-link" data-scroll-target="#a-round-trip-is-not-free"><span class="header-section-number">7.4</span> A round trip is not free</a></li>
+  </ul></li>
+  <li><a href="#lab" id="toc-lab" class="nav-link" data-scroll-target="#lab"><span class="header-section-number">8</span> Lab</a></li>
   </ul>
 </nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/data_loading.html">Ders notları</a></li><li class="breadcrumb-item"><a href="../lectures/data_loading.html">1 · Jupyter ile dinamik doküman oluşturma; veri yükleme</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/io.html">Ders notları</a></li><li class="breadcrumb-item"><a href="../lectures/io.html">1 · Jupyter ile dinamik doküman oluşturma; veri yükleme</a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title">Dynamic Documents and Data Loading</h1>
+<h1 class="title">Data Input–Output and Dynamic Documents</h1>
 </div>
 
 
@@ -310,50 +350,107 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<div id="cell-setup" class="cell" data-execution_count="1">
+<div id="setup" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> tempfile</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> polars <span class="im">as</span> pl</span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> wooldridge <span class="im">as</span> woo</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>pl.Config.set_tbl_rows(<span class="dv">20</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="setup" class="cell-output cell-output-display" data-execution_count="1">
-<pre><code>polars.config.Config</code></pre>
-</div>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>pl.Config.set_tbl_rows(<span class="dv">20</span>)<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <section id="dynamic-documents" class="level1" data-number="1">
 <h1 data-number="1"><span class="header-section-number">1</span> Dynamic documents</h1>
-<section id="notebooks-and-quarto-documents" class="level2" data-number="1.1">
-<h2 data-number="1.1" class="anchored" data-anchor-id="notebooks-and-quarto-documents"><span class="header-section-number">1.1</span> Notebooks and Quarto documents</h2>
+<section id="notebooks-and-documents" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="notebooks-and-documents"><span class="header-section-number">1.1</span> Notebooks and documents</h2>
 <ul>
-<li>A <strong>dynamic document</strong> contains the code, its output and the text that interprets it. When the data change, you re-run the document and every number, table and figure is updated.</li>
-<li>Two formats in this course:
+<li>Two formats, two purposes:
 <ul>
-<li>Jupyter notebook (<code>.ipynb</code>): cells, run interactively; labs and exploration.</li>
-<li>Quarto document (<code>.qmd</code>): plain text with code chunks; reports, these notes.</li>
+<li>Jupyter notebook (<code>.ipynb</code>): cells, run interactively. Labs, exploration.</li>
+<li>Quarto document (<code>.qmd</code>): plain text with code chunks. Reports, notes.</li>
 </ul></li>
-<li>Both are turned into HTML, PDF or Word with Quarto:</li>
+<li>A <strong>dynamic document</strong> contains the code, its output and the text that interprets it. When the data change, you re-run the document and every number, table and figure is updated.</li>
+<li>A document is <strong>rendered</strong>: code, output and text are produced together.</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run quarto render report.qmd <span class="at">--to</span> pdf</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run quarto render lab_data_loading.ipynb <span class="at">--to</span> html</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="rendering-a-document" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="rendering-a-document"><span class="header-section-number">1.2</span> Rendering a document</h2>
 <ul>
-<li>Before rendering a notebook: <strong>Restart Kernel and Run All Cells</strong>. A notebook whose cells were run out of order may show results that the code no longer produces.</li>
+<li>Quarto turns a <code>.qmd</code> or an <code>.ipynb</code> into HTML, PDF or Word:</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run quarto render report.qmd <span class="at">--to</span> pdf</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run quarto render lab_io.ipynb <span class="at">--to</span> html</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>Rendering a <code>.qmd</code> runs all chunks from the top, in a new Python session.</strong> Objects you created in the console do not exist.</li>
+<li>Rendering a notebook uses the outputs saved in it. Before rendering: <strong>Restart Kernel and Run All Cells</strong>. A notebook whose cells were run out of order may show results that the code no longer produces.</li>
+<li>So: restart, run all and render before you hand in. A document that does not run from the top is not a reproducible analysis.</li>
 <li>Setup and first steps: <code>notes_setup.txt</code>, <code>notes_workflow.txt</code> and the test files on the course page.</li>
 </ul>
 </section>
-<section id="numbers-in-the-text" class="level2" data-number="1.2">
-<h2 data-number="1.2" class="anchored" data-anchor-id="numbers-in-the-text"><span class="header-section-number">1.2</span> Numbers in the text</h2>
+<section id="chunk-options-what-the-reader-sees" class="level2" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="chunk-options-what-the-reader-sees"><span class="header-section-number">1.3</span> Chunk options: what the reader sees</h2>
 <ul>
-<li>In a Quarto document a number in the text can come from the code: write <code>`{python} df.height`</code> instead of typing the number.</li>
-<li>Example: the CSV file used below has 37 rows. If the file changes, the sentence changes with it.</li>
+<li>Each chunk of a <code>.qmd</code> carries its own options, written as <code>#|</code> lines at its top:</li>
+</ul>
+<pre><code>#| echo: true      show the code
+#| eval: false     do not run it
+#| warning: false  hide warnings</code></pre>
+<ul>
+<li><code>echo</code> controls visibility, <code>eval</code> controls execution. They are independent: you can show code you do not run, and run code you do not show.</li>
+<li>For a report: the code that produces a table, a figure or a regression belongs next to it, visible. Long data-preparation code belongs in an appendix, still visible.</li>
+<li>Hidden code in a submitted report is not a reproducible report.</li>
+</ul>
+</section>
+<section id="numbers-in-the-text" class="level2" data-number="1.4">
+<h2 data-number="1.4" class="anchored" data-anchor-id="numbers-in-the-text"><span class="header-section-number">1.4</span> Numbers in the text</h2>
+<ul>
+<li>A number in a sentence can come from the code instead of your keyboard.</li>
+<li>In a Quarto document: <code>`{python} gdp.height`</code></li>
+<li>If the file changes, the sentence changes with it. A typed number does not.</li>
+<li>This is the whole point of a dynamic document: no number in the text is ever copied by hand.</li>
+<li>A live example follows once we have read a file.</li>
 </ul>
 </section>
 </section>
-<section id="where-data-come-from" class="level1" data-number="2">
-<h1 data-number="2"><span class="header-section-number">2</span> Where data come from</h1>
-<section id="sources-and-formats" class="level2" data-number="2.1">
-<h2 data-number="2.1" class="anchored" data-anchor-id="sources-and-formats"><span class="header-section-number">2.1</span> Sources and formats</h2>
+<section id="paths" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Paths</h1>
+<section id="use-relative-paths" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="use-relative-paths"><span class="header-section-number">2.1</span> Use relative paths</h2>
+<ul>
+<li>Python looks for a file relative to the <strong>working directory</strong>:</li>
+</ul>
+<div id="16888886" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(os.getcwd())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>In these notes the data are one folder up: <code>"../data/&lt;file&gt;"</code>.</li>
+<li>In the labs the data are in a <code>data</code> folder next to the notebook: <code>"data/&lt;file&gt;"</code>.</li>
+<li>When you <strong>render</strong> a document, the working directory is the folder of that document.</li>
+<li>Never <code>"C:/Users/...."</code>: it works on one computer only, and breaks on every other one (and on Colab) — including your own, after you move the folder.</li>
+</ul>
+</section>
+<section id="your-own-project-folder" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="your-own-project-folder"><span class="header-section-number">2.2</span> Your own project folder</h2>
+<ul>
+<li>For your report, keep the data in a <code>data</code> folder next to the document:</li>
+</ul>
+<pre><code>my_project/
+    report.qmd
+    data/
+        raw_file.xlsx
+        raw_file.csv</code></pre>
+<ul>
+<li>The path in your code is then <code>"data/raw_file.xlsx"</code>.</li>
+<li>Open <code>my_project</code> in Positron (File <span class="math inline">\(\rightarrow\)</span> Open Folder): the console starts there.</li>
+<li><code>report.qmd</code> sits at the root of the folder you opened, so the console and the render see the same directory. Put the report in a subfolder and they no longer do: the console stays at the folder root, the render goes to the subfolder.</li>
+<li>A project that runs on another machine without edits is the practical definition of reproducible.</li>
+</ul>
+</section>
+</section>
+<section id="where-data-come-from" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Where data come from</h1>
+<section id="sources-and-formats" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="sources-and-formats"><span class="header-section-number">3.1</span> Sources and formats</h2>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -369,17 +466,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </thead>
 <tbody>
 <tr class="odd">
-<td>Text files from statistical offices, colleagues</td>
+<td>Text files, colleagues</td>
 <td>CSV</td>
 <td><code>pl.read_csv()</code></td>
 </tr>
 <tr class="even">
-<td>Tables from TURKSTAT, CBRT, ministries</td>
+<td>TURKSTAT, CBRT, ministries</td>
 <td>Excel (<code>.xlsx</code>)</td>
 <td><code>pl.read_excel()</code></td>
 </tr>
 <tr class="odd">
-<td>Large data sets</td>
+<td>Large data sets, your own saved data</td>
 <td>Parquet</td>
 <td><code>pl.read_parquet()</code>, <code>pl.scan_parquet()</code></td>
 </tr>
@@ -391,49 +488,33 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td>Files on the web</td>
 <td>CSV/Excel at a URL</td>
-<td>the same functions with a URL</td>
+<td>same functions</td>
 </tr>
 <tr class="even">
 <td>Institutions’ APIs</td>
-<td>JSON via a Python package</td>
+<td>JSON via a package</td>
 <td>(later)</td>
 </tr>
 </tbody>
 </table>
 <ul>
 <li>Whatever the source, the result is a polars <strong>DataFrame</strong>: rows are observations, columns are variables, every column has one type.</li>
-</ul>
-</section>
-<section id="paths-and-the-working-directory" class="level2" data-number="2.2">
-<h2 data-number="2.2" class="anchored" data-anchor-id="paths-and-the-working-directory"><span class="header-section-number">2.2</span> Paths and the working directory</h2>
-<ul>
-<li>Python looks for a file relative to the <strong>working directory</strong>:</li>
-</ul>
-<div id="115e3b31" class="cell" data-execution_count="2">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(os.getcwd())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>C:\Users\Ozan Bakis\OneDrive - GALATASARAY UNIVERSITESI\teaching\GSU\vm529\lectures</code></pre>
-</div>
-</div>
-<ul>
-<li>In these notes the data are one folder up: <code>"../data/&lt;file&gt;"</code>.</li>
-<li>In the labs the data are in a <code>data</code> folder next to the notebook: <code>"data/&lt;file&gt;"</code>.</li>
-<li>Use relative paths, not <code>C:\Users\...</code>: the code then runs on every computer (and on Colab) without changes.</li>
+<li>Loading is not finished when the file is read. It is finished when the types, the units and the missing values are what you think they are.</li>
 </ul>
 </section>
 </section>
-<section id="csv-files" class="level1" data-number="3">
-<h1 data-number="3"><span class="header-section-number">3</span> CSV files</h1>
-<section id="reading-a-csv-file" class="level2" data-number="3.1">
-<h2 data-number="3.1" class="anchored" data-anchor-id="reading-a-csv-file"><span class="header-section-number">3.1</span> Reading a CSV file</h2>
-<div id="61a9501f" class="cell" data-execution_count="3">
+<section id="csv-files" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> CSV files</h1>
+<section id="reading-a-csv-file" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="reading-a-csv-file"><span class="header-section-number">4.1</span> Reading a CSV file</h2>
+<div id="2f01b011" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>gdp <span class="op">=</span> pl.read_csv(<span class="st">"../data/tur_gdp-un-inf.csv"</span>)</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(gdp.shape)</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>gdp.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>(37, 10)</code></pre>
 </div>
-<div class="cell-output cell-output-display" data-execution_count="3">
+<div class="cell-output cell-output-display" data-execution_count="2">
 <div><style>
 .dataframe > thead > tr,
 .dataframe > tbody > tr {
@@ -538,9 +619,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ul>
 <li>Check the types in the header row: <code>gdp_gr_1</code>, <code>d_un</code>, … are read as <code>str</code>, not as numbers. Why?</li>
 </ul>
-<div id="3e455eff" class="cell" data-execution_count="4">
+<div id="00a68928" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>gdp.select(<span class="st">"year"</span>, <span class="st">"gdp_gr_1"</span>, <span class="st">"d_un"</span>).head(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="4">
+<div class="cell-output cell-output-display" data-execution_count="3">
 <div><style>
 .dataframe > thead > tr,
 .dataframe > tbody > tr {
@@ -584,16 +665,25 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </section>
-<section id="missing-values-written-as-text" class="level2" data-number="3.2">
-<h2 data-number="3.2" class="anchored" data-anchor-id="missing-values-written-as-text"><span class="header-section-number">3.2</span> Missing values written as text</h2>
+<section id="these-notes-are-a-dynamic-document" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="these-notes-are-a-dynamic-document"><span class="header-section-number">4.2</span> These notes are a dynamic document</h2>
 <ul>
-<li>The file writes missing values as <code>NA</code>. polars reads <code>NA</code> as text, so the whole column becomes text.</li>
+<li>The file read above has 37 rows and 10 columns.</li>
+<li>Nobody typed those two numbers. In the source they are <code>`{python} gdp.height`</code> and <code>`{python} gdp.width`</code>.</li>
+<li>Replace the data file, re-render, and this sentence is still true.</li>
+<li>The same sentence with a hand-typed number would now be false — and nothing would warn you.</li>
+</ul>
+</section>
+<section id="missing-values-written-as-text" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="missing-values-written-as-text"><span class="header-section-number">4.3</span> Missing values written as text</h2>
+<ul>
+<li>This file writes missing values as <code>NA</code>. polars reads <code>NA</code> as text, so the whole column becomes text.</li>
 <li>Tell polars which strings mean “missing”:</li>
 </ul>
-<div id="f1655e29" class="cell" data-execution_count="5">
+<div id="59fc83d2" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>gdp <span class="op">=</span> pl.read_csv(<span class="st">"../data/tur_gdp-un-inf.csv"</span>, null_values<span class="op">=</span><span class="st">"NA"</span>)</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>gdp.schema</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="5">
+<div class="cell-output cell-output-display" data-execution_count="4">
 <pre><code>Schema([('year', Int64),
         ('gdp_gr', Float64),
         ('gdp_gr_1', Float64),
@@ -607,26 +697,28 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <ul>
-<li>Always look at the schema after loading. A number column read as <code>str</code> is a common loading error.</li>
+<li>A file that marks missing values differently (<code>"-"</code>, <code>".."</code>) needs those strings in <code>null_values=</code>.</li>
+<li>Always look at the schema after loading. A number column read as <code>str</code> is the most common loading error.</li>
 </ul>
 </section>
-<section id="separator-and-decimal-comma" class="level2" data-number="3.3">
-<h2 data-number="3.3" class="anchored" data-anchor-id="separator-and-decimal-comma"><span class="header-section-number">3.3</span> Separator and decimal comma</h2>
+<section id="separator-and-decimal-comma" class="level2" data-number="4.4">
+<h2 data-number="4.4" class="anchored" data-anchor-id="separator-and-decimal-comma"><span class="header-section-number">4.4</span> Separator and decimal comma</h2>
 <ul>
-<li>Files written with Turkish (or French, German) settings often use <code>;</code> as separator and <code>,</code> as decimal mark: <code>4,85</code> instead of <code>4.85</code>.</li>
-<li>We write such a file from our data and read it back:</li>
+<li>Files written with Turkish (or French, German) settings often use <code>;</code> as separator and <code>,</code> as decimal mark: <code>4,85</code> not <code>4.85</code>.</li>
+<li>We write such a file from our own data and read it back:</li>
 </ul>
-<div id="0b51cb0e" class="cell" data-execution_count="6">
+<div id="cf6ef9db" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>tmp <span class="op">=</span> tempfile.mkdtemp()</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>path_tr <span class="op">=</span> os.path.join(tmp, <span class="st">"gdp_tr.csv"</span>)</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>gdp.write_csv(path_tr, separator<span class="op">=</span><span class="st">";"</span>, decimal_comma<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">open</span>(path_tr, encoding<span class="op">=</span><span class="st">"utf-8"</span>).read()[:<span class="dv">120</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">"</span>.join(<span class="bu">open</span>(path_tr, encoding<span class="op">=</span><span class="st">"utf-8"</span>).read().splitlines()[:<span class="dv">3</span>]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>year;gdp_gr;gdp_gr_1;gdp_gr_2;un;d_un;inf;d_inf;cpi94;ngdp
-1981;4,85660976381442;;;7,1;;34,0;;0,335082167962886;10,87655</code></pre>
+1981;4,85660976381442;;;7,1;;34,0;;0,335082167962886;10,8765597834661
+1982;3,56335582883138;4,85660976381442;;7,0;-0,0999999999999996;28,4;-5,59999999999999;0,430245503664345;14,44355160342</code></pre>
 </div>
 </div>
-<div id="a2fd90d4" class="cell" data-execution_count="7">
+<div id="dab7a6f6" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>gdp_tr <span class="op">=</span> pl.read_csv(path_tr, separator<span class="op">=</span><span class="st">";"</span>, decimal_comma<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(gdp_tr.equals(gdp))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -634,11 +726,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <ul>
-<li>Read with the default settings (<code>pl.read_csv(path_tr)</code>), the same file stops with an error (“found more fields than defined”): the sign of a wrong separator or decimal mark.</li>
+<li>Read with the default settings, <code>pl.read_csv(path_tr)</code>, the same file stops with an error (“found more fields than defined”): the sign of a wrong separator or decimal mark.</li>
 </ul>
 </section>
-<section id="other-useful-arguments" class="level2" data-number="3.4">
-<h2 data-number="3.4" class="anchored" data-anchor-id="other-useful-arguments"><span class="header-section-number">3.4</span> Other useful arguments</h2>
+<section id="other-useful-arguments" class="level2" data-number="4.5">
+<h2 data-number="4.5" class="anchored" data-anchor-id="other-useful-arguments"><span class="header-section-number">4.5</span> Other useful arguments</h2>
 <ul>
 <li><code>skip_rows=</code>: skip title lines above the header.</li>
 <li><code>columns=[...]</code>: read only some columns.</li>
@@ -648,18 +740,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
 </section>
 </section>
-<section id="excel-files" class="level1" data-number="4">
-<h1 data-number="4"><span class="header-section-number">4</span> Excel files</h1>
-<section id="a-clean-excel-file" class="level2" data-number="4.1">
-<h2 data-number="4.1" class="anchored" data-anchor-id="a-clean-excel-file"><span class="header-section-number">4.1</span> A clean Excel file</h2>
-<div id="d9c521e8" class="cell" data-execution_count="8">
+<section id="excel-files" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> Excel files</h1>
+<section id="a-clean-excel-file" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="a-clean-excel-file"><span class="header-section-number">5.1</span> A clean Excel file</h2>
+<div id="bcfea523" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>isgucu <span class="op">=</span> pl.read_excel(<span class="st">"../data/il_isgucu.xlsx"</span>)</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(isgucu.schema)</span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>isgucu.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Schema({'pr_no': Int64, 'pr_name': String, 'lfp_rate': Float64, 'un_rate': Float64, 'emp_rate': Float64, 'year': Int64, 'nuts3': String})</code></pre>
 </div>
-<div class="cell-output cell-output-display" data-execution_count="8">
+<div class="cell-output cell-output-display" data-execution_count="7">
 <div><style>
 .dataframe > thead > tr,
 .dataframe > tbody > tr {
@@ -741,12 +833,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <ul>
-<li>One header row, one table per sheet: <code>pl.read_excel</code> reads it directly. Default: the first sheet; another sheet: <code>sheet_name="..."</code>.</li>
+<li>One header row, one table per sheet: <code>pl.read_excel()</code> reads it directly. Default is the first sheet; another sheet: <code>sheet_name="..."</code>.</li>
 <li>Quick check of a panel: how many provinces per year?</li>
 </ul>
-<div id="475d5357" class="cell" data-execution_count="9">
+<div id="3ad80157" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>isgucu.group_by(<span class="st">"year"</span>).<span class="bu">len</span>().sort(<span class="st">"year"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="9">
+<div class="cell-output cell-output-display" data-execution_count="8">
 <div><style>
 .dataframe > thead > tr,
 .dataframe > tbody > tr {
@@ -797,9 +889,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </section>
-<section id="dates-and-column-names" class="level2" data-number="4.2">
-<h2 data-number="4.2" class="anchored" data-anchor-id="dates-and-column-names"><span class="header-section-number">4.2</span> Dates and column names</h2>
-<div id="ea374735" class="cell" data-execution_count="10">
+<section id="dates-and-column-names" class="level2" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="dates-and-column-names"><span class="header-section-number">5.2</span> Dates and column names</h2>
+<div id="080fa2aa" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>corona <span class="op">=</span> pl.read_excel(<span class="st">"../data/corona_tur_10mar-29nis_2020.xlsx"</span>)</span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(corona.schema)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -809,14 +901,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ul>
 <li><code>tarih</code> is read as a date. The column names contain spaces (and one starts with a space, <code>" Toplam Vaka"</code>): rename them before working with them.</li>
 </ul>
-<div id="9b453ef8" class="cell" data-execution_count="11">
+<div id="b6a941c6" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>corona <span class="op">=</span> corona.rename(</span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"tarih"</span>: <span class="st">"date"</span>, <span class="st">"Yeni Ölüm"</span>: <span class="st">"new_deaths"</span>, <span class="st">"Toplam Ölüm"</span>: <span class="st">"total_deaths"</span>,</span>
 <span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>     <span class="st">"Yeni  Vaka"</span>: <span class="st">"new_cases"</span>, <span class="st">" Toplam Vaka"</span>: <span class="st">"total_cases"</span>,</span>
 <span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>     <span class="st">"Yeni Test"</span>: <span class="st">"new_tests"</span>, <span class="st">"Toplam Test"</span>: <span class="st">"total_tests"</span>}</span>
 <span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>).sort(<span class="st">"date"</span>)</span>
 <span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>corona.head(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="11">
+<div class="cell-output cell-output-display" data-execution_count="10">
 <div><style>
 .dataframe > thead > tr,
 .dataframe > tbody > tr {
@@ -880,19 +972,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </section>
-<section id="a-real-table-from-a-statistical-office" class="level2" data-number="4.3">
-<h2 data-number="4.3" class="anchored" data-anchor-id="a-real-table-from-a-statistical-office"><span class="header-section-number">4.3</span> A real table from a statistical office</h2>
+<section id="a-real-table-from-a-statistical-office" class="level2" data-number="5.3">
+<h2 data-number="5.3" class="anchored" data-anchor-id="a-real-table-from-a-statistical-office"><span class="header-section-number">5.3</span> A real table from a statistical office</h2>
 <ul>
-<li><code>il_ihracat.xlsx</code>: exports by province and month, as published (one sheet, <code>2002-2018</code>). Opened without a header:</li>
+<li><code>il_ihracat.xlsx</code>: exports by province and month, as published (one sheet, 2002–2018). Opened without a header, first five columns:</li>
 </ul>
-<div id="12d3355c" class="cell" data-execution_count="12">
+<div id="7ca1c84c" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>raw <span class="op">=</span> pl.read_excel(<span class="st">"../data/il_ihracat.xlsx"</span>, has_header<span class="op">=</span><span class="va">False</span>)</span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(raw.shape)</span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>raw.head(<span class="dv">8</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>raw[:, :<span class="dv">5</span>].head(<span class="dv">8</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>(1418, 16)</code></pre>
 </div>
-<div class="cell-output cell-output-display" data-execution_count="12">
+<div class="cell-output cell-output-display" data-execution_count="11">
 <div><style>
 .dataframe > thead > tr,
 .dataframe > tbody > tr {
@@ -900,7 +992,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   white-space: pre-wrap;
 }
 </style>
-<small>shape: (8, 16)</small>
+<small>shape: (8, 5)</small>
 <table class="dataframe caption-top table table-sm table-striped small" data-border="1">
 <thead>
 <tr class="header">
@@ -909,30 +1001,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <th data-quarto-table-cell-role="th">column_2</th>
 <th data-quarto-table-cell-role="th">column_3</th>
 <th data-quarto-table-cell-role="th">column_4</th>
-<th data-quarto-table-cell-role="th">column_5</th>
-<th data-quarto-table-cell-role="th">column_6</th>
-<th data-quarto-table-cell-role="th">column_7</th>
-<th data-quarto-table-cell-role="th">column_8</th>
-<th data-quarto-table-cell-role="th">column_9</th>
-<th data-quarto-table-cell-role="th">column_10</th>
-<th data-quarto-table-cell-role="th">column_11</th>
-<th data-quarto-table-cell-role="th">column_12</th>
-<th data-quarto-table-cell-role="th">column_13</th>
-<th data-quarto-table-cell-role="th">column_14</th>
-<th data-quarto-table-cell-role="th">column_15</th>
 </tr>
 <tr class="even">
-<td>str</td>
-<td>str</td>
-<td>str</td>
-<td>str</td>
-<td>str</td>
-<td>str</td>
-<td>str</td>
-<td>str</td>
-<td>str</td>
-<td>str</td>
-<td>str</td>
 <td>str</td>
 <td>str</td>
 <td>str</td>
@@ -947,31 +1017,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>null</td>
 <td>null</td>
 <td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
 </tr>
 <tr class="even">
 <td>"Exports by province, 2002-2018"</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
 <td>null</td>
 <td>null</td>
 <td>null</td>
@@ -980,17 +1028,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td>null</td>
 <td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>"(Değer: Bin&nbsp;&nbsp;ABD $ / Value: Th…</td>
 <td>null</td>
 <td>null</td>
 <td>null</td>
@@ -1001,17 +1038,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>"İl adı"</td>
 <td>"Toplam"</td>
 <td>"Ocak"</td>
-<td>"Şubat"</td>
-<td>"Mart"</td>
-<td>"Nisan"</td>
-<td>"Mayıs"</td>
-<td>"Haziran"</td>
-<td>"Temmuz"</td>
-<td>"Ağustos"</td>
-<td>"Eylül"</td>
-<td>"Ekim"</td>
-<td>"Kasım"</td>
-<td>"Aralık"</td>
 </tr>
 <tr class="odd">
 <td>"Year"</td>
@@ -1019,17 +1045,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>"Province name"</td>
 <td>"Total"</td>
 <td>"January"</td>
-<td>"February"</td>
-<td>"March"</td>
-<td>"April"</td>
-<td>"May"</td>
-<td>"June"</td>
-<td>"July"</td>
-<td>"August"</td>
-<td>"September"</td>
-<td>"October"</td>
-<td>"November"</td>
-<td>"December"</td>
 </tr>
 <tr class="even">
 <td>"2018"</td>
@@ -1037,17 +1052,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>"Toplam - Total"</td>
 <td>"12456839.007999994"</td>
 <td>"12456839.007999994"</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
 </tr>
 <tr class="odd">
 <td>null</td>
@@ -1055,17 +1059,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>"Belirsiz- Nonspecified"</td>
 <td>"124.199"</td>
 <td>"124.199"</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
 </tr>
 <tr class="even">
 <td>null</td>
@@ -1073,38 +1066,29 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>"Adana"</td>
 <td>"150321.909"</td>
 <td>"150321.909"</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
-<td>null</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
 </div>
-<ul>
-<li>Problems:
+</section>
+<section id="what-is-wrong-with-this-table" class="level2" data-number="5.4">
+<h2 data-number="5.4" class="anchored" data-anchor-id="what-is-wrong-with-this-table"><span class="header-section-number">5.4</span> What is wrong with this table</h2>
 <ul>
 <li>title, unit and a two-row (Turkish/English) header above the data;</li>
 <li>the year appears only in the first row of each block (<code>"2017 (r)"</code>: revised);</li>
 <li>each block starts with a <code>Toplam - Total</code> row;</li>
-<li><code>"-"</code> means “magnitude nil” (see the footnotes); notes below the table;</li>
+<li><code>"-"</code> means “magnitude nil” (see the footnotes);</li>
+<li>notes below the table;</li>
 <li>all columns are read as text.</li>
-</ul></li>
-<li>Unit (row 3): thousand US dollars.</li>
 </ul>
+<p>Unit (row 3): thousand US dollars.</p>
+<p>A published table is a <strong>document</strong>, not a data file. Reading it is input–output; turning it into a data frame is data management, the subject of the polars notes. The two sections below show the steps the lab asks for.</p>
 </section>
-<section id="cleaning-the-table-step-by-step" class="level2" data-number="4.4">
-<h2 data-number="4.4" class="anchored" data-anchor-id="cleaning-the-table-step-by-step"><span class="header-section-number">4.4</span> Cleaning the table, step by step</h2>
-<div id="15e42992" class="cell" data-execution_count="13">
+<section id="cleaning-the-table-step-by-step" class="level2" data-number="5.5">
+<h2 data-number="5.5" class="anchored" data-anchor-id="cleaning-the-table-step-by-step"><span class="header-section-number">5.5</span> Cleaning the table, step by step</h2>
+<div id="86215e24" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>months <span class="op">=</span> [<span class="st">"jan"</span>, <span class="st">"feb"</span>, <span class="st">"mar"</span>, <span class="st">"apr"</span>, <span class="st">"may"</span>, <span class="st">"jun"</span>,</span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>          <span class="st">"jul"</span>, <span class="st">"aug"</span>, <span class="st">"sep"</span>, <span class="st">"oct"</span>, <span class="st">"nov"</span>, <span class="st">"dec"</span>]</span>
 <span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>names <span class="op">=</span> [<span class="st">"year"</span>, <span class="st">"pr_code"</span>, <span class="st">"pr_name"</span>, <span class="st">"total"</span>] <span class="op">+</span> months</span>
@@ -1132,7 +1116,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell-output cell-output-stdout">
 <pre><code>Schema({'year': Int32, 'pr_code': Int32, 'pr_name': String, 'total': Float64, 'jan': Float64, 'feb': Float64, 'mar': Float64, 'apr': Float64, 'may': Float64, 'jun': Float64, 'jul': Float64, 'aug': Float64, 'sep': Float64, 'oct': Float64, 'nov': Float64, 'dec': Float64})</code></pre>
 </div>
-<div class="cell-output cell-output-display" data-execution_count="13">
+<div class="cell-output cell-output-display" data-execution_count="12">
 <div><style>
 .dataframe > thead > tr,
 .dataframe > tbody > tr {
@@ -1277,12 +1261,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </section>
-<section id="check-against-the-published-totals" class="level2" data-number="4.5">
-<h2 data-number="4.5" class="anchored" data-anchor-id="check-against-the-published-totals"><span class="header-section-number">4.5</span> Check against the published totals</h2>
+<section id="check-against-the-published-totals" class="level2" data-number="5.6">
+<h2 data-number="5.6" class="anchored" data-anchor-id="check-against-the-published-totals"><span class="header-section-number">5.6</span> Check against the published totals</h2>
 <ul>
 <li>A cleaning step is correct only if the numbers still add up: the sum over provinces must equal the <code>Toplam</code> row of each year.</li>
 </ul>
-<div id="33bef1fb" class="cell" data-execution_count="14">
+<div id="f38b9ffb" class="cell" data-execution_count="14">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>check <span class="op">=</span> (</span>
 <span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>    exports.group_by(<span class="st">"year"</span>).agg(pl.col(<span class="st">"total"</span>).<span class="bu">sum</span>().alias(<span class="st">"sum_provinces"</span>))</span>
 <span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    .join(official.select(<span class="st">"year"</span>, pl.col(<span class="st">"total"</span>).cast(pl.Float64).alias(<span class="st">"published"</span>)),</span>
@@ -1291,7 +1275,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>    .sort(<span class="st">"year"</span>)</span>
 <span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>check</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="14">
+<div class="cell-output cell-output-display" data-execution_count="13">
 <div><style>
 .dataframe > thead > tr,
 .dataframe > tbody > tr {
@@ -1428,11 +1412,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
 </section>
 </section>
-<section id="other-sources" class="level1" data-number="5">
-<h1 data-number="5"><span class="header-section-number">5</span> Other sources</h1>
-<section id="parquet-files" class="level2" data-number="5.1">
-<h2 data-number="5.1" class="anchored" data-anchor-id="parquet-files"><span class="header-section-number">5.1</span> Parquet files</h2>
-<div id="2bacd3fc" class="cell" data-execution_count="15">
+<section id="other-sources-and-formats" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> Other sources and formats</h1>
+<section id="parquet-files" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="parquet-files"><span class="header-section-number">6.1</span> Parquet files</h2>
+<div id="0146df63" class="cell" data-execution_count="15">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>pwt <span class="op">=</span> pl.read_parquet(<span class="st">"../data/pwt10.parquet"</span>)</span>
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pwt.shape)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -1441,9 +1425,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <ul>
 <li>Parquet stores the column types with the data: no type problems, and fast to read.</li>
-<li>For large files read only what you need. <code>scan_parquet</code> reads lazily; <code>collect()</code> runs the query:</li>
+<li>For large files read only what you need. <code>scan_parquet()</code> reads lazily; <code>collect()</code> runs the query:</li>
 </ul>
-<div id="4d3ff80b" class="cell" data-execution_count="16">
+<div id="62bd6671" class="cell" data-execution_count="16">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>tur <span class="op">=</span> (</span>
 <span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>    pl.scan_parquet(<span class="st">"../data/pwt10.parquet"</span>)</span>
 <span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"country"</span>).cast(pl.String) <span class="op">==</span> <span class="st">"Turkey"</span>)</span>
@@ -1451,7 +1435,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>    .collect()</span>
 <span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>tur.tail(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="16">
+<div class="cell-output cell-output-display" data-execution_count="15">
 <div><style>
 .dataframe > thead > tr,
 .dataframe > tbody > tr {
@@ -1495,12 +1479,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </section>
-<section id="data-from-a-python-package" class="level2" data-number="5.2">
-<h2 data-number="5.2" class="anchored" data-anchor-id="data-from-a-python-package"><span class="header-section-number">5.2</span> Data from a Python package</h2>
+<section id="data-from-a-python-package" class="level2" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="data-from-a-python-package"><span class="header-section-number">6.2</span> Data from a Python package</h2>
 <ul>
 <li>The <code>wooldridge</code> package contains the data sets of Wooldridge’s textbook. It returns a pandas data frame; convert it to polars:</li>
 </ul>
-<div id="a22feec4" class="cell" data-execution_count="17">
+<div id="7b177e04" class="cell" data-execution_count="17">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>wage1 <span class="op">=</span> pl.from_pandas(woo.data(<span class="st">"wage1"</span>))</span>
 <span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(wage1.shape)</span>
 <span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>woo.data(<span class="st">"wage1"</span>, description<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1544,26 +1528,27 @@ Henry Farber when he and I were colleagues at MIT in 1988.</code></pre>
 </div>
 </div>
 </section>
-<section id="files-on-the-web" class="level2" data-number="5.3">
-<h2 data-number="5.3" class="anchored" data-anchor-id="files-on-the-web"><span class="header-section-number">5.3</span> Files on the web</h2>
+<section id="files-on-the-web" class="level2" data-number="6.3">
+<h2 data-number="6.3" class="anchored" data-anchor-id="files-on-the-web"><span class="header-section-number">6.3</span> Files on the web</h2>
 <ul>
-<li>The reading functions accept a URL. The data files of this course are on the course page:</li>
+<li>The reading functions accept a URL in place of a path. The data files of this course are on the course page:</li>
 </ul>
-<div id="75ce69a6" class="cell" data-execution_count="18">
+<div id="d00d1183" class="cell" data-execution_count="18">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>gdp_web <span class="op">=</span> pl.read_csv(</span>
 <span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"https://obakis.github.io/vm529/data/tur_gdp-un-inf.csv"</span>, null_values<span class="op">=</span><span class="st">"NA"</span></span>
 <span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <ul>
 <li>On Google Colab this saves uploading the file in every session.</li>
+<li>But a URL is not an archive: the file behind it can change or disappear. For your project, keep a local copy of the raw file and record the URL and the download date.</li>
 </ul>
 </section>
 </section>
-<section id="after-loading-a-checklist" class="level1" data-number="6">
-<h1 data-number="6"><span class="header-section-number">6</span> After loading: a checklist</h1>
-<section id="look-before-you-analyze" class="level2" data-number="6.1">
-<h2 data-number="6.1" class="anchored" data-anchor-id="look-before-you-analyze"><span class="header-section-number">6.1</span> Look before you analyze</h2>
-<div id="2e6d050e" class="cell" data-execution_count="19">
+<section id="after-loading" class="level1" data-number="7">
+<h1 data-number="7"><span class="header-section-number">7</span> After loading</h1>
+<section id="look-before-you-analyze" class="level2" data-number="7.1">
+<h2 data-number="7.1" class="anchored" data-anchor-id="look-before-you-analyze"><span class="header-section-number">7.1</span> Look before you analyze</h2>
+<div id="cf223ad1" class="cell" data-execution_count="19">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(gdp.shape)          <span class="co"># rows, columns</span></span>
 <span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(gdp.schema)         <span class="co"># types</span></span>
 <span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>gdp.tail(<span class="dv">3</span>)               <span class="co"># the end of the file (totals, footnotes?)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1571,7 +1556,7 @@ Henry Farber when he and I were colleagues at MIT in 1988.</code></pre>
 <pre><code>(37, 10)
 Schema({'year': Int64, 'gdp_gr': Float64, 'gdp_gr_1': Float64, 'gdp_gr_2': Float64, 'un': Float64, 'd_un': Float64, 'inf': Float64, 'd_inf': Float64, 'cpi94': Float64, 'ngdp': Float64})</code></pre>
 </div>
-<div class="cell-output cell-output-display" data-execution_count="18">
+<div class="cell-output cell-output-display" data-execution_count="17">
 <div><style>
 .dataframe > thead > tr,
 .dataframe > tbody > tr {
@@ -1649,9 +1634,9 @@ Schema({'year': Int64, 'gdp_gr': Float64, 'gdp_gr_1': Float64, 'gdp_gr_2': Float
 </div>
 </div>
 </div>
-<div id="db77ebfb" class="cell" data-execution_count="20">
+<div id="5240cc15" class="cell" data-execution_count="20">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>gdp.null_count()          <span class="co"># missing values per column</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="19">
+<div class="cell-output cell-output-display" data-execution_count="18">
 <div><style>
 .dataframe > thead > tr,
 .dataframe > tbody > tr {
@@ -1705,9 +1690,9 @@ Schema({'year': Int64, 'gdp_gr': Float64, 'gdp_gr_1': Float64, 'gdp_gr_2': Float
 </div>
 </div>
 </div>
-<div id="246dbb1e" class="cell" data-execution_count="21">
+<div id="0fe063e8" class="cell" data-execution_count="21">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>gdp.select(<span class="st">"year"</span>).describe()   <span class="co"># range of years</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="20">
+<div class="cell-output cell-output-display" data-execution_count="19">
 <div><style>
 .dataframe > thead > tr,
 .dataframe > tbody > tr {
@@ -1769,35 +1754,58 @@ Schema({'year': Int64, 'gdp_gr': Float64, 'gdp_gr_1': Float64, 'gdp_gr_2': Float
 </div>
 </div>
 </div>
-<ul>
-<li>Questions to answer every time:
+</section>
+<section id="questions-to-answer-every-time" class="level2" data-number="7.2">
+<h2 data-number="7.2" class="anchored" data-anchor-id="questions-to-answer-every-time"><span class="header-section-number">7.2</span> Questions to answer every time</h2>
 <ul>
 <li>Is the number of rows what I expect (years, provinces, …)?</li>
 <li>Are numbers numbers and dates dates?</li>
 <li>Where are the missing values, and why?</li>
 <li>What is the unit of each variable?</li>
-</ul></li>
+<li>Does the last row contain a total or a footnote rather than an observation?</li>
+<li>These five questions belong in your report, not only in your head: they are the “first look at the data”.</li>
 </ul>
 </section>
-<section id="saving-data" class="level2" data-number="6.2">
-<h2 data-number="6.2" class="anchored" data-anchor-id="saving-data"><span class="header-section-number">6.2</span> Saving data</h2>
+<section id="saving-your-work" class="level2" data-number="7.3">
+<h2 data-number="7.3" class="anchored" data-anchor-id="saving-your-work"><span class="header-section-number">7.3</span> Saving your work</h2>
 <ul>
-<li>Save the cleaned data, not the raw file overwritten:</li>
+<li>Save the data you prepared. Never overwrite the raw file: you must be able to redo the preparation from the original.</li>
 </ul>
-<div id="26077b6e" class="cell" data-execution_count="22">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>exports.write_parquet(os.path.join(tmp, <span class="st">"exports_clean.parquet"</span>))</span>
-<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>exports.write_csv(os.path.join(tmp, <span class="st">"exports_clean.csv"</span>))</span>
+<div id="ee1abcfb" class="cell" data-execution_count="22">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>corona.write_parquet(os.path.join(tmp, <span class="st">"corona_clean.parquet"</span>))</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>corona.write_csv(os.path.join(tmp, <span class="st">"corona_clean.csv"</span>))</span>
 <span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">sorted</span>(os.listdir(tmp)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>['exports_clean.csv', 'exports_clean.parquet', 'gdp_tr.csv']</code></pre>
+<pre><code>['corona_clean.csv', 'corona_clean.parquet', 'gdp_tr.csv']</code></pre>
 </div>
 </div>
 <ul>
-<li>Parquet for your own work (types kept, small); CSV to share with people who use other software.</li>
+<li>Parquet for your own work: types kept, small. CSV to share with people who use other software.</li>
 </ul>
-
-
 </section>
+<section id="a-round-trip-is-not-free" class="level2" data-number="7.4">
+<h2 data-number="7.4" class="anchored" data-anchor-id="a-round-trip-is-not-free"><span class="header-section-number">7.4</span> A round trip is not free</h2>
+<div id="bf580828" class="cell" data-execution_count="23">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(corona.schema[<span class="st">"date"</span>])</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>back <span class="op">=</span> pl.read_csv(os.path.join(tmp, <span class="st">"corona_clean.csv"</span>))</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(back.schema[<span class="st">"date"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Date
+String</code></pre>
+</div>
+</div>
+<ul>
+<li>Parquet would have returned a <code>Date</code>. CSV has no types: the date went out as text and came back as text.</li>
+<li>So after every re-read, check the types again — and convert: <code>pl.col("date").str.to_date()</code>.</li>
+<li>The file format is part of the method, not a detail.</li>
+</ul>
+</section>
+</section>
+<section id="lab" class="level1" data-number="8">
+<h1 data-number="8"><span class="header-section-number">8</span> Lab</h1>
+<p>The exercises for this lecture are in <code>lab/lab_io.ipynb</code>.</p>
+
+
 </section>
 
 </main> <!-- /main -->

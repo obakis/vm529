@@ -188,7 +188,7 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/data_loading.html">Ders notları</a></li><li class="breadcrumb-item"><a href="../lectures/descriptives.html">3 · Keşifsel veri analizi</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/io.html">Ders notları</a></li><li class="breadcrumb-item"><a href="../lectures/descriptives.html">3 · Keşifsel veri analizi</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
     </div>
@@ -208,7 +208,7 @@ window.Quarto = {
       <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../lectures/data_loading.html" class="sidebar-item-text sidebar-link">
+  <a href="../lectures/io.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">1 · Jupyter ile dinamik doküman oluşturma; veri yükleme</span></a>
   </div>
 </li>
@@ -294,9 +294,9 @@ window.Quarto = {
   <li><a href="#cross-tables-with-a-grouping-variable" id="toc-cross-tables-with-a-grouping-variable" class="nav-link" data-scroll-target="#cross-tables-with-a-grouping-variable"><span class="header-section-number">3.3</span> Cross Tables with a Grouping Variable</a></li>
   <li><a href="#quantile-analysis-distribution-of-democracy" id="toc-quantile-analysis-distribution-of-democracy" class="nav-link" data-scroll-target="#quantile-analysis-distribution-of-democracy"><span class="header-section-number">3.4</span> Quantile Analysis: Distribution of Democracy</a></li>
   </ul></li>
-  <li><a href="#writing-functions-with-polars" id="toc-writing-functions-with-polars" class="nav-link" data-scroll-target="#writing-functions-with-polars"><span class="header-section-number">4</span> Writing Functions with Polars</a>
+  <li><a href="#ranking-and-inequality" id="toc-ranking-and-inequality" class="nav-link" data-scroll-target="#ranking-and-inequality"><span class="header-section-number">4</span> Ranking and Inequality</a>
   <ul class="collapse">
-  <li><a href="#writing-functions-for-summaries" id="toc-writing-functions-for-summaries" class="nav-link" data-scroll-target="#writing-functions-for-summaries"><span class="header-section-number">4.1</span> Writing Functions for Summaries</a></li>
+  <li><a href="#ranking-and-inequality-1" id="toc-ranking-and-inequality-1" class="nav-link" data-scroll-target="#ranking-and-inequality-1"><span class="header-section-number">4.1</span> Ranking and Inequality</a></li>
   </ul></li>
   <li><a href="#lab" id="toc-lab" class="nav-link" data-scroll-target="#lab"><span class="header-section-number">5</span> Lab</a></li>
   </ul>
@@ -305,7 +305,7 @@ window.Quarto = {
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/data_loading.html">Ders notları</a></li><li class="breadcrumb-item"><a href="../lectures/descriptives.html">3 · Keşifsel veri analizi</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/io.html">Ders notları</a></li><li class="breadcrumb-item"><a href="../lectures/descriptives.html">3 · Keşifsel veri analizi</a></li></ol></nav>
 <div class="quarto-title">
 <h1 class="title">Descriptive statistics with Python</h1>
 </div>
@@ -349,7 +349,7 @@ window.Quarto = {
 </section>
 <section id="loading-and-preparing-v-dem-data-1" class="level2" data-number="1.2">
 <h2 data-number="1.2" class="anchored" data-anchor-id="loading-and-preparing-v-dem-data-1"><span class="header-section-number">1.2</span> Loading and Preparing V-Dem Data</h2>
-<div id="5d94971b" class="cell" data-execution_count="2">
+<div id="5911505e" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>vdem <span class="op">=</span> pl.read_parquet(<span class="st">"../data/vdem1.parquet"</span>)  <span class="co"># Load the vdem dataset</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>vdem0 <span class="op">=</span> vdem  <span class="co"># keep a raw copy (named as vdem0) for safety</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>vdem <span class="op">=</span> (</span>
@@ -458,7 +458,7 @@ window.Quarto = {
 <li>0.8–1.0: Liberal Democracy</li>
 </ul></li>
 </ul>
-<div id="b9792a92" class="cell" data-execution_count="3">
+<div id="dc525714" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>q30 <span class="op">=</span> pl.col(<span class="st">"gdp_pc"</span>).quantile(<span class="fl">0.3</span>, interpolation<span class="op">=</span><span class="st">"linear"</span>).over(<span class="st">"year"</span>)</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>q80 <span class="op">=</span> pl.col(<span class="st">"gdp_pc"</span>).quantile(<span class="fl">0.8</span>, interpolation<span class="op">=</span><span class="st">"linear"</span>).over(<span class="st">"year"</span>)</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>vdem <span class="op">=</span> vdem.with_columns(</span>
@@ -571,7 +571,7 @@ window.Quarto = {
 <li>A list of expressions inside <code>agg()</code> applies functions to multiple columns simultaneously.</li>
 <li><strong>Weighted statistics:</strong> some V-Dem variables are country-level aggregates. For population-weighted means, use <code>(x * pop).sum() / pop.sum()</code> instead of <code>x.mean()</code>.</li>
 </ul>
-<div id="abb8aeaf" class="cell" data-execution_count="4">
+<div id="5a669368" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Numerical summaries for democracy indices across time</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>(</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    vdem</span>
@@ -649,7 +649,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<div id="10e60680" class="cell" data-execution_count="5">
+<div id="b4604a0c" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>(</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    vdem</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"gdp_pc"</span>).is_not_null(), pl.col(<span class="st">"dem_lev"</span>).is_not_null())</span>
@@ -716,7 +716,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<div id="87c99d11" class="cell" data-execution_count="6">
+<div id="f5ee6db6" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Weighted vs. unweighted mean of dem_lev in 2019</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co"># (countries with missing pop are left out of the weighted mean)</span></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>(</span>
@@ -758,7 +758,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<div id="efc05836" class="cell" data-execution_count="7">
+<div id="2d1b147c" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>(</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    vdem</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"year"</span>) <span class="op">==</span> <span class="dv">2011</span>, pl.col(<span class="st">"gdp_pc"</span>).is_not_null())</span>
@@ -842,7 +842,7 @@ window.Quarto = {
 <li><code>n_unique()</code> counts unique values within a group.</li>
 <li><strong>Application:</strong> Count distinct countries observed per year.</li>
 </ul>
-<div id="5f1a7dba" class="cell" data-execution_count="8">
+<div id="a6e443a6" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Count distinct countries observed per year (post-1950)</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>(</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    vdem</span>
@@ -897,7 +897,7 @@ window.Quarto = {
 <li>Selecting rows by <strong>arbitrary integer positions per group</strong> (dropping specific rows, or selecting non-contiguous indices) uses the row position within each group: <code>pl.int_range(pl.len()).over(group)</code>.</li>
 <li><strong>Panel econometrics use case:</strong> For example, keeping rows at specific positions per panel unit (here rows 1, 3, 7 per country; positions start at 0 in Python).</li>
 </ul>
-<div id="bef0dcd5" class="cell" data-execution_count="9">
+<div id="d21bd090" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>(</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    vdem</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"country"</span>).is_in([<span class="st">"Mexico"</span>, <span class="st">"Poland"</span>]))</span>
@@ -964,7 +964,7 @@ window.Quarto = {
 <li><strong>IR Application:</strong> Identify the highest and lowest performers to analyze hybrid regimes or consolidated democracies.</li>
 <li>These are more reliable than manual ranking with sorting and row numbers.</li>
 </ul>
-<div id="6a92a65d" class="cell" data-execution_count="10">
+<div id="651e9c62" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Top 3 and bottom 3 countries by electoral democracy in 2019</span></span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>d2019 <span class="op">=</span> vdem.<span class="bu">filter</span>(pl.col(<span class="st">"year"</span>) <span class="op">==</span> <span class="dv">2019</span>, pl.col(<span class="st">"dem_lev"</span>).is_not_null())</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>(</span>
@@ -1011,7 +1011,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<div id="01d4ca3f" class="cell" data-execution_count="11">
+<div id="a3a4d912" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>(</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    d2019</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    .bottom_k(<span class="dv">3</span>, by<span class="op">=</span><span class="st">"dem_lev"</span>)</span>
@@ -1056,7 +1056,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<div id="beeffb20" class="cell" data-execution_count="12">
+<div id="8d14cdde" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Top 2 GDP per capita countries per regime type in 2019</span></span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>(</span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    vdem</span>
@@ -1145,7 +1145,7 @@ window.Quarto = {
 <li><strong>Solution:</strong> Use unbounded, right-skewed variables (like GDP per capita) where natural outliers exist.</li>
 <li><strong>IR Application:</strong> Identifying countries with extreme economic development or state capacity.</li>
 </ul>
-<div id="90ccfb4b" class="cell" data-execution_count="13">
+<div id="1d23a185" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>(</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    vdem</span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"year"</span>) <span class="op">==</span> <span class="dv">2019</span>, pl.col(<span class="st">"gdp_pc"</span>).is_not_null(), pl.col(<span class="st">"gdp_pc"</span>) <span class="op">&gt;</span> <span class="dv">0</span>)</span>
@@ -1220,7 +1220,7 @@ window.Quarto = {
 <li>Standardization enables comparison across variables with different scales.</li>
 <li>Z-scores <span class="math inline">\(|z| &gt; 2\)</span> or <span class="math inline">\(|z| &gt; 3\)</span> flag potential statistical outliers.</li>
 </ul>
-<div id="b4c7dfca" class="cell" data-execution_count="14">
+<div id="44425a97" class="cell" data-execution_count="14">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Compute z-scores for GDP per capita in 2019</span></span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>vdem_z <span class="op">=</span> (</span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    vdem</span>
@@ -1298,7 +1298,7 @@ window.Quarto = {
 <h1 data-number="3"><span class="header-section-number">3</span> Frequency Tables and Distributions</h1>
 <section id="regime-types-frequency-table" class="level2" data-number="3.1">
 <h2 data-number="3.1" class="anchored" data-anchor-id="regime-types-frequency-table"><span class="header-section-number">3.1</span> Regime Types: Frequency Table</h2>
-<div id="840c0f6a" class="cell" data-execution_count="15">
+<div id="6baa5a56" class="cell" data-execution_count="15">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Frequency table of regime types in 2019</span></span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>(</span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    vdem</span>
@@ -1366,7 +1366,7 @@ window.Quarto = {
 <li><strong>Column shares:</strong> distribution of the row variable <em>within</em> each level of the column variable.</li>
 <li>The polars pattern is <code>group_by().len()</code> followed by <code>.pivot()</code>.</li>
 </ul>
-<div id="32725ad5" class="cell" data-execution_count="16">
+<div id="671d5e51" class="cell" data-execution_count="16">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Frequencies: income group x regime type in 2019</span></span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>counts <span class="op">=</span> (</span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    vdem</span>
@@ -1436,7 +1436,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<div id="0b789b72" class="cell" data-execution_count="17">
+<div id="55adeb5b" class="cell" data-execution_count="17">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Row shares: within each income group, distribution over regime types</span></span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>(</span>
 <span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    counts</span>
@@ -1505,7 +1505,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<div id="1c56064f" class="cell" data-execution_count="18">
+<div id="f61a3686" class="cell" data-execution_count="18">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Column shares: within each regime type, distribution over income groups</span></span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>(</span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    counts</span>
@@ -1577,7 +1577,7 @@ window.Quarto = {
 <ul>
 <li>To add row and column totals, add a row-sum column with <code>pl.sum_horizontal()</code> and append a row of column sums with <code>pl.concat()</code>.</li>
 </ul>
-<div id="681be72c" class="cell" data-execution_count="19">
+<div id="ac7be518" class="cell" data-execution_count="19">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Frequencies with margins</span></span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>tab <span class="op">=</span> counts.pivot(on<span class="op">=</span><span class="st">"dem_group"</span>, index<span class="op">=</span><span class="st">"income_group"</span>, values<span class="op">=</span><span class="st">"n"</span>).fill_null(<span class="dv">0</span>)</span>
 <span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>num_cols <span class="op">=</span> [c <span class="cf">for</span> c <span class="kw">in</span> tab.columns <span class="cf">if</span> c <span class="op">!=</span> <span class="st">"income_group"</span>]</span>
@@ -1669,7 +1669,7 @@ window.Quarto = {
 <li>With <code>group_by()</code>, simply add the grouping variable as a third key.</li>
 <li>The resulting table is long; <code>.pivot()</code> reshapes it to a wide table.</li>
 </ul>
-<div id="a0bfd069" class="cell" data-execution_count="20">
+<div id="8a7e32f5" class="cell" data-execution_count="20">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Frequency cross table per decade</span></span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>counts_dec <span class="op">=</span> (</span>
 <span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    vdem</span>
@@ -1779,7 +1779,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<div id="15af1ba1" class="cell" data-execution_count="21">
+<div id="19cd9582" class="cell" data-execution_count="21">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Row shares per decade: within each income group (within each decade),</span></span>
 <span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="co"># distribution over regime types</span></span>
 <span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>(</span>
@@ -1901,7 +1901,7 @@ window.Quarto = {
 <li>Comparing quantiles reveals skewness and tail behavior.</li>
 <li><strong>IR Application:</strong> The 90/10 ratio measures global inequality in democracy levels.</li>
 </ul>
-<div id="3e64e1f9" class="cell" data-execution_count="22">
+<div id="170c90cd" class="cell" data-execution_count="22">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Compute quantiles for democracy index in 2019</span></span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>q <span class="op">=</span> <span class="kw">lambda</span> p: pl.col(<span class="st">"dem_lev"</span>).quantile(p, interpolation<span class="op">=</span><span class="st">"linear"</span>)</span>
 <span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>(</span>
@@ -1960,74 +1960,153 @@ window.Quarto = {
 </div>
 </section>
 </section>
-<section id="writing-functions-with-polars" class="level1" data-number="4">
-<h1 data-number="4"><span class="header-section-number">4</span> Writing Functions with Polars</h1>
-<section id="writing-functions-for-summaries" class="level2" data-number="4.1">
-<h2 data-number="4.1" class="anchored" data-anchor-id="writing-functions-for-summaries"><span class="header-section-number">4.1</span> Writing Functions for Summaries</h2>
+<section id="ranking-and-inequality" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Ranking and Inequality</h1>
+<section id="ranking-and-inequality-1" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="ranking-and-inequality-1"><span class="header-section-number">4.1</span> Ranking and Inequality</h2>
 <ul>
-<li>When writing custom wrapper functions, the column name is passed as a string and used with <code>pl.col()</code>.</li>
-<li>The same function can be called in a loop over a list of column names.</li>
-<li>Essential for building reusable, modular empirical pipelines.</li>
+<li><code>rank("min")</code>: Ranking (within groups with <code>.over()</code>).</li>
+<li><code>ntile()</code>: Divides data into <span class="math inline">\(n\)</span> buckets for quantile analysis (e.g., top 10% vs.&nbsp;bottom 10%). polars has no built-in <code>ntile()</code>; the small function below does the same.</li>
+<li>Cumulative distribution function (0 to 1): <code>rank("max") / count()</code>.</li>
 </ul>
-<div id="9e634b1c" class="cell" data-execution_count="23">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Custom function to compute summary stats for any variable</span></span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> my_summary(data, var, yr):</span>
-<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (</span>
-<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>        data</span>
-<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>        .<span class="bu">filter</span>(pl.col(<span class="st">"year"</span>) <span class="op">==</span> yr, pl.col(var).is_not_null())</span>
-<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>        .select(</span>
-<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>            n<span class="op">=</span>pl.<span class="bu">len</span>(),</span>
-<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>            mean_val<span class="op">=</span>pl.col(var).mean(),</span>
-<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>            sd_val<span class="op">=</span>pl.col(var).std(),</span>
-<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Apply the custom function to gdp_pc</span></span>
-<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(my_summary(vdem, <span class="st">"gdp_pc"</span>, <span class="dv">2010</span>))</span>
-<span id="cb24-15"><a href="#cb24-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(my_summary(vdem, <span class="st">"dem_lib"</span>, <span class="dv">2010</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>shape: (1, 3)
-┌─────┬───────────┬───────────┐
-│ n   ┆ mean_val  ┆ sd_val    │
-│ --- ┆ ---       ┆ ---       │
-│ u32 ┆ f64       ┆ f64       │
-╞═════╪═══════════╪═══════════╡
-│ 173 ┆ 35.238208 ┆ 36.820427 │
-└─────┴───────────┴───────────┘
-shape: (1, 3)
-┌─────┬──────────┬──────────┐
-│ n   ┆ mean_val ┆ sd_val   │
-│ --- ┆ ---      ┆ ---      │
-│ u32 ┆ f64      ┆ f64      │
-╞═════╪══════════╪══════════╡
-│ 178 ┆ 0.409062 ┆ 0.270604 │
-└─────┴──────────┴──────────┘</code></pre>
+<div id="188d2355" class="cell" data-execution_count="23">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Rank top 3 countries by GDP per capita in 2019</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>(</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    vdem</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"year"</span>) <span class="op">==</span> <span class="dv">2019</span>)</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>    .with_columns(rank<span class="op">=</span>pl.col(<span class="st">"gdp_pc"</span>).rank(<span class="st">"min"</span>, descending<span class="op">=</span><span class="va">True</span>))</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"rank"</span>) <span class="op">&lt;=</span> <span class="dv">3</span>)</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>    .select(<span class="st">"country"</span>, <span class="st">"year"</span>, <span class="st">"gdp_pc"</span>, <span class="st">"rank"</span>)</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="23">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (3, 4)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">country</th>
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">gdp_pc</th>
+<th data-quarto-table-cell-role="th">rank</th>
+</tr>
+<tr class="even">
+<td>str</td>
+<td>i32</td>
+<td>f64</td>
+<td>u32</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"Ireland"</td>
+<td>2019</td>
+<td>149.77</td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td>"Qatar"</td>
+<td>2019</td>
+<td>167.513</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td>"Luxembourg"</td>
+<td>2019</td>
+<td>181.069</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
-<div id="5b1501a4" class="cell" data-execution_count="24">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>vars_to_summarize <span class="op">=</span> [<span class="st">"gdp_pc"</span>, <span class="st">"dem_lib"</span>]</span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="co"># The same function inside a loop</span></span>
-<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> v <span class="kw">in</span> vars_to_summarize:</span>
-<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>    res <span class="op">=</span> my_summary(vdem, v, <span class="dv">2010</span>)</span>
-<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(res)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>shape: (1, 3)
-┌─────┬───────────┬───────────┐
-│ n   ┆ mean_val  ┆ sd_val    │
-│ --- ┆ ---       ┆ ---       │
-│ u32 ┆ f64       ┆ f64       │
-╞═════╪═══════════╪═══════════╡
-│ 173 ┆ 35.238208 ┆ 36.820427 │
-└─────┴───────────┴───────────┘
-shape: (1, 3)
-┌─────┬──────────┬──────────┐
-│ n   ┆ mean_val ┆ sd_val   │
-│ --- ┆ ---      ┆ ---      │
-│ u32 ┆ f64      ┆ f64      │
-╞═════╪══════════╪══════════╡
-│ 178 ┆ 0.409062 ┆ 0.270604 │
-└─────┴──────────┴──────────┘</code></pre>
+</div>
+<div id="4e7b869c" class="cell" data-execution_count="24">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ntile(col, n):</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Bucket number 1..n, equal-sized groups."""</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (n <span class="op">*</span> (pl.col(col).rank(<span class="st">"ordinal"</span>) <span class="op">-</span> <span class="dv">1</span>)) <span class="op">//</span> pl.col(col).count() <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Compute decile ranks for inequality analysis in 2019</span></span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>(</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>    vdem</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"year"</span>) <span class="op">==</span> <span class="dv">2019</span>, pl.col(<span class="st">"gdp_pc"</span>).is_not_null())</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>    .with_columns(</span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>        decile<span class="op">=</span>ntile(<span class="st">"gdp_pc"</span>, <span class="dv">10</span>),</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>        cum_d<span class="op">=</span>pl.col(<span class="st">"gdp_pc"</span>).rank(<span class="st">"max"</span>) <span class="op">/</span> pl.col(<span class="st">"gdp_pc"</span>).count(),</span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>    .select(<span class="st">"country"</span>, <span class="st">"gdp_pc"</span>, <span class="st">"decile"</span>, <span class="st">"cum_d"</span>)</span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a>    .sort(<span class="st">"gdp_pc"</span>, descending<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">slice</span>(<span class="dv">13</span>, <span class="dv">6</span>)</span>
+<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="24">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (6, 4)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">country</th>
+<th data-quarto-table-cell-role="th">gdp_pc</th>
+<th data-quarto-table-cell-role="th">decile</th>
+<th data-quarto-table-cell-role="th">cum_d</th>
+</tr>
+<tr class="even">
+<td>str</td>
+<td>f64</td>
+<td>u32</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"Canada"</td>
+<td>104.068</td>
+<td>10</td>
+<td>0.925287</td>
+</tr>
+<tr class="even">
+<td>"Germany"</td>
+<td>100.56</td>
+<td>10</td>
+<td>0.91954</td>
+</tr>
+<tr class="odd">
+<td>"Taiwan"</td>
+<td>98.923</td>
+<td>10</td>
+<td>0.913793</td>
+</tr>
+<tr class="even">
+<td>"Austria"</td>
+<td>98.753</td>
+<td>10</td>
+<td>0.908046</td>
+</tr>
+<tr class="odd">
+<td>"Kuwait"</td>
+<td>96.897</td>
+<td>9</td>
+<td>0.902299</td>
+</tr>
+<tr class="even">
+<td>"Belgium"</td>
+<td>96.77</td>
+<td>9</td>
+<td>0.896552</td>
+</tr>
+</tbody>
+</table>
+</div>
 </div>
 </div>
 </section>

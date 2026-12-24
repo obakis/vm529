@@ -188,7 +188,7 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/data_loading.html">Ders notları</a></li><li class="breadcrumb-item"><a href="../lectures/ols_short.html">4 · Çoklu regresyon analizi</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/io.html">Ders notları</a></li><li class="breadcrumb-item"><a href="../lectures/ols_short.html">4 · Çoklu regresyon analizi</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
     </div>
@@ -208,7 +208,7 @@ window.Quarto = {
       <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../lectures/data_loading.html" class="sidebar-item-text sidebar-link">
+  <a href="../lectures/io.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">1 · Jupyter ile dinamik doküman oluşturma; veri yükleme</span></a>
   </div>
 </li>
@@ -279,10 +279,18 @@ window.Quarto = {
   <li><a href="#causality-in-econometric-analysis" id="toc-causality-in-econometric-analysis" class="nav-link" data-scroll-target="#causality-in-econometric-analysis"><span class="header-section-number">2</span> Causality in econometric analysis</a>
   <ul class="collapse">
   <li><a href="#causality-problem-correlation-vs.-causation" id="toc-causality-problem-correlation-vs.-causation" class="nav-link" data-scroll-target="#causality-problem-correlation-vs.-causation"><span class="header-section-number">2.1</span> Causality problem: correlation vs.&nbsp;causation</a></li>
-  <li><a href="#the-simple-regression-model-and-first-differences" id="toc-the-simple-regression-model-and-first-differences" class="nav-link" data-scroll-target="#the-simple-regression-model-and-first-differences"><span class="header-section-number">2.2</span> The simple regression model and first differences</a></li>
-  <li><a href="#randomization" id="toc-randomization" class="nav-link" data-scroll-target="#randomization"><span class="header-section-number">2.3</span> Randomization</a></li>
-  <li><a href="#causality-problem-through-mrm-motivation" id="toc-causality-problem-through-mrm-motivation" class="nav-link" data-scroll-target="#causality-problem-through-mrm-motivation"><span class="header-section-number">2.4</span> Causality problem through MRM: motivation</a></li>
-  <li><a href="#causality-problem-through-mrm-zcma" id="toc-causality-problem-through-mrm-zcma" class="nav-link" data-scroll-target="#causality-problem-through-mrm-zcma"><span class="header-section-number">2.5</span> Causality problem through MRM: ZCMA</a></li>
+  <li><a href="#the-simple-regression-model" id="toc-the-simple-regression-model" class="nav-link" data-scroll-target="#the-simple-regression-model"><span class="header-section-number">2.2</span> The simple regression model</a></li>
+  <li><a href="#comparing-two-people" id="toc-comparing-two-people" class="nav-link" data-scroll-target="#comparing-two-people"><span class="header-section-number">2.3</span> Comparing two people</a></li>
+  <li><a href="#from-two-people-to-averages" id="toc-from-two-people-to-averages" class="nav-link" data-scroll-target="#from-two-people-to-averages"><span class="header-section-number">2.4</span> From two people to averages</a></li>
+  <li><a href="#what-do-we-do-with-delta-u" id="toc-what-do-we-do-with-delta-u" class="nav-link" data-scroll-target="#what-do-we-do-with-delta-u"><span class="header-section-number">2.5</span> What do we do with <span class="math inline">\(\Delta u\)</span>?</a></li>
+  <li><a href="#and-beta_0-how-high-is-the-line" id="toc-and-beta_0-how-high-is-the-line" class="nav-link" data-scroll-target="#and-beta_0-how-high-is-the-line"><span class="header-section-number">2.6</span> And <span class="math inline">\(\beta_0\)</span>? How high is the line?</a></li>
+  <li><a href="#randomization" id="toc-randomization" class="nav-link" data-scroll-target="#randomization"><span class="header-section-number">2.7</span> Randomization</a></li>
+  <li><a href="#why-the-simple-regression-is-not-enough" id="toc-why-the-simple-regression-is-not-enough" class="nav-link" data-scroll-target="#why-the-simple-regression-is-not-enough"><span class="header-section-number">2.8</span> Why the simple regression is not enough</a></li>
+  <li><a href="#a-shopping-example" id="toc-a-shopping-example" class="nav-link" data-scroll-target="#a-shopping-example"><span class="header-section-number">2.9</span> A shopping example</a></li>
+  <li><a href="#from-the-shop-to-wages" id="toc-from-the-shop-to-wages" class="nav-link" data-scroll-target="#from-the-shop-to-wages"><span class="header-section-number">2.10</span> From the shop to wages</a></li>
+  <li><a href="#what-do-we-do-with-delta-u-this-time" id="toc-what-do-we-do-with-delta-u-this-time" class="nav-link" data-scroll-target="#what-do-we-do-with-delta-u-this-time"><span class="header-section-number">2.11</span> What do we do with <span class="math inline">\(\Delta u\)</span> this time?</a></li>
+  <li><a href="#is-holding-experience-fixed-also-an-assumption" id="toc-is-holding-experience-fixed-also-an-assumption" class="nav-link" data-scroll-target="#is-holding-experience-fixed-also-an-assumption"><span class="header-section-number">2.12</span> Is “holding experience fixed” also an assumption?</a></li>
+  <li><a href="#causality-problem-through-mrm-zcma" id="toc-causality-problem-through-mrm-zcma" class="nav-link" data-scroll-target="#causality-problem-through-mrm-zcma"><span class="header-section-number">2.13</span> Causality problem through MRM: ZCMA</a></li>
   </ul></li>
   <li><a href="#multiple-regression-mechanics-and-bias" id="toc-multiple-regression-mechanics-and-bias" class="nav-link" data-scroll-target="#multiple-regression-mechanics-and-bias"><span class="header-section-number">3</span> Multiple regression: mechanics and bias</a>
   <ul class="collapse">
@@ -302,7 +310,7 @@ window.Quarto = {
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/data_loading.html">Ders notları</a></li><li class="breadcrumb-item"><a href="../lectures/ols_short.html">4 · Çoklu regresyon analizi</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/io.html">Ders notları</a></li><li class="breadcrumb-item"><a href="../lectures/ols_short.html">4 · Çoklu regresyon analizi</a></li></ol></nav>
 <div class="quarto-title">
 <h1 class="title">Regression analysis</h1>
 </div>
@@ -389,34 +397,147 @@ y = \beta_0+\beta_1x_1+\beta_2x_2+\beta_3x_3+\beta_4x_4+\beta_5x_5+\beta_6x_6 + 
 <li><p>Unfortunately, “holding other factors fixed” is not easy in practice. <strong>The key question in most empirical studies is: Have enough other factors been held fixed to make a case for causality?</strong></p></li>
 </ul>
 </section>
-<section id="the-simple-regression-model-and-first-differences" class="level2" data-number="2.2">
-<h2 data-number="2.2" class="anchored" data-anchor-id="the-simple-regression-model-and-first-differences"><span class="header-section-number">2.2</span> The simple regression model and first differences</h2>
+<section id="the-simple-regression-model" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="the-simple-regression-model"><span class="header-section-number">2.2</span> The simple regression model</h2>
 <ul>
-<li><p>We try to explain how <span class="math inline">\(y\)</span> changes with <span class="math inline">\(x\)</span>. The Simple Linear Regression Model (SRM) is defined as <span class="math display">\[
+<li><p>We try to explain how <span class="math inline">\(y\)</span> changes with <span class="math inline">\(x\)</span>. The Simple Linear Regression Model (SRM) is defined as</p>
+<p><span class="math display">\[
 y=\beta_0+\beta_1 x+u
 \]</span></p>
 <ul>
-<li><span class="math inline">\(y\)</span>: dependent variable or explained variable or response variable or regressand</li>
-<li><span class="math inline">\(x\)</span>: independent variable or explanatory variable or control variable or regressor or covariate</li>
-<li><span class="math inline">\(u\)</span>: error term or disturbance that represents all factors other than <span class="math inline">\(x\)</span> that affect <span class="math inline">\(y\)</span>.</li>
-<li><span class="math inline">\(\beta_1\)</span>: slope parameter; <span class="math inline">\(\beta_0\)</span>: constant term or intercept</li>
+<li><p><span class="math inline">\(y\)</span>: dependent variable or explained variable or response variable or regressand</p></li>
+<li><p><span class="math inline">\(x\)</span>: independent variable or explanatory variable or control variable or regressor or covariate</p></li>
+<li><p><span class="math inline">\(u\)</span>: error term or disturbance that represents all factors other than <span class="math inline">\(x\)</span> that affect <span class="math inline">\(y\)</span>.</p></li>
+<li><p><span class="math inline">\(\beta_1\)</span>: slope parameter; <span class="math inline">\(\beta_0\)</span>: constant term or intercept</p></li>
 </ul></li>
-<li><p><strong>Ex.</strong> <span class="math inline">\(wage=\beta_0+\beta_1 educ+u\)</span>, where <span class="math inline">\(u\)</span> represents experience, ability, family background, quality of education, etc.</p></li>
-<li><p>Let us take first differences of the SRM: <span class="math display">\[
-\Delta wage=\beta_1\Delta educ + \Delta u
-\]</span></p></li>
-<li><p>What is <span class="math inline">\(\Delta\)</span>? The first thing that comes to mind is the change over time. However, with the typical data we have (cross-sectional data), <span class="math inline">\(\Delta\)</span> refers to the difference between any two individuals.</p></li>
-<li><p>When we compare any two individuals, the difference in <span class="math inline">\(wage\)</span> may come either from differences in <span class="math inline">\(educ\)</span>, or from differences in other factors (<span class="math inline">\(u\)</span>).</p></li>
-<li><p>In order to have a causal effect of education on wage, we need education levels to differ among selected individuals (<span class="math inline">\(\Delta educ\neq 0\)</span>) while <em>all other characteristics in <span class="math inline">\(u\)</span></em> are the same (<span class="math inline">\(\Delta u = 0\)</span>). This guarantees that the wage difference comes exclusively from education differences.</p></li>
-<li><p>Since <span class="math inline">\(u\)</span> represents all factors other than <span class="math inline">\(educ\)</span>, “hold other factors fixed” translates as <span class="math inline">\(\Delta u = 0\)</span>. Thus, <span class="math inline">\(\Delta wage=\beta_1\Delta educ\)</span> only if <span class="math inline">\(\Delta u = 0\)</span>.</p></li>
-<li><p>When <span class="math inline">\(\Delta u=0\)</span>, this gives <span class="math inline">\(\beta_1=\Delta wage/\Delta educ\)</span>: ceteris paribus is what allows us to recover <span class="math inline">\(\beta_1\)</span> directly from the comparison.</p></li>
-<li><p>In practice, this would require individuals with different levels of education to have the same levels of IQ, experience, family background, etc.</p></li>
-<li><p>Unfortunately, that cannot be true in this SRM. We will see in the next weeks that accounting for experience is easy, while we will have a hard time controlling for IQ and family background.</p></li>
-<li><p>Thus, the major issue is whether the <em>ceteris paribus</em> principle is respected. How can we be sure that <span class="math inline">\(\Delta u = 0\)</span> when <span class="math inline">\(educ\)</span> changes, while we cannot observe <span class="math inline">\(u\)</span> directly? <span class="math inline">\(\Rightarrow\)</span> randomization (if possible!).</p></li>
 </ul>
 </section>
-<section id="randomization" class="level2" data-number="2.3">
-<h2 data-number="2.3" class="anchored" data-anchor-id="randomization"><span class="header-section-number">2.3</span> Randomization</h2>
+<section id="comparing-two-people" class="level2" data-number="2.3">
+<h2 data-number="2.3" class="anchored" data-anchor-id="comparing-two-people"><span class="header-section-number">2.3</span> Comparing two people</h2>
+<ul>
+<li><p>We want to know the effect of education on wage:</p>
+<p><span class="math display">\[
+wage=\beta_0+\beta_1 educ+u
+\]</span></p>
+<p><span class="math inline">\(u\)</span> contains all other factors that affect wage: experience, ability, family background, etc.</p></li>
+<li><p><strong>Meaning of <span class="math inline">\(\beta_1\)</span></strong>: how much the wage changes with one more year of education when everything in <span class="math inline">\(u\)</span> stays the same (<em>ceteris paribus</em>).</p></li>
+<li><p>How can we find it? Compare two people. Let <span class="math inline">\(\Delta\)</span> be the difference <em>between these two people</em> (not a change over time):</p>
+<p><span class="math display">\[
+\Delta wage=\beta_1\Delta educ+\Delta u
+\]</span></p></li>
+<li><p>Say the first one has one more year of education, <span class="math inline">\(\Delta educ=1\)</span>. Then</p>
+<p><span class="math display">\[
+\Delta wage=\beta_1+\Delta u
+\]</span></p></li>
+<li><p>We see <span class="math inline">\(\Delta wage\)</span> in the data. We do not know <span class="math inline">\(\beta_1\)</span>, and we do not see <span class="math inline">\(\Delta u\)</span>: <strong>one equation, two unknowns</strong>.</p></li>
+<li><p>If the two people were the same in everything else, we would have <span class="math inline">\(\Delta u=0\)</span> and the wage difference would be <span class="math inline">\(\beta_1\)</span>. But two people are never the same in everything else.</p></li>
+<li><p>Does a third person help? We get one more equation, but also one more unknown: this person has his or her own <span class="math inline">\(u\)</span>.</p></li>
+<li><p>So more data alone do not solve the problem. We need an assumption about <span class="math inline">\(u\)</span>.</p></li>
+</ul>
+</section>
+<section id="from-two-people-to-averages" class="level2" data-number="2.4">
+<h2 data-number="2.4" class="anchored" data-anchor-id="from-two-people-to-averages"><span class="header-section-number">2.4</span> From two people to averages</h2>
+<ul>
+<li><p>We cannot ask that two people are the same. We can ask for less: that people with different education are the same <strong>on average</strong> in everything else. This is the <strong>zero conditional mean assumption</strong> (ZCMA):</p>
+<p><span class="math display">\[
+E(u\mid educ)=0
+\]</span></p></li>
+<li><p>Compare the average wage of two groups, with <span class="math inline">\(x+1\)</span> and with <span class="math inline">\(x\)</span> years of education:</p>
+<p><span class="math display">\[
+E(wage\mid x+1)-E(wage\mid x)=\beta_1+\underbrace{E(u\mid x+1)-E(u\mid x)}_{=\,0\text{ with ZCMA}}
+\]</span></p>
+<p>Again one equation and two unknowns. ZCMA says that the second unknown is zero: we put <span class="math inline">\(\Delta u=0\)</span>.</p></li>
+<li><p>ZCMA does <em>not</em> say that <span class="math inline">\(\Delta u=0\)</span> for each pair of people. For some pairs <span class="math inline">\(\Delta u\)</span> is positive, for others negative. On average they cancel.</p></li>
+</ul>
+</section>
+<section id="what-do-we-do-with-delta-u" class="level2" data-number="2.5">
+<h2 data-number="2.5" class="anchored" data-anchor-id="what-do-we-do-with-delta-u"><span class="header-section-number">2.5</span> What do we do with <span class="math inline">\(\Delta u\)</span>?</h2>
+<ul>
+<li><p>In the <code>wage1</code> data we compare all people with each other and take a (weighted) average of the wage differences per year of education:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>On average, people with</th>
+<th>educ</th>
+<th><span class="math inline">\(u\)</span></th>
+<th>wage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>one more year of education</td>
+<td>1</td>
+<td>?</td>
+<td>0.541</td>
+</tr>
+</tbody>
+</table>
+<p>We do not see the difference in <span class="math inline">\(u\)</span>. Put the numbers into the model:</p>
+<p><span class="math display">\[
+0.541=\beta_1+\Delta u
+\]</span></p>
+<p>One equation, two unknowns.</p></li>
+<li><p>With ZCMA <strong>we put <span class="math inline">\(\Delta u=0\)</span></strong>. Only now can we find <span class="math inline">\(\beta_1\)</span>: <span class="math inline">\(\hat\beta_1=\)</span> 0.541. This is what OLS does:</p></li>
+</ul>
+<div id="90771fdd" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>wage1 <span class="op">=</span> woo.data(<span class="st">"wage1"</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(smf.ols(<span class="st">"wage ~ educ"</span>, data<span class="op">=</span>wage1).fit().params)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Intercept   -0.904852
+educ         0.541359
+dtype: float64</code></pre>
+</div>
+</div>
+<ul>
+<li><p>One equation with one unknown is easy. The difficult step is <span class="math inline">\(\Delta u=0\)</span>.</p></li>
+<li><p><code>smf.ols</code> puts <span class="math inline">\(\Delta u=0\)</span> in every data set. It does not ask us if this is true. We must ask it ourselves.</p></li>
+<li><p>What if it is not true? Say people with more education also have more ability. Then a part of the 0.541 dollars comes from ability. But we put <span class="math inline">\(\Delta u=0\)</span>, so this part goes to education.</p></li>
+<li><p>Experience is also in <span class="math inline">\(u\)</span>. Do people with more and with less education have the same experience? We will check this later.</p></li>
+<li><p>Do not mix three things:</p>
+<ul>
+<li><p><strong>Meaning</strong>: <span class="math inline">\(\beta_1\)</span> is the effect of one more year of education, other factors fixed. This is what we want to know.</p></li>
+<li><p><strong>Assumption</strong>: ZCMA, <span class="math inline">\(\Delta u=0\)</span> on average. It allows us to learn <span class="math inline">\(\beta_1\)</span> from the data.</p></li>
+<li><p><strong>Estimation</strong>: OLS. It puts <span class="math inline">\(\Delta u=0\)</span> and gives a number, <span class="math inline">\(\hat\beta_1\)</span>, in every data set. This number is a good estimate of <span class="math inline">\(\beta_1\)</span> only if the assumption is true.</p></li>
+</ul></li>
+</ul>
+</section>
+<section id="and-beta_0-how-high-is-the-line" class="level2" data-number="2.6">
+<h2 data-number="2.6" class="anchored" data-anchor-id="and-beta_0-how-high-is-the-line"><span class="header-section-number">2.6</span> And <span class="math inline">\(\beta_0\)</span>? How high is the line?</h2>
+<ul>
+<li>The slope says how <em>steep</em> the line is. It does not say how <em>high</em> it is: we can move the line up or down and the slope stays the same.</li>
+</ul>
+<div id="7869c184" class="cell" data-execution_count="4">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="ols_short_files/figure-html/cell-5-output-1.png" class="quarto-figure quarto-figure-center figure-img" width="601" height="312"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li><p>Look at the average person. We know the slope, <span class="math inline">\(\hat\beta_1=\)</span> 0.541:</p>
+<p><span class="math display">\[
+\underbrace{5.90}_{\text{average wage}}
+=\beta_0+0.541\times
+\underbrace{12.563}_{\text{average educ}}
++\underbrace{\;?\;}_{\text{average } u}
+\]</span></p>
+<p>Again one equation, two unknowns: <span class="math inline">\(\beta_0\)</span> and the average of <span class="math inline">\(u\)</span>.</p></li>
+<li><p>Again we need an assumption: <span class="math inline">\(E(u)=0\)</span>. <strong>We put the average of <span class="math inline">\(u\)</span> equal to zero</strong>. Then</p>
+<p><span class="math display">\[
+\hat\beta_0=5.90-6.80=-0.90
+\]</span></p>
+<p>This is the formula <span class="math inline">\(\hat\beta_0=\bar y-\hat\beta_1\bar x\)</span>.</p></li>
+<li><p>So the line goes through the average person. If it is higher, people earn on average less than the line says. If it is lower, they earn on average more.</p></li>
+<li><p>What does -0.90 mean? It is the predicted wage of somebody with no education at all. A negative wage makes no sense, and only 2 of the 526 people have <span class="math inline">\(educ=0\)</span>. Here <span class="math inline">\(\hat\beta_0\)</span> only sets the height of the line.</p></li>
+<li><p>What if <span class="math inline">\(E(u)=0\)</span> is not true? Say the other factors add 2 dollars to the wage on average. Then these 2 dollars go into <span class="math inline">\(\hat\beta_0\)</span>: the line is higher by 2, but the slope does not change. So this assumption is harmless for <span class="math inline">\(\hat\beta_1\)</span>.</p></li>
+<li><p>The strong assumption is the other one, <span class="math inline">\(\Delta u=0\)</span>: the average of <span class="math inline">\(u\)</span> is the same <em>at every level of education</em>.</p></li>
+<li><p>How can we be sure that <span class="math inline">\(\Delta u=0\)</span> when <span class="math inline">\(educ\)</span> changes, while we do not observe <span class="math inline">\(u\)</span>? <span class="math inline">\(\Rightarrow\)</span> randomization (if possible!)</p></li>
+</ul>
+</section>
+<section id="randomization" class="level2" data-number="2.7">
+<h2 data-number="2.7" class="anchored" data-anchor-id="randomization"><span class="header-section-number">2.7</span> Randomization</h2>
 <p><strong>Ex.</strong> Effects of fertilizer on crop yield</p>
 <ul>
 <li>Since yield is affected by fertilizer as well as other factors such as rainfall, quality of land, etc., we need a ceteris paribus approach.</li>
@@ -437,43 +558,246 @@ y=\beta_0+\beta_1 x+u
 <li><p>Experience is observable (easy to measure), whereas ability is not. As a result, when estimating the effect of education on wages, it is easy to hold experience fixed, but accounting for unobservable factors such as ability is much more difficult.</p></li>
 </ul>
 </section>
-<section id="causality-problem-through-mrm-motivation" class="level2" data-number="2.4">
-<h2 data-number="2.4" class="anchored" data-anchor-id="causality-problem-through-mrm-motivation"><span class="header-section-number">2.4</span> Causality problem through MRM: motivation</h2>
+<section id="why-the-simple-regression-is-not-enough" class="level2" data-number="2.8">
+<h2 data-number="2.8" class="anchored" data-anchor-id="why-the-simple-regression-is-not-enough"><span class="header-section-number">2.8</span> Why the simple regression is not enough</h2>
 <ul>
-<li><p>As we saw in the case of SRM, the main problem is omitted variables in the error term. SRM requires <span class="math inline">\(E(u \mid educ)=0\)</span>: on average, omitted factors in <span class="math inline">\(u\)</span> do not vary systematically with education.</p></li>
-<li><p>When we have more information on characteristics relevant for wage determination—say experience (<span class="math inline">\(Exper\)</span>) and a proxy for innate ability (<span class="math inline">\(IQ\)</span>)—we can check whether this assumption is plausible. In practice, it almost never is.</p></li>
-<li><p>What to do? Drop the SRM and use an MRM: <span class="math display">\[
-wage=\beta_0+\beta_1 educ + \beta_2 Exper + \beta_3 IQ + u
-\]</span></p></li>
-<li><p>The MRM does not require the omitted factors (in <span class="math inline">\(u\)</span>) to be identical across individuals; it requires them to be uncorrelated (in mean) with the included regressors. We correct for differences in <span class="math inline">\(Exper\)</span> and <span class="math inline">\(IQ\)</span> when estimating <span class="math inline">\(\beta_1\)</span>.</p></li>
-<li><p>Even if individuals differ in <span class="math inline">\(Exper\)</span> and <span class="math inline">\(IQ\)</span>, the estimate of <span class="math inline">\(\beta_1\)</span> measures the effect of <span class="math inline">\(educ\)</span> on wage <em>after</em> controlling for those differences—as if everyone had the same <span class="math inline">\(Exper\)</span> and <span class="math inline">\(IQ\)</span>.</p></li>
-<li><p>We do not change the data. Yet the MRM lets us compute the wage difference that would arise <em>if compared individuals had the same experience and IQ</em>. This is what <em>controlling for</em> (or <em>holding other factors fixed</em>) means.</p></li>
+<li>Back to education and wage. In the simple regression experience is a part of <span class="math inline">\(u\)</span>. ZCMA then needs that people with different education have the same experience <em>on average</em>. We can check this:</li>
+</ul>
+<div id="c2f262de" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    pl.from_pandas(wage1)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"educ"</span>).is_in([<span class="dv">8</span>, <span class="dv">12</span>, <span class="dv">16</span>]))</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    .group_by(<span class="st">"educ"</span>).agg(pl.col(<span class="st">"exper"</span>).mean())</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    .sort(<span class="st">"educ"</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>shape: (3, 2)
+┌──────┬───────────┐
+│ educ ┆ exper     │
+│ ---  ┆ ---       │
+│ i64  ┆ f64       │
+╞══════╪═══════════╡
+│ 8    ┆ 31.409091 │
+│ 12   ┆ 18.146465 │
+│ 16   ┆ 12.352941 │
+└──────┴───────────┘</code></pre>
+</div>
+</div>
+<ul>
+<li><p>It is not true. People who stay at school longer start to work later.</p></li>
+<li><p>So when we compare two groups with different education, two things change at the same time: education goes up and experience goes down. The slope 0.54 mixes the two effects.</p></li>
+<li><p>Remark: the simple regression does <em>not</em> need people with exactly the same experience. It needs that experience and education are not related.</p></li>
 </ul>
 </section>
-<section id="causality-problem-through-mrm-zcma" class="level2" data-number="2.5">
-<h2 data-number="2.5" class="anchored" data-anchor-id="causality-problem-through-mrm-zcma"><span class="header-section-number">2.5</span> Causality problem through MRM: ZCMA</h2>
+<section id="a-shopping-example" class="level2" data-number="2.9">
+<h2 data-number="2.9" class="anchored" data-anchor-id="a-shopping-example"><span class="header-section-number">2.9</span> A shopping example</h2>
 <ul>
-<li><p>Unfortunately, not all variables we want to control for are available. Typically <span class="math inline">\(IQ\)</span> is missing. To simplify, assume <span class="math inline">\(u\)</span> is mainly ability. Then we estimate <span class="math display">\[
-wage = \beta_0+\beta_1 educ + \beta_2 Exper + u
-\]</span> which will bias the parameter estimates.</p></li>
-<li><p>We need two hypotheses to estimate the <span class="math inline">\(\beta\)</span>’s:</p>
-<ul>
-<li><span class="math inline">\(E(u)=0\)</span>: the average value of <span class="math inline">\(u\)</span> is zero in the population.</li>
-<li><span class="math inline">\(E(u \mid x_1,x_2,...)=E(u)\)</span>: the average value of <span class="math inline">\(u\)</span> does not depend on the values of the <span class="math inline">\(x\)</span>’s.</li>
-</ul></li>
-<li><p>Combining these gives the <em>zero conditional mean assumption</em> (ZCMA): <span class="math display">\[
-E(u \mid x_1,x_2,\dots)=0.
+<li><p>You buy apples and bread. You have two receipts. They show what you bought and the total, but <em>not</em> the prices:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th>apples (kg)</th>
+<th>bread</th>
+<th>total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Receipt 1</td>
+<td>4</td>
+<td>1</td>
+<td>14</td>
+</tr>
+<tr class="even">
+<td>Receipt 2</td>
+<td>2</td>
+<td>3</td>
+<td>12</td>
+</tr>
+</tbody>
+</table></li>
+<li><p>What is the price of apples? The first receipt alone does not tell us. Apples at 3 and bread at 2 give 14. Apples at 2 and bread at 6 also give 14. One equation, two unknowns.</p></li>
+<li><p>With two receipts there is only one answer: apples 3, bread 2.</p>
+<p><span class="math display">\[
+4\times 3+1\times 2=14,\qquad 2\times 3+3\times 2=12
 \]</span></p></li>
-<li><p>How to interpret these hypotheses? Consider again <span class="math display">\[
-wage = \beta_0+\beta_1 educ + \beta_2 Exper + u.
-\]</span> ZCMA implies <span class="math inline">\(E(u\mid educ, Exper)=0\)</span>: the <em>average</em> ability level is the same at all education and experience levels (not that every individual has the same ability). Then <span class="math display">\[
-\beta_1 = E(wage\mid educ=x+1, Exper=y) - E(wage\mid educ=x, Exper=y),
-\]</span> the return to education <strong>for individuals with the same experience level <span class="math inline">\(y\)</span></strong>. Since this corrects for differences in experience, it increases the chances that ZCMA holds.</p></li>
-<li><p>The ZCMA hypothesis <span class="math inline">\(E(u\mid x)=E(u)\)</span> implies, for example, <span class="math display">\[
+<li><p>We did not find one price first and then the other. We found the two prices <strong>together</strong>: they fit both receipts.</p></li>
+</ul>
+</section>
+<section id="from-the-shop-to-wages" class="level2" data-number="2.10">
+<h2 data-number="2.10" class="anchored" data-anchor-id="from-the-shop-to-wages"><span class="header-section-number">2.10</span> From the shop to wages</h2>
+<ul>
+<li><p>Take experience out of <span class="math inline">\(u\)</span> and put it into the model, <span class="math inline">\(wage=\beta_0+\beta_1educ+\beta_2exper+u\)</span>. For two people:</p>
+<p><span class="math display">\[
+\Delta wage=\beta_1\Delta educ+\beta_2\Delta exper+\Delta u
+\]</span></p>
+<p>Each comparison of two people is like a receipt:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Shop</th>
+<th>Wages</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>total</td>
+<td>difference in wage</td>
+</tr>
+<tr class="even">
+<td>quantities of apples and bread</td>
+<td>differences in education and experience</td>
+</tr>
+<tr class="odd">
+<td>the two prices (unknown)</td>
+<td><span class="math inline">\(\beta_1\)</span> and <span class="math inline">\(\beta_2\)</span> (unknown)</td>
+</tr>
+<tr class="even">
+<td>we forget the bread</td>
+<td>simple regression: experience is in <span class="math inline">\(u\)</span></td>
+</tr>
+</tbody>
+</table></li>
+<li><p>There is one difference. A receipt contains only apples and bread. Wages also contain <span class="math inline">\(u\)</span>: ability, family background, etc. So each comparison has one more unknown, <span class="math inline">\(\Delta u\)</span>. What do we do with it?</p></li>
+</ul>
+</section>
+<section id="what-do-we-do-with-delta-u-this-time" class="level2" data-number="2.11">
+<h2 data-number="2.11" class="anchored" data-anchor-id="what-do-we-do-with-delta-u-this-time"><span class="header-section-number">2.11</span> What do we do with <span class="math inline">\(\Delta u\)</span> this time?</h2>
+<ul>
+<li><p>We need two “receipts”. We do not take two people, but two averages from the <code>wage1</code> data:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>On average, people with</th>
+<th>educ</th>
+<th>exper</th>
+<th><span class="math inline">\(u\)</span></th>
+<th>wage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>(A) one more year of education</td>
+<td>1</td>
+<td>-1.468</td>
+<td>?</td>
+<td>0.541</td>
+</tr>
+<tr class="even">
+<td>(B) one more year of experience</td>
+<td>-0.061</td>
+<td>1</td>
+<td>?</td>
+<td>0.031</td>
+</tr>
+</tbody>
+</table>
+<p>For example (A): people with one more year of education have 1.468 years less experience, and their wage is higher by 0.541 dollars. We do not see the difference in <span class="math inline">\(u\)</span>.</p></li>
+<li><p>Put them into the model:</p>
+<p><span class="math display">\[
+\begin{aligned}
+0.541 &amp;= \beta_1-1.468\,\beta_2+\Delta u_A &amp;&amp; \text{(A)}\\
+0.031 &amp;= -0.061\,\beta_1+\beta_2+\Delta u_B &amp;&amp; \text{(B)}
+\end{aligned}
+\]</span></p>
+<p>Two equations, but <strong>four</strong> unknowns: <span class="math inline">\(\beta_1\)</span>, <span class="math inline">\(\beta_2\)</span>, <span class="math inline">\(\Delta u_A\)</span>, <span class="math inline">\(\Delta u_B\)</span>.</p></li>
+<li><p>What is <span class="math inline">\(\Delta u_A\)</span>? It is the difference in everything else, for example ability, between people with one more year of education and the others.</p></li>
+<li><p>Here we use the zero conditional mean assumption:</p>
+<p><span class="math display">\[
+E(u\mid educ, exper)=0
+\]</span></p>
+<p>On average, people with different education and experience are the same in everything else. So <strong>we put <span class="math inline">\(\Delta u_A=0\)</span> and <span class="math inline">\(\Delta u_B=0\)</span></strong>.</p></li>
+<li><p>Only now do we have two equations and two unknowns, as with the receipts. The two numbers that fit both are <span class="math inline">\(\hat\beta_1=\)</span> 0.644 and <span class="math inline">\(\hat\beta_2=\)</span> 0.070. OLS gives the same:</p></li>
+</ul>
+<div id="23bda5e6" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(smf.ols(<span class="st">"wage ~ educ + exper"</span>, data<span class="op">=</span>wage1).fit().params)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Intercept   -3.390539
+educ         0.644272
+exper        0.070095
+dtype: float64</code></pre>
+</div>
+</div>
+<ul>
+<li><p>Two equations with two unknowns are easy. The difficult step is <span class="math inline">\(\Delta u=0\)</span>.</p></li>
+<li><p><code>smf.ols</code> puts <span class="math inline">\(\Delta u=0\)</span> in every data set. It does not ask us if this is true. We must ask it ourselves.</p></li>
+<li><p>What if it is not true? Say people with more education also have more ability. Then <span class="math inline">\(\Delta u_A&gt;0\)</span>: a part of the 0.541 dollars comes from ability. But we put <span class="math inline">\(\Delta u_A=0\)</span>, so this part goes to education, and 0.644 is too high.</p></li>
+<li><p>The same thing happened in the simple regression. There we also put <span class="math inline">\(\Delta u=0\)</span>. But experience was in <span class="math inline">\(u\)</span>, and we saw that it is not the same.</p></li>
+</ul>
+</section>
+<section id="is-holding-experience-fixed-also-an-assumption" class="level2" data-number="2.12">
+<h2 data-number="2.12" class="anchored" data-anchor-id="is-holding-experience-fixed-also-an-assumption"><span class="header-section-number">2.12</span> Is “holding experience fixed” also an assumption?</h2>
+<ul>
+<li><p><strong>Question</strong>: in the simple regression we <em>assume</em> that people have the same experience. In the multiple regression we say “<em>if</em> they had the same experience”. Is this not the same assumption?</p></li>
+<li><p>No.&nbsp;Look at receipt 1 again: 4 kilos of apples, 1 bread, total 14.</p>
+<ul>
+<li><p>The simple regression makes a <strong>claim</strong>: “There is no bread in the bag.” So a kilo of apples costs <span class="math inline">\(14/4=3.5\)</span>. The claim is false, and the price is wrong.</p></li>
+<li><p>The multiple regression asks a <strong>question</strong>: “How much would we pay without the bread?” We know that there is bread in the bag, and we know its price, 2. So we can calculate: <span class="math inline">\(14-2=12\)</span>, and a kilo of apples costs <span class="math inline">\(12/4=3\)</span>.</p></li>
+</ul></li>
+<li><p>A claim can be false. A question cannot be false: we never said that there is no bread.</p></li>
+<li><p>The same with wages. Take (A), people with one more year of education:</p>
+<p><span class="math display">\[
+0.541 = \beta_1-1.468\,\beta_2+\Delta u_A
+\]</span></p>
+<ul>
+<li><p>The simple regression <strong>claims</strong>: “Their experience is the same as the others.” This is false: they have 1.468 years less. The result is 0.541.</p></li>
+<li><p>The multiple regression <strong>asks</strong>: “How much more would they earn with the same experience?” We know that they do not have the same experience. They have 1.468 years less, and one year is worth 0.070 dollars. This costs them 1.468 <span class="math inline">\(\times\)</span> 0.070 <span class="math inline">\(=\)</span> 0.103 dollars. With the same experience the difference would be 0.541 <span class="math inline">\(+\)</span> 0.103 <span class="math inline">\(=\)</span> 0.644 dollars.</p></li>
+</ul></li>
+<li><p>This is <strong>holding experience fixed</strong>, or <strong>controlling for experience</strong>. It is a calculation. It says nothing about who is in the data.</p></li>
+<li><p>So, is there no assumption in the multiple regression? There is one. But it is not about experience, it is about what is still in <span class="math inline">\(u\)</span>:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Simple regression</th>
+<th>Multiple regression</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>What is in <span class="math inline">\(u\)</span>?</td>
+<td>experience, ability, …</td>
+<td>ability, …</td>
+</tr>
+<tr class="even">
+<td>We put <span class="math inline">\(\Delta u=0\)</span>. So we claim:</td>
+<td>on average the same experience, the same ability, …</td>
+<td>on average the same ability, …</td>
+</tr>
+<tr class="odd">
+<td>Is this true?</td>
+<td>No.&nbsp;We see that experience is different.</td>
+<td>We do not know. We do not see ability.</td>
+</tr>
+</tbody>
+</table></li>
+<li><p>We need this assumption to find the “price” of experience, 0.070. And we suppose that each year of experience has the same price.</p></li>
+<li><p>In the multiple regression we assume <em>less</em>, not nothing. We control for what we can measure, so that <span class="math inline">\(\Delta u=0\)</span> becomes more plausible for what we cannot measure.</p></li>
+</ul>
+</section>
+<section id="causality-problem-through-mrm-zcma" class="level2" data-number="2.13">
+<h2 data-number="2.13" class="anchored" data-anchor-id="causality-problem-through-mrm-zcma"><span class="header-section-number">2.13</span> Causality problem through MRM: ZCMA</h2>
+<ul>
+<li><p>Unfortunately, not all variables we want to control for are available. Typically (IQ) (ability) is missing. It stays in (u):</p>
+<p><span class="math display">\[
+wage = \beta_0+\beta_1 educ + \beta_2 Exper + u
+\]</span></p></li>
+<li><p>ZCMA implies (E(ueduc, Exper)=0): the <em>average</em> ability level is the same at all education and experience levels (not that every individual has the same ability). For example,</p>
+<p><span class="math display">\[
 E(IQ \mid educ=5, Exper=10) = E(IQ \mid educ=15, Exper=10) = E(IQ).
-\]</span> Average ability is the same at all combinations of education and experience levels.</p></li>
+\]</span></p></li>
 <li><p>If ability is correlated with education, experience, or any other regressor, we cannot, <em>in general</em>, get unbiased estimates of all parameters. And since ability is unobserved, we can never know for sure whether it is balanced across education–experience combinations.</p></li>
-<li><p>In the fertilizer example, fertilizer levels are chosen independently of other factors (especially land quality), so <span class="math inline">\(E(u\mid x)=0\)</span> holds by construction. This is the power of <em>randomization</em>.</p></li>
+<li><p>In the fertilizer example, fertilizer levels are chosen independently of other factors (especially land quality), so (E(ux)=0) holds by construction. This is the power of <em>randomization</em>.</p></li>
 <li><p>Since randomization is rarely possible in the social sciences, we need other strategies. Panel data methods and difference-in-differences are two options: both use within-unit variation over time to difference out time-invariant omitted factors like ability.</p></li>
 </ul>
 </section>
@@ -486,10 +810,10 @@ E(IQ \mid educ=5, Exper=10) = E(IQ \mid educ=15, Exper=10) = E(IQ).
 <p><span class="math display">\[
 colGPA = \beta_0 + \beta_1\, hsGPA + \beta_2\, ACT + u
 \]</span></p>
-<div id="07d9b01d" class="cell" data-execution_count="3">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>reg <span class="op">=</span> smf.ols(<span class="st">"colGPA ~ hsGPA + ACT"</span>, data<span class="op">=</span>gpa1).fit()</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg.summary2().tables[<span class="dv">1</span>])</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg.rsquared)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="bb48e525" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>reg <span class="op">=</span> smf.ols(<span class="st">"colGPA ~ hsGPA + ACT"</span>, data<span class="op">=</span>gpa1).fit()</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg.summary2().tables[<span class="dv">1</span>])</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg.rsquared)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>              Coef.  Std.Err.         t     P&gt;|t|    [0.025    0.975]
 Intercept  1.286328  0.340822  3.774191  0.000238  0.612419  1.960237
@@ -524,13 +848,13 @@ R^2 \equiv \frac{SSE}{SST} = 1- \frac{SSR}{SST}
 <section id="example-simple-vs.-multiple-regression" class="level2" data-number="3.2">
 <h2 data-number="3.2" class="anchored" data-anchor-id="example-simple-vs.-multiple-regression"><span class="header-section-number">3.2</span> Example: simple vs.&nbsp;multiple regression</h2>
 <p>What if we run the two simple regressions separately?</p>
-<div id="916713b5" class="cell" data-execution_count="4">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>reg2 <span class="op">=</span> smf.ols(<span class="st">"colGPA ~ ACT"</span>, data<span class="op">=</span>gpa1).fit()</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg2.summary2().tables[<span class="dv">1</span>])</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg2.rsquared)</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>reg3 <span class="op">=</span> smf.ols(<span class="st">"colGPA ~ hsGPA"</span>, data<span class="op">=</span>gpa1).fit()</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg3.summary2().tables[<span class="dv">1</span>])</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg3.rsquared)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="0ac7955c" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>reg2 <span class="op">=</span> smf.ols(<span class="st">"colGPA ~ ACT"</span>, data<span class="op">=</span>gpa1).fit()</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg2.summary2().tables[<span class="dv">1</span>])</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg2.rsquared)</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>reg3 <span class="op">=</span> smf.ols(<span class="st">"colGPA ~ hsGPA"</span>, data<span class="op">=</span>gpa1).fit()</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg3.summary2().tables[<span class="dv">1</span>])</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg3.rsquared)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>              Coef.  Std.Err.         t         P&gt;|t|    [0.025    0.975]
 Intercept  2.402979  0.264203  9.095211  8.798591e-16  1.880604  2.925355
@@ -549,10 +873,10 @@ hsGPA      0.482435  0.089826  5.370779  3.211098e-07  0.304833  0.660036
 </ul>
 <p><strong>The puzzle.</strong> How can a variable be significant on its own but insignificant once we add one more regressor? And why does its coefficient shrink so much?</p>
 <p>The answer is that the two regressors are <strong>highly correlated</strong>: students with higher high school GPAs also tend to have higher ACT scores.</p>
-<div id="a5f15a5c" class="cell" data-execution_count="5">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>reg4 <span class="op">=</span> smf.ols(<span class="st">"hsGPA ~ ACT"</span>, data<span class="op">=</span>gpa1).fit()</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg4.summary2().tables[<span class="dv">1</span>])</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg4.rsquared)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="bad30ade" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>reg4 <span class="op">=</span> smf.ols(<span class="st">"hsGPA ~ ACT"</span>, data<span class="op">=</span>gpa1).fit()</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg4.summary2().tables[<span class="dv">1</span>])</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg4.rsquared)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>              Coef.  Std.Err.          t         P&gt;|t|    [0.025    0.975]
 Intercept  2.462537  0.217727  11.310188  1.959244e-21  2.032051  2.893022
@@ -572,13 +896,13 @@ ACT        0.038897  0.008952   4.345050  2.669348e-05  0.021197  0.056596
 </ol></li>
 <li><p>The resulting slope equals the coefficient on <span class="math inline">\(hsGPA\)</span> in the full multiple regression.</p></li>
 </ul>
-<div id="41c35c5f" class="cell" data-execution_count="6">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>reg1 <span class="op">=</span> smf.ols(<span class="st">"colGPA ~ hsGPA + ACT"</span>, data<span class="op">=</span>gpa1).fit()</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg1.params)</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>reg2 <span class="op">=</span> smf.ols(<span class="st">"hsGPA ~ ACT"</span>, data<span class="op">=</span>gpa1).fit()</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>gpa1[<span class="st">"rhat"</span>] <span class="op">=</span> reg2.resid</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>reg3 <span class="op">=</span> smf.ols(<span class="st">"colGPA ~ rhat"</span>, data<span class="op">=</span>gpa1).fit()   <span class="co"># slope = coefficient on hsGPA</span></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg3.params)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="516dc9fc" class="cell" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>reg1 <span class="op">=</span> smf.ols(<span class="st">"colGPA ~ hsGPA + ACT"</span>, data<span class="op">=</span>gpa1).fit()</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg1.params)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>reg2 <span class="op">=</span> smf.ols(<span class="st">"hsGPA ~ ACT"</span>, data<span class="op">=</span>gpa1).fit()</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>gpa1[<span class="st">"rhat"</span>] <span class="op">=</span> reg2.resid</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>reg3 <span class="op">=</span> smf.ols(<span class="st">"colGPA ~ rhat"</span>, data<span class="op">=</span>gpa1).fit()   <span class="co"># slope = coefficient on hsGPA</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg3.params)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Intercept    1.286328
 hsGPA        0.453456
@@ -611,13 +935,13 @@ colGPA = \beta_0 + \beta_1\, hsGPA + v, \qquad v = \beta_2\, ACT + u.
 <li><p><strong>Two ingredients.</strong> Bias is large when (i) the omitted variable strongly affects <span class="math inline">\(y\)</span> (large <span class="math inline">\(\beta_2\)</span>), and (ii) the omitted variable is strongly correlated with the included regressor (large <span class="math inline">\(\tilde \delta_1\)</span>).</p></li>
 <li><p>In our example, both are positive: ACT helps predict <span class="math inline">\(colGPA\)</span> (<span class="math inline">\(\beta_2 &gt; 0\)</span>) and high-school GPA correlates with ACT (<span class="math inline">\(\tilde \delta_1 &gt; 0\)</span>). The bias is therefore <strong>positive</strong> — the SRM coefficient on <span class="math inline">\(hsGPA\)</span> is pushed <em>up</em> relative to the true value.</p></li>
 </ul>
-<div id="1d9774c3" class="cell" data-execution_count="7">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>reg1 <span class="op">=</span> smf.ols(<span class="st">"colGPA ~ hsGPA + ACT"</span>, data<span class="op">=</span>gpa1).fit()   <span class="co"># MRM</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg1.params)</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>reg2 <span class="op">=</span> smf.ols(<span class="st">"ACT ~ hsGPA"</span>, data<span class="op">=</span>gpa1).fit()             <span class="co"># ACT on hsGPA</span></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg2.params)</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>reg3 <span class="op">=</span> smf.ols(<span class="st">"colGPA ~ hsGPA"</span>, data<span class="op">=</span>gpa1).fit()          <span class="co"># SRM</span></span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg3.params)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="bddbe5c8" class="cell" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>reg1 <span class="op">=</span> smf.ols(<span class="st">"colGPA ~ hsGPA + ACT"</span>, data<span class="op">=</span>gpa1).fit()   <span class="co"># MRM</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg1.params)</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>reg2 <span class="op">=</span> smf.ols(<span class="st">"ACT ~ hsGPA"</span>, data<span class="op">=</span>gpa1).fit()             <span class="co"># ACT on hsGPA</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg2.params)</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>reg3 <span class="op">=</span> smf.ols(<span class="st">"colGPA ~ hsGPA"</span>, data<span class="op">=</span>gpa1).fit()          <span class="co"># SRM</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg3.params)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Intercept    1.286328
 hsGPA        0.453456
@@ -645,10 +969,10 @@ dtype: float64</code></pre>
 <ul>
 <li>Say we want to know whether women earn less compared to men in the USA. One easy way is to compare mean hourly wages using the <code>wage1</code> data (a sample from the 1976 Current Population Survey).</li>
 </ul>
-<div id="fa7e0fd6" class="cell" data-execution_count="8">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>wage1 <span class="op">=</span> woo.data(<span class="st">"wage1"</span>)</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>wage1.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="8">
+<div id="83883ae3" class="cell" data-execution_count="13">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>wage1 <span class="op">=</span> woo.data(<span class="st">"wage1"</span>)</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>wage1.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="13">
 <div>
 
 
@@ -810,12 +1134,12 @@ dtype: float64</code></pre>
 <ul>
 <li>Average wage for both males and females in <code>wage1</code>:</li>
 </ul>
-<div id="50016074" class="cell" data-execution_count="9">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># average wage for men and women.</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>wage1_pl <span class="op">=</span> pl.from_pandas(wage1)</span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>mean_wage <span class="op">=</span> wage1_pl.group_by(<span class="st">"female"</span>).agg(pl.col(<span class="st">"wage"</span>).mean()).sort(<span class="st">"female"</span>)</span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>mean_wage</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="9">
+<div id="a82b2248" class="cell" data-execution_count="14">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># average wage for men and women.</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>wage1_pl <span class="op">=</span> pl.from_pandas(wage1)</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>mean_wage <span class="op">=</span> wage1_pl.group_by(<span class="st">"female"</span>).agg(pl.col(<span class="st">"wage"</span>).mean()).sort(<span class="st">"female"</span>)</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>mean_wage</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="14">
 <div><style>
 .dataframe > thead > tr,
 .dataframe > tbody > tr {
@@ -855,17 +1179,17 @@ dtype: float64</code></pre>
 wage = \beta_0+\delta_0 female+u
 \]</span> where <span class="math inline">\(female=0\)</span> for male workers and <span class="math inline">\(female=1\)</span> for female workers. <span class="math inline">\(\delta_0\)</span> is the difference in average hourly wage between females and males.</li>
 </ul>
-<div id="e3f3f1c9" class="cell" data-execution_count="10">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>reg <span class="op">=</span> smf.ols(<span class="st">"wage ~ female"</span>, data<span class="op">=</span>wage1).fit()</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="co">### look at the summary to determine whether the diff. is significant</span></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg.summary2().tables[<span class="dv">1</span>])</span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="co">### To get back "wage level" for women</span></span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> reg.params</span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(b)</span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="co">## male wage = beta_0</span></span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(b[<span class="st">"Intercept"</span>])</span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="co">## female effect = beta_0 + delta_0</span></span>
-<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(b[<span class="st">"Intercept"</span>] <span class="op">+</span> b[<span class="st">"female"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="d1e1ff5d" class="cell" data-execution_count="15">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>reg <span class="op">=</span> smf.ols(<span class="st">"wage ~ female"</span>, data<span class="op">=</span>wage1).fit()</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="co">### look at the summary to determine whether the diff. is significant</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg.summary2().tables[<span class="dv">1</span>])</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="co">### To get back "wage level" for women</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> reg.params</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(b)</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="co">## male wage = beta_0</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(b[<span class="st">"Intercept"</span>])</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a><span class="co">## female effect = beta_0 + delta_0</span></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(b[<span class="st">"Intercept"</span>] <span class="op">+</span> b[<span class="st">"female"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>              Coef.  Std.Err.          t          P&gt;|t|    [0.025    0.975]
 Intercept  7.099489  0.210008  33.805777  8.971839e-134  6.686928  7.512050
@@ -891,7 +1215,7 @@ wage = \beta_0+\delta_0 female+u
 <li><p>Can we say that being female causes lower wages? Or does the above mean that there is discrimination against women?</p></li>
 <li><p>For this to be causal we would need the zero conditional mean assumption: <span class="math inline">\(E(u \mid female)=0\)</span> (which implies <span class="math inline">\(\text{Cov}(female,u)=0\)</span> when <span class="math inline">\(E(u)=0\)</span>), meaning that the education level of both genders is the same on average. Is this so? Probably not! However, once we assume this, we can write <span class="math display">\[
 \delta_0 = E(wage \mid female=1) - E(wage \mid female=0)
-\]</span> so that the difference in hourly wages (<span class="math inline">\(\delta_0\)</span>) is only due to gender itself. All other characteristics are assumed to be the same for both genders.</p></li>
+\]</span> so that the difference in hourly wages (<span class="math inline">\(\delta_0\)</span>) is only due to gender itself. All other characteristics are assumed to be the same on average for both genders.</p></li>
 <li><p>In reality, we doubt that the zero conditional mean assumption holds. There are various factors that differ between women and men. Think about average education, experience, job quality, etc. All these factors are likely to affect wages.</p></li>
 <li><p>Wages of men and women may differ because of observable differences in education levels. In other words, <span class="math inline">\(\delta_0\)</span> will represent both the pure gender gap and other effects.</p></li>
 <li><p>So, what to do? Can we change the data?</p></li>
@@ -900,10 +1224,10 @@ wage = \beta_0+\delta_0 female+\beta_1 educ+u
 \]</span></p></li>
 <li><p>Now education is in the model. Assuming the zero conditional mean assumption, <span class="math inline">\(\delta_0\)</span> represents the gender gap in wage <strong>that would be observed if men and women had the same education level</strong>.</p></li>
 </ul>
-<div id="dd86b593" class="cell" data-execution_count="11">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>reg <span class="op">=</span> smf.ols(<span class="st">"wage ~ female + educ"</span>, data<span class="op">=</span>wage1).fit()</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>reg.summary2().tables[<span class="dv">1</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="11">
+<div id="77faf1fb" class="cell" data-execution_count="16">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>reg <span class="op">=</span> smf.ols(<span class="st">"wage ~ female + educ"</span>, data<span class="op">=</span>wage1).fit()</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>reg.summary2().tables[<span class="dv">1</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="16">
 <div>
 
 
@@ -956,10 +1280,10 @@ wage = \beta_0+\delta_0 female+\beta_1 educ+u
 <p>As we saw above, once we control for education, the difference in hourly wage between females and males is relatively lower. How do you interpret this? Another factor is experience: <span class="math display">\[
   wage = \beta_0+\delta_0 female+\beta_1 educ+\beta_2 exper+u
   \]</span></p>
-<div id="d1263c8f" class="cell" data-execution_count="12">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>reg <span class="op">=</span> smf.ols(<span class="st">"wage ~ female + educ + exper"</span>, data<span class="op">=</span>wage1).fit()</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>reg.summary2().tables[<span class="dv">1</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="12">
+<div id="78e20cb0" class="cell" data-execution_count="17">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>reg <span class="op">=</span> smf.ols(<span class="st">"wage ~ female + educ + exper"</span>, data<span class="op">=</span>wage1).fit()</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>reg.summary2().tables[<span class="dv">1</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="17">
 <div>
 
 
@@ -1024,10 +1348,10 @@ wage = \beta_0+\delta_0 female+\beta_1 educ+u
 wage = \beta_0+\delta_0 female+\beta_1 educ+\beta_2 exper+\beta_3 tenure+u
 \]</span></li>
 </ul>
-<div id="90792741" class="cell" data-execution_count="13">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>reg <span class="op">=</span> smf.ols(<span class="st">"wage ~ female + educ + exper + tenure"</span>, data<span class="op">=</span>wage1).fit()</span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>reg.summary2().tables[<span class="dv">1</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="13">
+<div id="073f55c1" class="cell" data-execution_count="18">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>reg <span class="op">=</span> smf.ols(<span class="st">"wage ~ female + educ + exper + tenure"</span>, data<span class="op">=</span>wage1).fit()</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>reg.summary2().tables[<span class="dv">1</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="18">
 <div>
 
 
