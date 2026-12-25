@@ -52,19 +52,19 @@ Ders notlarına sol menüden de ulaşabilirsiniz.
 | 11 | **Dönem projesi sunumları** |  |  |
 
 
-## Ek uygulamalar (isteğe bağlı)
+## Ek alıştırmalar (isteğe bağlı)
 
-Aşağıdaki uygulamalar, zaman kaldığında derste yapılacak veya isteyen öğrenciler
+Aşağıdaki alıştırmalar, zaman kaldığında derste yapılacak veya isteyen öğrenciler
 tarafından kullanılabilecektir. Değerlendirmeye dahil değildir. Dosyanın ilk
 hücresi, veri dosyalarının nereye konacağını söyler.
 
-| Uygulama | İlgili hafta | Dosya |
+| Alıştırma | İlgili hafta | Dosya |
 |---|---|---|
 | Jupyter ile dinamik doküman oluşturma; veri yükleme | 1 | [lab_io.ipynb](lab/lab_io.ipynb){download="lab_io.ipynb"} |
 | Polars ile veri dönüştürme ve temizleme | 2 | [lab_polars.ipynb](lab/lab_polars.ipynb){download="lab_polars.ipynb"} |
 | Keşifsel veri analizi | 3 | [lab_descriptives.ipynb](lab/lab_descriptives.ipynb){download="lab_descriptives.ipynb"} |
 | Çoklu regresyon analizi | 4 | [lab_ols_short.ipynb](lab/lab_ols_short.ipynb){download="lab_ols_short.ipynb"} |
-| Klasik çıkarım: teori ve uygulama | 5 | [lab_inference_short.ipynb](lab/lab_inference_short.ipynb){download="lab_inference_short.ipynb"} |
+| Klasik çıkarım | 5 | [lab_inference_short.ipynb](lab/lab_inference_short.ipynb){download="lab_inference_short.ipynb"} |
 | Modern çıkarım: Bootstrap ve permutasyon testleri | 7 | [lab_resampling.ipynb](lab/lab_resampling.ipynb){download="lab_resampling.ipynb"} |
 | Zaman serileri ile basit tahmin (trend ve mevsimsellik) | 8 | [lab_forecast.ipynb](lab/lab_forecast.ipynb){download="lab_forecast.ipynb"} |
 | Lojistik regresyon | 9 | [lab_logit.ipynb](lab/lab_logit.ipynb){download="lab_logit.ipynb"} |
