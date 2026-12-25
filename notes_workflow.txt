@@ -1,8 +1,8 @@
 GUNLUK CALISMA AKISI: JUPYTERLAB, POSITRON, COLAB VE QUARTO
-setup_python.txt dosyasındaki kurulumların yapıldığı varsayılmaktadır.
+notes_setup.txt dosyasındaki kurulumların yapıldığı varsayılmaktadır.
 
 YOL GÖSTERİMİ
-  <work_path> : setup_python.txt, W1'de belirlenen klasör
+  <work_path> : notes_setup.txt, W1'de belirlenen klasör
                 Windows: $env:WORK_PATH  (örn. C:\work)
                 macOS  : ~/work
 Komutlar farklıysa önce Windows (PowerShell), sonra macOS (Terminal)

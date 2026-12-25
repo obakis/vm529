@@ -272,14 +272,15 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#definitions" id="toc-definitions" class="nav-link active" data-scroll-target="#definitions"><span class="header-section-number">1</span> Definitions</a></li>
-  <li><a href="#unobserved-effects-model" id="toc-unobserved-effects-model" class="nav-link" data-scroll-target="#unobserved-effects-model"><span class="header-section-number">2</span> Unobserved effects model</a></li>
-  <li><a href="#two-period-panel-data-analysis" id="toc-two-period-panel-data-analysis" class="nav-link" data-scroll-target="#two-period-panel-data-analysis"><span class="header-section-number">3</span> Two-period panel data analysis</a></li>
-  <li><a href="#fd-estimator" id="toc-fd-estimator" class="nav-link" data-scroll-target="#fd-estimator"><span class="header-section-number">4</span> FD estimator</a></li>
-  <li><a href="#fe-estimator" id="toc-fe-estimator" class="nav-link" data-scroll-target="#fe-estimator"><span class="header-section-number">5</span> FE estimator</a></li>
-  <li><a href="#returns-to-union-membership-and-marriage" id="toc-returns-to-union-membership-and-marriage" class="nav-link" data-scroll-target="#returns-to-union-membership-and-marriage"><span class="header-section-number">6</span> Returns to union membership and marriage</a></li>
-  <li><a href="#how-and-why-some-of-year-dummies-and-some-variables-dropped" id="toc-how-and-why-some-of-year-dummies-and-some-variables-dropped" class="nav-link" data-scroll-target="#how-and-why-some-of-year-dummies-and-some-variables-dropped"><span class="header-section-number">7</span> How (and why) some of year dummies and some variables dropped?</a></li>
-  <li><a href="#random-effects-estimator-re" id="toc-random-effects-estimator-re" class="nav-link" data-scroll-target="#random-effects-estimator-re"><span class="header-section-number">8</span> Random effects estimator (RE)</a></li>
+  <li><a href="#definitions" id="toc-definitions" class="nav-link active" data-scroll-target="#definitions"><span class="header-section-number">0.1</span> Definitions</a></li>
+  <li><a href="#unobserved-effects-model" id="toc-unobserved-effects-model" class="nav-link" data-scroll-target="#unobserved-effects-model"><span class="header-section-number">0.2</span> Unobserved effects model</a></li>
+  <li><a href="#two-period-panel-data-analysis" id="toc-two-period-panel-data-analysis" class="nav-link" data-scroll-target="#two-period-panel-data-analysis"><span class="header-section-number">0.3</span> Two-period panel data analysis</a></li>
+  <li><a href="#fd-estimator" id="toc-fd-estimator" class="nav-link" data-scroll-target="#fd-estimator"><span class="header-section-number">0.4</span> FD estimator</a></li>
+  <li><a href="#fe-estimator" id="toc-fe-estimator" class="nav-link" data-scroll-target="#fe-estimator"><span class="header-section-number">0.5</span> FE estimator</a></li>
+  <li><a href="#returns-to-union-membership-and-marriage" id="toc-returns-to-union-membership-and-marriage" class="nav-link" data-scroll-target="#returns-to-union-membership-and-marriage"><span class="header-section-number">0.6</span> Returns to union membership and marriage</a></li>
+  <li><a href="#how-and-why-some-of-year-dummies-and-some-variables-dropped" id="toc-how-and-why-some-of-year-dummies-and-some-variables-dropped" class="nav-link" data-scroll-target="#how-and-why-some-of-year-dummies-and-some-variables-dropped"><span class="header-section-number">0.7</span> How (and why) some of year dummies and some variables dropped?</a></li>
+  <li><a href="#random-effects-estimator-re" id="toc-random-effects-estimator-re" class="nav-link" data-scroll-target="#random-effects-estimator-re"><span class="header-section-number">0.8</span> Random effects estimator (RE)</a></li>
+  <li><a href="#lab" id="toc-lab" class="nav-link" data-scroll-target="#lab"><span class="header-section-number">1</span> Lab</a></li>
   </ul>
 </nav>
     </div>
@@ -323,37 +324,37 @@ window.Quarto = {
 <pre><code>polars.config.Config</code></pre>
 </div>
 </div>
-<section id="definitions" class="level2" data-number="1">
-<h2 data-number="1" class="anchored" data-anchor-id="definitions"><span class="header-section-number">1</span> Definitions</h2>
+<section id="definitions" class="level2" data-number="0.1">
+<h2 data-number="0.1" class="anchored" data-anchor-id="definitions"><span class="header-section-number">0.1</span> Definitions</h2>
 <ul>
 <li><p>A panel (longitudinal) data set consists of observations of one or several variables over time. We can think it as many time series data sets (one for each cross-sectional unit).</p></li>
 <li><p>The best way to store panel data is to stack the time periods for each <span class="math inline">\(i\)</span> on top of each other. In particular, the time periods for each unit should be adjacent, and stored in chronological order (from earliest period to the most recent). This is sometimes called the “long” storage format. It is by far the most common.</p></li>
 <li><p>We use the <code>linearmodels</code> package to estimate panel data methods. The first thing to do is to give the data (a pandas <code>DataFrame</code>) a two-level index: unit and time</p></li>
 </ul>
-<div id="2c3371a4" class="cell" data-execution_count="2">
+<div id="45a915fd" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> linearmodels.panel <span class="im">import</span> PanelOLS</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>pdat <span class="op">=</span> my_data.set_index([<span class="st">"id_var"</span>, <span class="st">"time_var"</span>])  <span class="co"># pandas MultiIndex: unit, time</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>PanelOLS.from_formula(<span class="st">"y ~ x + EntityEffects"</span>, data<span class="op">=</span>pdat)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>where <code>id_var</code> and <code>time_var</code> are, respectively, unit and time identifiers.</p>
 </section>
-<section id="unobserved-effects-model" class="level2" data-number="2">
-<h2 data-number="2" class="anchored" data-anchor-id="unobserved-effects-model"><span class="header-section-number">2</span> Unobserved effects model</h2>
+<section id="unobserved-effects-model" class="level2" data-number="0.2">
+<h2 data-number="0.2" class="anchored" data-anchor-id="unobserved-effects-model"><span class="header-section-number">0.2</span> Unobserved effects model</h2>
 <ul>
 <li>An unobserved effects model (or a fixed effects model) can be written as: <span class="math display">\[
 y_{it} =\beta _{0}+\lambda_t+ \beta _{1}x_{1it}+ \beta _{2}x_{2it}+\dots +\underbrace{a_{i}+u_{it}}_{v_{it}}
-\]</span> where <span class="math inline">\(\lambda_t\)</span> is a shorthand for all year dummies: $<em>{0}year_2+</em>{1}year_3$.</li>
+\]</span> where <span class="math inline">\(\lambda_t\)</span> is a shorthand for all year dummies: <span class="math inline">\(\delta _{0}year_2+\delta _{1}year_3+\dots\)</span>.</li>
 <li><span class="math inline">\(v_{it}\)</span> is the composite error term consisting of a time-constant (<span class="math inline">\(a_i\)</span>) and a time-variable component (<span class="math inline">\(u_{it}\)</span>). Usually, the last one is known as the “idiosyncratic shock”.</li>
 <li>the <em>unobserved effect</em> (<span class="math inline">\(a_i\)</span>) is the main reason of <em>unobserved heterogeneity</em>. It represents all factors that are constant but unobservable to the econometrician.</li>
 </ul>
 </section>
-<section id="two-period-panel-data-analysis" class="level2" data-number="3">
-<h2 data-number="3" class="anchored" data-anchor-id="two-period-panel-data-analysis"><span class="header-section-number">3</span> Two-period panel data analysis</h2>
+<section id="two-period-panel-data-analysis" class="level2" data-number="0.3">
+<h2 data-number="0.3" class="anchored" data-anchor-id="two-period-panel-data-analysis"><span class="header-section-number">0.3</span> Two-period panel data analysis</h2>
 <ul>
 <li><p>Consider the following example where we have unemployment and crime rates data for two years (1982, 1987) for 46 cities in USA (<code>crime2</code>).</p></li>
 <li><p>We want to know whether an increase in unemployment rate in a city causes an increase in crime rates. The unemployment rate is in percent and crime rate is measured as the number of crimes per 1000 people.</p></li>
 </ul>
-<div id="78ad473c" class="cell" data-execution_count="3">
+<div id="2f918905" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>dat <span class="op">=</span> woo.data(<span class="st">"crime2"</span>)  <span class="co"># will be working with crime2 data</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <ul>
@@ -364,7 +365,7 @@ crmrte_{it}=\beta _{0}+\delta _{0}d87_{t}+\beta _{1}unem_{it}+v_{it},\quad t=1, 
 \]</span></li>
 <li>The above model is called a pooled OLS (POLS) model. The variable <span class="math inline">\(d87_{t}\)</span> is a constructed time dummy for the second time period: <span class="math inline">\(d87_{t}=1\)</span> if <span class="math inline">\(year=1987\)</span> and <span class="math inline">\(d87_{t}=0\)</span> if <span class="math inline">\(year=1982\)</span>. This model does not use the “panel data” characteristics.</li>
 </ul>
-<div id="71dfb4f7" class="cell" data-execution_count="4">
+<div id="c6aaa383" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>reg1 <span class="op">=</span> smf.ols(<span class="st">"crmrte ~ unem + d87"</span>, data<span class="op">=</span>dat).fit()</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>reg1.summary2().tables[<span class="dv">1</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="3">
@@ -438,7 +439,7 @@ crmrte_{it}=\underbrace{\theta_i}_{\beta _{0}+a_i}+\delta _{0}d87_{t}+\beta _{1}
 \]</span> In practice, for <span class="math inline">\(n\)</span> cross-sectional units we need to use <span class="math inline">\(n-1\)</span> dummy variables to estimate <span class="math inline">\(\theta_i\)</span>.</p></li>
 <li><p><strong>Important:</strong> Since <span class="math inline">\(a_i\)</span> is modeled as a covariate we need only <span class="math inline">\(\text{Cov}(x_{it},u_{it})=0\)</span> to get unbiased estimates. <span class="math inline">\(\text{Cov}(x_{it},a_{i})\neq 0\)</span> is allowed in this model!</p></li>
 </ul>
-<div id="dd297c84" class="cell" data-execution_count="5">
+<div id="ac78661f" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>dat[<span class="st">"id"</span>] <span class="op">=</span> np.repeat(np.arange(<span class="dv">1</span>, <span class="dv">47</span>), <span class="dv">2</span>)  <span class="co"># create panel id which is missing</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>dvr <span class="op">=</span> smf.ols(<span class="st">"crmrte ~ C(id) + d87 + unem"</span>, data<span class="op">=</span>dat).fit()</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>dvr.summary2().tables[<span class="dv">1</span>].iloc[[<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">44</span>, <span class="dv">45</span>, <span class="dv">46</span>, <span class="dv">47</span>]]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -529,10 +530,10 @@ crmrte_{it}=\underbrace{\theta_i}_{\beta _{0}+a_i}+\delta _{0}d87_{t}+\beta _{1}
 </div>
 </div>
 </section>
-<section id="fd-estimator" class="level2" data-number="4">
-<h2 data-number="4" class="anchored" data-anchor-id="fd-estimator"><span class="header-section-number">4</span> FD estimator</h2>
+<section id="fd-estimator" class="level2" data-number="0.4">
+<h2 data-number="0.4" class="anchored" data-anchor-id="fd-estimator"><span class="header-section-number">0.4</span> FD estimator</h2>
 <ul>
-<li><p>If the explanatory variable changes over time, instead of estimating <span class="math inline">\(a_i\)</span> directly using the model, $y_{it} =<em>{0}+a</em>{i}+<em>{0}d2_t+</em>{1}x_{it}+u_{it} $, a second option is to eliminate it: <span class="math display">\[
+<li><p>If the explanatory variable changes over time, instead of estimating <span class="math inline">\(a_i\)</span> directly using the model, <span class="math inline">\(y_{it} =\beta _{0}+a_{i}+\delta _{0}d2_t+\beta _{1}x_{it}+u_{it}\)</span>, a second option is to eliminate it: <span class="math display">\[
 \begin{aligned}
 y_{i2} &amp;=(\beta _{0}+\delta _{0})+\beta _{1}x_{i2}+a_{i}+u_{i2} \\
 y_{i1} &amp;=\beta _{0}+\beta _{1}x_{i1}+a_{i}+u_{i1}\\
@@ -551,7 +552,7 @@ y_{i1} &amp;=\beta _{0}+\beta _{1}x_{i1}+a_{i}+u_{i1}\\
 <li><p>Differencing away <span class="math inline">\(a_{i}\)</span>, is a powerful way of isolating causal effects. The key assumption for unbiasedness is <span class="math inline">\(\text{Cov}(\Delta u, \Delta x)=0\)</span> (strict exogeneity). Again <span class="math inline">\(\text{Cov}(x_{it},a_{i})\neq 0\)</span> is allowed</p></li>
 <li><p>We can estimate the “estimating equation” directly by using <code>smf.ols()</code> (by manually creating <span class="math inline">\(ccrmrte=\Delta crmrte,cunem=\Delta unem\)</span>)</p></li>
 </ul>
-<div id="8b23d01c" class="cell" data-execution_count="6">
+<div id="adcdf0e5" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>reg3 <span class="op">=</span> smf.ols(<span class="st">"ccrmrte ~ cunem"</span>, data<span class="op">=</span>dat).fit()  <span class="co"># ccrmrte = crmrte_2 - crmrte_1, etc.</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>reg3.summary2().tables[<span class="dv">1</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="5">
@@ -598,7 +599,7 @@ y_{i1} &amp;=\beta _{0}+\beta _{1}x_{i1}+a_{i}+u_{i1}\\
 <ul>
 <li>Or alternatively using the <code>linearmodels</code> package:</li>
 </ul>
-<div id="38c2d3e4" class="cell" data-execution_count="7">
+<div id="b63858d8" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>pdat <span class="op">=</span> dat.set_index([<span class="st">"id"</span>, <span class="st">"year"</span>])</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co"># the differenced d87 is 1 for every city: it plays the role of the intercept</span></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>reg5 <span class="op">=</span> FirstDifferenceOLS.from_formula(<span class="st">"crmrte ~ d87 + unem"</span>, data<span class="op">=</span>pdat).fit()</span>
@@ -618,8 +619,8 @@ unem           2.2180     0.8779     2.5266     0.0152      0.4488      3.9872
 <li><p>When unemployment rate goes up by <span class="math inline">\(1\)</span> percentage point, the number of crimes per 1000 people increases by 2.2.</p></li>
 </ul>
 </section>
-<section id="fe-estimator" class="level2" data-number="5">
-<h2 data-number="5" class="anchored" data-anchor-id="fe-estimator"><span class="header-section-number">5</span> FE estimator</h2>
+<section id="fe-estimator" class="level2" data-number="0.5">
+<h2 data-number="0.5" class="anchored" data-anchor-id="fe-estimator"><span class="header-section-number">0.5</span> FE estimator</h2>
 <ul>
 <li><p>When we estimate the unobserved effects model <span class="math display">\[
 \begin{aligned}
@@ -635,7 +636,7 @@ y_{it}=\beta _{0}+\beta _{1}x_{it}+a_{i}+u_{it}
 \begin{aligned}
 \bar{y}_{i}=\beta _{0}+\beta _{1}\bar{x}_{i}+a_{i}+\bar{u}_{i}
 \end{aligned}
-\]</span> where <span class="math inline">\(\bar{y}_{i}=T^{-1}\sum_{t=1}^{T}y_{it}\)</span> is a “time average” for unit <span class="math inline">\(i\)</span>. Similarly for <span class="math inline">\(\bar{x}_{i}\)</span> and $ {u}_{i}$.</p></li>
+\]</span> where <span class="math inline">\(\bar{y}_{i}=T^{-1}\sum_{t=1}^{T}y_{it}\)</span> is a “time average” for unit <span class="math inline">\(i\)</span>. Similarly for <span class="math inline">\(\bar{x}_{i}\)</span> and <span class="math inline">\(\bar{u}_{i}\)</span>.</p></li>
 <li><p>The average value for all year dummies is the same and equal to <span class="math inline">\(1/T\)</span>. As a result year dummies are in fact constants and are dropped from the between model.</p></li>
 <li><p>Subtracting the time averaged one from the equation in levels we get <strong>time-demeaned (or within) equation</strong> <span class="math display">\[
 \begin{aligned}
@@ -648,14 +649,14 @@ y_{it}=\beta _{0}+\beta _{1}x_{it}+a_{i}+u_{it}
 \end{aligned}
 \]</span></p></li>
 <li><p>An interesting algebraic fact is that FD and FE are numerically identical when <span class="math inline">\(T=2\)</span>.</p></li>
-<li><p>Like FD, FE allows arbitrary correlation between <span class="math inline">\(x_{it}\)</span> and <span class="math inline">\(a_{i}\)</span>, but it requires a strict exogeneity assumption with respect to $ {u_{it}}$. As with FD, a sufficient condition is <span class="math display">\[
+<li><p>Like FD, FE allows arbitrary correlation between <span class="math inline">\(x_{it}\)</span> and <span class="math inline">\(a_{i}\)</span>, but it requires a strict exogeneity assumption with respect to <span class="math inline">\(\{u_{it}\}\)</span>. As with FD, a sufficient condition is <span class="math display">\[
 \begin{aligned}
 Cov(x_{is},u_{it})=0\text{, }s,t=1,...,T.
 \end{aligned}
 \]</span></p></li>
 <li><p>FE has an advantage over FD when strict exogeneity fails: under reasonable assumptions with large <span class="math inline">\(T\)</span>, FE tends to have less bias.</p></li>
 </ul>
-<div id="007a937f" class="cell" data-execution_count="8">
+<div id="32faece9" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>dvr2 <span class="op">=</span> PanelOLS.from_formula(<span class="st">"crmrte ~ d87 + unem + EntityEffects"</span>, data<span class="op">=</span>pdat).fit()</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(dvr2.summary.tables[<span class="dv">1</span>])  <span class="co"># year dummy shown, city dummies hidden</span></span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>dvr3 <span class="op">=</span> PanelOLS.from_formula(<span class="st">"crmrte ~ unem + EntityEffects + TimeEffects"</span>,</span>
@@ -679,28 +680,28 @@ unem           2.2180     0.8779     2.5266     0.0152      0.4488      3.9872
 </div>
 </div>
 </section>
-<section id="returns-to-union-membership-and-marriage" class="level2" data-number="6">
-<h2 data-number="6" class="anchored" data-anchor-id="returns-to-union-membership-and-marriage"><span class="header-section-number">6</span> Returns to union membership and marriage</h2>
+<section id="returns-to-union-membership-and-marriage" class="level2" data-number="0.6">
+<h2 data-number="0.6" class="anchored" data-anchor-id="returns-to-union-membership-and-marriage"><span class="header-section-number">0.6</span> Returns to union membership and marriage</h2>
 <ul>
-<li><p><code>wagepan</code>: Working men from 1980 to 1987, so eight years. <span class="math inline">\(N=545\)</span>. Use $ lwage$ as the dependent variable and standard panel data methods. <span class="math display">\[
+<li><p><code>wagepan</code>: Working men from 1980 to 1987, so eight years. <span class="math inline">\(N=545\)</span>. Use <span class="math inline">\(lwage\)</span> as the dependent variable and standard panel data methods. <span class="math display">\[
 lwage_{it} = \beta_0+\beta_1educ_{it}+\beta_2exper_{it}+\beta_3married_{it}+\beta_4 union_{it}+
 \delta_t +a_i+u_{it}
 \]</span> <span class="math inline">\(\delta_t\)</span> refers to <strong>set of year dummies</strong>. Union status and marital status change over time. Education does not. Experience does, but if we know the experience in 1980 we know it in any other year (increases by one each year).</p></li>
 <li><p>While experience, union status and marital status change over time, race and education stay constant.</p></li>
 <li><p>We are likely to have two problems. First, unobserved effects are probably endogenous: <span class="math inline">\(\text{Cov}(\mathbf{X}_{it},a_i)\neq 0\)</span>. This implies that people that are married and have union membership are likely to differ from others. Second, strict exogeneity is likely to fail: <span class="math inline">\(\text{Cov}(\mathbf{X}_{it},u_{it})\neq 0\)</span>. Why are union status and marital status changing over time? Do shocks to wages contribute?</p></li>
 </ul>
-<div id="5b999027" class="cell" data-execution_count="9">
+<div id="cb23785f" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>wagepan <span class="op">=</span> woo.data(<span class="st">"wagepan"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Set the panel index (person, year):</p>
-<div id="36533a26" class="cell" data-execution_count="10">
+<div id="7ba41001" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># panel structure: (unit, time) index; keep `year` also as a column for C(year)</span></span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>pdat <span class="op">=</span> wagepan.set_index([<span class="st">"nr"</span>, <span class="st">"year"</span>], drop<span class="op">=</span><span class="va">False</span>).rename(columns<span class="op">=</span>{<span class="st">"nr"</span>: <span class="st">"id"</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <ul>
 <li>One can use POLS for computing returns to marriage and union membership.</li>
 </ul>
-<div id="755fc3dc" class="cell" data-execution_count="11">
+<div id="06911f75" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>reg_po <span class="op">=</span> smf.ols(<span class="st">"lwage ~ educ + exper + black + union + married + C(year)"</span>,</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>                 data<span class="op">=</span>wagepan).fit()</span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>reg_po.summary2().tables[<span class="dv">1</span>].iloc[[<span class="dv">8</span>, <span class="dv">9</span>, <span class="dv">10</span>, <span class="dv">11</span>, <span class="dv">12</span>]]  <span class="co"># year dummies not shown</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -775,7 +776,7 @@ lwage_{it} = \beta_0+\beta_1educ_{it}+\beta_2exper_{it}+\beta_3married_{it}+\bet
 <ul>
 <li>But the estimate is likely to be biased. What about FD or FE?</li>
 </ul>
-<div id="89b6da09" class="cell" data-execution_count="12">
+<div id="ae1e1a76" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># FD by hand: difference within each person, then OLS with year dummies</span></span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>wp_d <span class="op">=</span> (</span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    pl.from_pandas(wagepan)</span>
@@ -812,8 +813,8 @@ married        0.0583     0.0184     3.1759     0.0015      0.0223      0.0944
 <li><p><code>exper</code> is dropped for another reason. The reason is we cannot separately identify / estimate the effect of <code>exper</code> and years in estimating equation of FD or FE. Both increases by one for every year in the sample. The starting points for exper are different across people but this is not distinguishable from the fixed effect, <span class="math inline">\(a_i\)</span>.</p></li>
 </ul>
 </section>
-<section id="how-and-why-some-of-year-dummies-and-some-variables-dropped" class="level2" data-number="7">
-<h2 data-number="7" class="anchored" data-anchor-id="how-and-why-some-of-year-dummies-and-some-variables-dropped"><span class="header-section-number">7</span> How (and why) some of year dummies and some variables dropped?</h2>
+<section id="how-and-why-some-of-year-dummies-and-some-variables-dropped" class="level2" data-number="0.7">
+<h2 data-number="0.7" class="anchored" data-anchor-id="how-and-why-some-of-year-dummies-and-some-variables-dropped"><span class="header-section-number">0.7</span> How (and why) some of year dummies and some variables dropped?</h2>
 <ul>
 <li><strong>Why is one year dummy dropped in first differences (FD)?</strong>
 <ul>
@@ -822,12 +823,12 @@ married        0.0583     0.0184     3.1759     0.0015      0.0223      0.0944
 \Delta \text{lwage}_{it} = \alpha + \sum_{s=1981}^{1987} \delta_s D_{s} + \dots
 \]</span></li>
 <li>For every observation, exactly one <span class="math inline">\(D_s\)</span> equals 1, so <span class="math inline">\(\sum_s D_s = \mathbf{1}\)</span>.</li>
-<li>Therefore <span class="math inline">\(\alpha\)</span> and the seven <span class="math inline">\(\delta_s\)</span> are perfectly collinear (dummy‑variable trap). One dummy must be dropped (<code>fixest</code> in R removes <code>year::1987</code>).</li>
+<li>Therefore <span class="math inline">\(\alpha\)</span> and the seven <span class="math inline">\(\delta_s\)</span> are perfectly collinear (dummy‑variable trap). One dummy must be dropped.</li>
 <li><strong>Takeaway:</strong> With <span class="math inline">\(T\)</span> periods after differencing you can include <em>at most</em> <span class="math inline">\(T-1\)</span> dummies if an intercept is present.</li>
 </ul>
 <strong>Toy illustration</strong> (2 individuals, 3 years: 1980–1982). After differencing we lose 1980 and try to use both 1981 and 1982 dummies with an intercept.</li>
 </ul>
-<div id="e3c56c77" class="cell" data-execution_count="13">
+<div id="cd138b1e" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pl.DataFrame({</span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"id"</span>: [<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">2</span>],</span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"year"</span>: [<span class="dv">1980</span>, <span class="dv">1981</span>, <span class="dv">1982</span>] <span class="op">*</span> <span class="dv">2</span>,</span>
@@ -872,7 +873,7 @@ married        0.0583     0.0184     3.1759     0.0015      0.0223      0.0944
 </ul>
 <strong>Proof using the data snippet</strong> (persons 13 and 17, years 1980–1982):</li>
 </ul>
-<div id="d9ebc4e1" class="cell" data-execution_count="14">
+<div id="768d1dc6" class="cell" data-execution_count="14">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>df_exp <span class="op">=</span> pl.DataFrame({</span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"nr"</span>: [<span class="dv">13</span>, <span class="dv">13</span>, <span class="dv">13</span>, <span class="dv">17</span>, <span class="dv">17</span>, <span class="dv">17</span>],</span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"year"</span>: [<span class="dv">1980</span>, <span class="dv">1981</span>, <span class="dv">1982</span>, <span class="dv">1980</span>, <span class="dv">1981</span>, <span class="dv">1982</span>],</span>
@@ -891,8 +892,8 @@ dtype: float64
 </div>
 </div>
 </section>
-<section id="random-effects-estimator-re" class="level2" data-number="8">
-<h2 data-number="8" class="anchored" data-anchor-id="random-effects-estimator-re"><span class="header-section-number">8</span> Random effects estimator (RE)</h2>
+<section id="random-effects-estimator-re" class="level2" data-number="0.8">
+<h2 data-number="0.8" class="anchored" data-anchor-id="random-effects-estimator-re"><span class="header-section-number">0.8</span> Random effects estimator (RE)</h2>
 <ul>
 <li><p>What to do when <span class="math inline">\(x_{it}\)</span> is constant such as education or race dummies?</p>
 <p><span class="math inline">\(\Rightarrow\)</span> If <span class="math inline">\(x_{it} = \bar x\)</span> for each individual <span class="math inline">\(i\)</span> and time <span class="math inline">\(t\)</span>, we cannot estimate its coefficient using any of estimators we know: POLS, FD, FE. Actually, “no perfect collinearity” assumption (one of Gauss-Markov assumptions) rules out this.</p>
@@ -904,7 +905,7 @@ dtype: float64
 <li><p>Even if RE allows time constant covariates, it is crucial to keep in mind that RE rely on not only strict exogeneity with respect to <span class="math inline">\(u_{it}\)</span>: <span class="math inline">\(\text{Cov}(\mathbf{X}_{is},u_{it})=0\)</span> for <span class="math inline">\(s\neq t\)</span> but also exogeneity of fixed effects <span class="math inline">\(a_i\)</span>, <span class="math inline">\(\text{Cov}(\mathbf{X}_{it},a_i)=0\)</span>. This is likely to be wrong !</p></li>
 <li><p>For policy analysis, RE is typically less convincing than FD or FE: we want to allow <span class="math inline">\(\mathbf{X}_{it}\)</span> to be correlated with the time-constant factors in <span class="math inline">\(a_{i}\)</span>.</p></li>
 <li><p>However, with good time-constant controls, RE may be convincing. This is because more is taken out of <span class="math inline">\(a_{i}\)</span> as we add time-constant variables.</p></li>
-<li><p>The serial correlation in $ {v_{it}}$ (<span class="math inline">\(\rho\)</span>) is also known as <strong>intraclass correlation</strong>. It is the proportion of total variance in dependent variable that is due to <span class="math inline">\(a_i\)</span>s. <span class="math display">\[
+<li><p>The serial correlation in <span class="math inline">\(\{v_{it}\}\)</span> (<span class="math inline">\(\rho\)</span>) is also known as <strong>intraclass correlation</strong>. It is the proportion of the variance of the composite error <span class="math inline">\(v_{it}\)</span> that is due to <span class="math inline">\(a_i\)</span>. <span class="math display">\[
 \begin{aligned}
 Corr(v_{it},v_{is})=\frac{\sigma_{a}^{2}}{\sigma_{a}^{2}+\sigma_{u}^{2}}
 \equiv \rho
@@ -924,7 +925,7 @@ y_{it}-\hat{\theta}\bar{y}_{i}\text{  on  }\mathbf{X}_{it}-\hat{\theta}\bar{\mat
 <li><p>Actually, <span class="math inline">\(\hat \theta\)</span> is a measure for how much of the unobserved effect <span class="math inline">\(a_i\)</span> we are extracting from the error term, during the estimation. If <span class="math inline">\(\theta\)</span> goes to zero we are leaving a large part in the error term and as a result the bias of the RE estimator will be larger.</p></li>
 <li><p>While POLS leaves <span class="math inline">\(a_i\)</span> entirely in the error term; FE (or FD) remove it completely and RE leaves it partially in the error term.</p></li>
 </ul>
-<div id="51e782e6" class="cell" data-execution_count="15">
+<div id="4e3c41fd" class="cell" data-execution_count="15">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>reg_po <span class="op">=</span> smf.ols(<span class="st">"lwage ~ educ + exper + black + union + married + C(year)"</span>,</span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>                 data<span class="op">=</span>wagepan).fit()</span>
 <span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>reg_po.summary2().tables[<span class="dv">1</span>].iloc[[<span class="dv">8</span>, <span class="dv">9</span>, <span class="dv">10</span>, <span class="dv">11</span>, <span class="dv">12</span>]]  <span class="co"># year dummies not shown</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1001,7 +1002,7 @@ y_{it}-\hat{\theta}\bar{y}_{i}\text{  on  }\mathbf{X}_{it}-\hat{\theta}\bar{\mat
 <li><p>When <span class="math inline">\(a_i\)</span> is in the error term (case of POLS) the marriage and union premiums are relatively higher. If married or unionized workers are also more able, then, our results will be biased.</p></li>
 <li><p>When we eliminate <span class="math inline">\(a_i\)</span> from the error term (FD or FE), then they go down significantly which suggests that POLS estimates are biased. Otherwise, the estimate for marriage and union premiums would not change significantly.</p></li>
 </ul>
-<div id="d60b4b58" class="cell" data-execution_count="16">
+<div id="bd988fd8" class="cell" data-execution_count="16">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>reg_fe <span class="op">=</span> PanelOLS.from_formula(</span>
 <span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"lwage ~ educ + exper + black + union + married + EntityEffects + TimeEffects"</span>,</span>
 <span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>    data<span class="op">=</span>pdat, drop_absorbed<span class="op">=</span><span class="va">True</span>).fit()</span>
@@ -1019,7 +1020,7 @@ married        0.0583     0.0184     3.1759     0.0015      0.0223      0.0944
 <ul>
 <li>RE estimates of union membership and marriage premiums are much smaller compared to POLS.</li>
 </ul>
-<div id="37d92be2" class="cell" data-execution_count="17">
+<div id="7dfe24d0" class="cell" data-execution_count="17">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>reg_re <span class="op">=</span> RandomEffects.from_formula(</span>
 <span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"lwage ~ 1 + educ + exper + black + union + married + C(year)"</span>, data<span class="op">=</span>pdat).fit()</span>
 <span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg_re.summary.tables[<span class="dv">1</span>])</span>
@@ -1057,6 +1058,10 @@ theta: 0.6406248519135012</code></pre>
 <p><span class="math inline">\(\Rightarrow\)</span> marriage or union really makes men (reminder: we have only data on men) more productive</p>
 <p><span class="math inline">\(\Rightarrow\)</span> firms judge married and unionized men as more stable or reliable and pay them higher wages.</p></li>
 </ul>
+</section>
+<section id="lab" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Lab</h1>
+<p>The exercises for this lecture are in <code>lab/lab_panel.ipynb</code>.</p>
 
 
 </section>

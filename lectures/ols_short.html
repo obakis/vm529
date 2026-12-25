@@ -304,6 +304,7 @@ window.Quarto = {
   <li><a href="#unconditional-gender-wage-gap" id="toc-unconditional-gender-wage-gap" class="nav-link" data-scroll-target="#unconditional-gender-wage-gap"><span class="header-section-number">4.1</span> Unconditional gender wage gap</a></li>
   <li><a href="#conditional-gender-wage-gap" id="toc-conditional-gender-wage-gap" class="nav-link" data-scroll-target="#conditional-gender-wage-gap"><span class="header-section-number">4.2</span> Conditional gender wage gap</a></li>
   </ul></li>
+  <li><a href="#lab" id="toc-lab" class="nav-link" data-scroll-target="#lab"><span class="header-section-number">5</span> Lab</a></li>
   </ul>
 </nav>
     </div>
@@ -479,7 +480,7 @@ E(wage\mid x+1)-E(wage\mid x)=\beta_1+\underbrace{E(u\mid x+1)-E(u\mid x)}_{=\,0
 <p>One equation, two unknowns.</p></li>
 <li><p>With ZCMA <strong>we put <span class="math inline">\(\Delta u=0\)</span></strong>. Only now can we find <span class="math inline">\(\beta_1\)</span>: <span class="math inline">\(\hat\beta_1=\)</span> 0.541. This is what OLS does:</p></li>
 </ul>
-<div id="90771fdd" class="cell" data-execution_count="3">
+<div id="d70fe083" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>wage1 <span class="op">=</span> woo.data(<span class="st">"wage1"</span>)</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(smf.ols(<span class="st">"wage ~ educ"</span>, data<span class="op">=</span>wage1).fit().params)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -506,7 +507,7 @@ dtype: float64</code></pre>
 <ul>
 <li>The slope says how <em>steep</em> the line is. It does not say how <em>high</em> it is: we can move the line up or down and the slope stays the same.</li>
 </ul>
-<div id="7869c184" class="cell" data-execution_count="4">
+<div id="7a047226" class="cell" data-execution_count="4">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -563,7 +564,7 @@ dtype: float64</code></pre>
 <ul>
 <li>Back to education and wage. In the simple regression experience is a part of <span class="math inline">\(u\)</span>. ZCMA then needs that people with different education have the same experience <em>on average</em>. We can check this:</li>
 </ul>
-<div id="c2f262de" class="cell" data-execution_count="5">
+<div id="ffad7ea4" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    pl.from_pandas(wage1)</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"educ"</span>).is_in([<span class="dv">8</span>, <span class="dv">12</span>, <span class="dv">16</span>]))</span>
@@ -714,7 +715,7 @@ E(u\mid educ, exper)=0
 <p>On average, people with different education and experience are the same in everything else. So <strong>we put <span class="math inline">\(\Delta u_A=0\)</span> and <span class="math inline">\(\Delta u_B=0\)</span></strong>.</p></li>
 <li><p>Only now do we have two equations and two unknowns, as with the receipts. The two numbers that fit both are <span class="math inline">\(\hat\beta_1=\)</span> 0.644 and <span class="math inline">\(\hat\beta_2=\)</span> 0.070. OLS gives the same:</p></li>
 </ul>
-<div id="23bda5e6" class="cell" data-execution_count="6">
+<div id="dda18933" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(smf.ols(<span class="st">"wage ~ educ + exper"</span>, data<span class="op">=</span>wage1).fit().params)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Intercept   -3.390539
@@ -788,16 +789,16 @@ dtype: float64</code></pre>
 <section id="causality-problem-through-mrm-zcma" class="level2" data-number="2.13">
 <h2 data-number="2.13" class="anchored" data-anchor-id="causality-problem-through-mrm-zcma"><span class="header-section-number">2.13</span> Causality problem through MRM: ZCMA</h2>
 <ul>
-<li><p>Unfortunately, not all variables we want to control for are available. Typically (IQ) (ability) is missing. It stays in (u):</p>
+<li><p>Unfortunately, not all variables we want to control for are available. Typically <span class="math inline">\(IQ\)</span> (ability) is missing. It stays in <span class="math inline">\(u\)</span>:</p>
 <p><span class="math display">\[
 wage = \beta_0+\beta_1 educ + \beta_2 Exper + u
 \]</span></p></li>
-<li><p>ZCMA implies (E(ueduc, Exper)=0): the <em>average</em> ability level is the same at all education and experience levels (not that every individual has the same ability). For example,</p>
+<li><p>ZCMA implies <span class="math inline">\(E(u\mid educ, Exper)=0\)</span>: the <em>average</em> ability level is the same at all education and experience levels (not that every individual has the same ability). For example,</p>
 <p><span class="math display">\[
 E(IQ \mid educ=5, Exper=10) = E(IQ \mid educ=15, Exper=10) = E(IQ).
 \]</span></p></li>
 <li><p>If ability is correlated with education, experience, or any other regressor, we cannot, <em>in general</em>, get unbiased estimates of all parameters. And since ability is unobserved, we can never know for sure whether it is balanced across education–experience combinations.</p></li>
-<li><p>In the fertilizer example, fertilizer levels are chosen independently of other factors (especially land quality), so (E(ux)=0) holds by construction. This is the power of <em>randomization</em>.</p></li>
+<li><p>In the fertilizer example, fertilizer levels are chosen independently of other factors (especially land quality), so <span class="math inline">\(E(u\mid x)=0\)</span> holds by construction. This is the power of <em>randomization</em>.</p></li>
 <li><p>Since randomization is rarely possible in the social sciences, we need other strategies. Panel data methods and difference-in-differences are two options: both use within-unit variation over time to difference out time-invariant omitted factors like ability.</p></li>
 </ul>
 </section>
@@ -810,10 +811,13 @@ E(IQ \mid educ=5, Exper=10) = E(IQ \mid educ=15, Exper=10) = E(IQ).
 <p><span class="math display">\[
 colGPA = \beta_0 + \beta_1\, hsGPA + \beta_2\, ACT + u
 \]</span></p>
-<div id="bb48e525" class="cell" data-execution_count="8">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>reg <span class="op">=</span> smf.ols(<span class="st">"colGPA ~ hsGPA + ACT"</span>, data<span class="op">=</span>gpa1).fit()</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg.summary2().tables[<span class="dv">1</span>])</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg.rsquared)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="38c37a2a" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>gpa1 <span class="op">=</span> woo.data(<span class="st">"gpa1"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="fcc10f55" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>reg <span class="op">=</span> smf.ols(<span class="st">"colGPA ~ hsGPA + ACT"</span>, data<span class="op">=</span>gpa1).fit()</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg.summary2().tables[<span class="dv">1</span>])</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg.rsquared)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>              Coef.  Std.Err.         t     P&gt;|t|    [0.025    0.975]
 Intercept  1.286328  0.340822  3.774191  0.000238  0.612419  1.960237
@@ -842,19 +846,19 @@ R^2 \equiv \frac{SSE}{SST} = 1- \frac{SSR}{SST}
 <li><p>Usually we will have <span class="math inline">\(0&lt;R^2&lt;1\)</span>. But, two special (extreme) cases.</p>
 <p><span class="math inline">\(\Rightarrow R^2=1\)</span>: a perfect fit, <span class="math inline">\(y_i=\hat y_i,\; \forall i\)</span>.</p>
 <p><span class="math inline">\(\Rightarrow R^2=0\)</span>: an extreme poor fit, <span class="math inline">\(\hat y_i=\bar y
-=\beta_0,\; \forall i\)</span>. No relationship between <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span>: knowing <span class="math inline">\(x\)</span> does not help in predicting <span class="math inline">\(y\)</span> at all.</p></li>
+=\hat\beta_0,\; \forall i\)</span>. No relationship between <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span>: knowing <span class="math inline">\(x\)</span> does not help in predicting <span class="math inline">\(y\)</span> at all.</p></li>
 </ul>
 </section>
 <section id="example-simple-vs.-multiple-regression" class="level2" data-number="3.2">
 <h2 data-number="3.2" class="anchored" data-anchor-id="example-simple-vs.-multiple-regression"><span class="header-section-number">3.2</span> Example: simple vs.&nbsp;multiple regression</h2>
 <p>What if we run the two simple regressions separately?</p>
-<div id="0ac7955c" class="cell" data-execution_count="9">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>reg2 <span class="op">=</span> smf.ols(<span class="st">"colGPA ~ ACT"</span>, data<span class="op">=</span>gpa1).fit()</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg2.summary2().tables[<span class="dv">1</span>])</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg2.rsquared)</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>reg3 <span class="op">=</span> smf.ols(<span class="st">"colGPA ~ hsGPA"</span>, data<span class="op">=</span>gpa1).fit()</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg3.summary2().tables[<span class="dv">1</span>])</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg3.rsquared)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="f351d948" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>reg2 <span class="op">=</span> smf.ols(<span class="st">"colGPA ~ ACT"</span>, data<span class="op">=</span>gpa1).fit()</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg2.summary2().tables[<span class="dv">1</span>])</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg2.rsquared)</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>reg3 <span class="op">=</span> smf.ols(<span class="st">"colGPA ~ hsGPA"</span>, data<span class="op">=</span>gpa1).fit()</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg3.summary2().tables[<span class="dv">1</span>])</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg3.rsquared)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>              Coef.  Std.Err.         t         P&gt;|t|    [0.025    0.975]
 Intercept  2.402979  0.264203  9.095211  8.798591e-16  1.880604  2.925355
@@ -873,10 +877,10 @@ hsGPA      0.482435  0.089826  5.370779  3.211098e-07  0.304833  0.660036
 </ul>
 <p><strong>The puzzle.</strong> How can a variable be significant on its own but insignificant once we add one more regressor? And why does its coefficient shrink so much?</p>
 <p>The answer is that the two regressors are <strong>highly correlated</strong>: students with higher high school GPAs also tend to have higher ACT scores.</p>
-<div id="bad30ade" class="cell" data-execution_count="10">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>reg4 <span class="op">=</span> smf.ols(<span class="st">"hsGPA ~ ACT"</span>, data<span class="op">=</span>gpa1).fit()</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg4.summary2().tables[<span class="dv">1</span>])</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg4.rsquared)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="cb01aac9" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>reg4 <span class="op">=</span> smf.ols(<span class="st">"hsGPA ~ ACT"</span>, data<span class="op">=</span>gpa1).fit()</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg4.summary2().tables[<span class="dv">1</span>])</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg4.rsquared)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>              Coef.  Std.Err.          t         P&gt;|t|    [0.025    0.975]
 Intercept  2.462537  0.217727  11.310188  1.959244e-21  2.032051  2.893022
@@ -896,13 +900,13 @@ ACT        0.038897  0.008952   4.345050  2.669348e-05  0.021197  0.056596
 </ol></li>
 <li><p>The resulting slope equals the coefficient on <span class="math inline">\(hsGPA\)</span> in the full multiple regression.</p></li>
 </ul>
-<div id="516dc9fc" class="cell" data-execution_count="11">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>reg1 <span class="op">=</span> smf.ols(<span class="st">"colGPA ~ hsGPA + ACT"</span>, data<span class="op">=</span>gpa1).fit()</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg1.params)</span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>reg2 <span class="op">=</span> smf.ols(<span class="st">"hsGPA ~ ACT"</span>, data<span class="op">=</span>gpa1).fit()</span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>gpa1[<span class="st">"rhat"</span>] <span class="op">=</span> reg2.resid</span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>reg3 <span class="op">=</span> smf.ols(<span class="st">"colGPA ~ rhat"</span>, data<span class="op">=</span>gpa1).fit()   <span class="co"># slope = coefficient on hsGPA</span></span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg3.params)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="8341e2da" class="cell" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>reg1 <span class="op">=</span> smf.ols(<span class="st">"colGPA ~ hsGPA + ACT"</span>, data<span class="op">=</span>gpa1).fit()</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg1.params)</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>reg2 <span class="op">=</span> smf.ols(<span class="st">"hsGPA ~ ACT"</span>, data<span class="op">=</span>gpa1).fit()</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>gpa1[<span class="st">"rhat"</span>] <span class="op">=</span> reg2.resid</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>reg3 <span class="op">=</span> smf.ols(<span class="st">"colGPA ~ rhat"</span>, data<span class="op">=</span>gpa1).fit()   <span class="co"># slope = coefficient on hsGPA</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg3.params)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Intercept    1.286328
 hsGPA        0.453456
@@ -935,13 +939,13 @@ colGPA = \beta_0 + \beta_1\, hsGPA + v, \qquad v = \beta_2\, ACT + u.
 <li><p><strong>Two ingredients.</strong> Bias is large when (i) the omitted variable strongly affects <span class="math inline">\(y\)</span> (large <span class="math inline">\(\beta_2\)</span>), and (ii) the omitted variable is strongly correlated with the included regressor (large <span class="math inline">\(\tilde \delta_1\)</span>).</p></li>
 <li><p>In our example, both are positive: ACT helps predict <span class="math inline">\(colGPA\)</span> (<span class="math inline">\(\beta_2 &gt; 0\)</span>) and high-school GPA correlates with ACT (<span class="math inline">\(\tilde \delta_1 &gt; 0\)</span>). The bias is therefore <strong>positive</strong> — the SRM coefficient on <span class="math inline">\(hsGPA\)</span> is pushed <em>up</em> relative to the true value.</p></li>
 </ul>
-<div id="bddbe5c8" class="cell" data-execution_count="12">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>reg1 <span class="op">=</span> smf.ols(<span class="st">"colGPA ~ hsGPA + ACT"</span>, data<span class="op">=</span>gpa1).fit()   <span class="co"># MRM</span></span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg1.params)</span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>reg2 <span class="op">=</span> smf.ols(<span class="st">"ACT ~ hsGPA"</span>, data<span class="op">=</span>gpa1).fit()             <span class="co"># ACT on hsGPA</span></span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg2.params)</span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>reg3 <span class="op">=</span> smf.ols(<span class="st">"colGPA ~ hsGPA"</span>, data<span class="op">=</span>gpa1).fit()          <span class="co"># SRM</span></span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg3.params)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="7126d187" class="cell" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>reg1 <span class="op">=</span> smf.ols(<span class="st">"colGPA ~ hsGPA + ACT"</span>, data<span class="op">=</span>gpa1).fit()   <span class="co"># MRM</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg1.params)</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>reg2 <span class="op">=</span> smf.ols(<span class="st">"ACT ~ hsGPA"</span>, data<span class="op">=</span>gpa1).fit()             <span class="co"># ACT on hsGPA</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg2.params)</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>reg3 <span class="op">=</span> smf.ols(<span class="st">"colGPA ~ hsGPA"</span>, data<span class="op">=</span>gpa1).fit()          <span class="co"># SRM</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg3.params)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Intercept    1.286328
 hsGPA        0.453456
@@ -969,9 +973,9 @@ dtype: float64</code></pre>
 <ul>
 <li>Say we want to know whether women earn less compared to men in the USA. One easy way is to compare mean hourly wages using the <code>wage1</code> data (a sample from the 1976 Current Population Survey).</li>
 </ul>
-<div id="83883ae3" class="cell" data-execution_count="13">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>wage1 <span class="op">=</span> woo.data(<span class="st">"wage1"</span>)</span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>wage1.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="0eec08bb" class="cell" data-execution_count="13">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>wage1 <span class="op">=</span> woo.data(<span class="st">"wage1"</span>)</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>wage1.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="13">
 <div>
 
@@ -1134,11 +1138,11 @@ dtype: float64</code></pre>
 <ul>
 <li>Average wage for both males and females in <code>wage1</code>:</li>
 </ul>
-<div id="a82b2248" class="cell" data-execution_count="14">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># average wage for men and women.</span></span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>wage1_pl <span class="op">=</span> pl.from_pandas(wage1)</span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>mean_wage <span class="op">=</span> wage1_pl.group_by(<span class="st">"female"</span>).agg(pl.col(<span class="st">"wage"</span>).mean()).sort(<span class="st">"female"</span>)</span>
-<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>mean_wage</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="cd2e5205" class="cell" data-execution_count="14">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># average wage for men and women.</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>wage1_pl <span class="op">=</span> pl.from_pandas(wage1)</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>mean_wage <span class="op">=</span> wage1_pl.group_by(<span class="st">"female"</span>).agg(pl.col(<span class="st">"wage"</span>).mean()).sort(<span class="st">"female"</span>)</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>mean_wage</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="14">
 <div><style>
 .dataframe > thead > tr,
@@ -1179,17 +1183,17 @@ dtype: float64</code></pre>
 wage = \beta_0+\delta_0 female+u
 \]</span> where <span class="math inline">\(female=0\)</span> for male workers and <span class="math inline">\(female=1\)</span> for female workers. <span class="math inline">\(\delta_0\)</span> is the difference in average hourly wage between females and males.</li>
 </ul>
-<div id="d1e1ff5d" class="cell" data-execution_count="15">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>reg <span class="op">=</span> smf.ols(<span class="st">"wage ~ female"</span>, data<span class="op">=</span>wage1).fit()</span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="co">### look at the summary to determine whether the diff. is significant</span></span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg.summary2().tables[<span class="dv">1</span>])</span>
-<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="co">### To get back "wage level" for women</span></span>
-<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> reg.params</span>
-<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(b)</span>
-<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="co">## male wage = beta_0</span></span>
-<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(b[<span class="st">"Intercept"</span>])</span>
-<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a><span class="co">## female effect = beta_0 + delta_0</span></span>
-<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(b[<span class="st">"Intercept"</span>] <span class="op">+</span> b[<span class="st">"female"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="002c69a1" class="cell" data-execution_count="15">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>reg <span class="op">=</span> smf.ols(<span class="st">"wage ~ female"</span>, data<span class="op">=</span>wage1).fit()</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="co">### look at the summary to determine whether the diff. is significant</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg.summary2().tables[<span class="dv">1</span>])</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="co">### To get back "wage level" for women</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> reg.params</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(b)</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a><span class="co">## male wage = beta_0</span></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(b[<span class="st">"Intercept"</span>])</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a><span class="co">## female effect = beta_0 + delta_0</span></span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(b[<span class="st">"Intercept"</span>] <span class="op">+</span> b[<span class="st">"female"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>              Coef.  Std.Err.          t          P&gt;|t|    [0.025    0.975]
 Intercept  7.099489  0.210008  33.805777  8.971839e-134  6.686928  7.512050
@@ -1224,9 +1228,9 @@ wage = \beta_0+\delta_0 female+\beta_1 educ+u
 \]</span></p></li>
 <li><p>Now education is in the model. Assuming the zero conditional mean assumption, <span class="math inline">\(\delta_0\)</span> represents the gender gap in wage <strong>that would be observed if men and women had the same education level</strong>.</p></li>
 </ul>
-<div id="77faf1fb" class="cell" data-execution_count="16">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>reg <span class="op">=</span> smf.ols(<span class="st">"wage ~ female + educ"</span>, data<span class="op">=</span>wage1).fit()</span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>reg.summary2().tables[<span class="dv">1</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="e59d44fa" class="cell" data-execution_count="16">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>reg <span class="op">=</span> smf.ols(<span class="st">"wage ~ female + educ"</span>, data<span class="op">=</span>wage1).fit()</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>reg.summary2().tables[<span class="dv">1</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="16">
 <div>
 
@@ -1280,9 +1284,9 @@ wage = \beta_0+\delta_0 female+\beta_1 educ+u
 <p>As we saw above, once we control for education, the difference in hourly wage between females and males is relatively lower. How do you interpret this? Another factor is experience: <span class="math display">\[
   wage = \beta_0+\delta_0 female+\beta_1 educ+\beta_2 exper+u
   \]</span></p>
-<div id="78e20cb0" class="cell" data-execution_count="17">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>reg <span class="op">=</span> smf.ols(<span class="st">"wage ~ female + educ + exper"</span>, data<span class="op">=</span>wage1).fit()</span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>reg.summary2().tables[<span class="dv">1</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="5ee879ed" class="cell" data-execution_count="17">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>reg <span class="op">=</span> smf.ols(<span class="st">"wage ~ female + educ + exper"</span>, data<span class="op">=</span>wage1).fit()</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>reg.summary2().tables[<span class="dv">1</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="17">
 <div>
 
@@ -1348,9 +1352,9 @@ wage = \beta_0+\delta_0 female+\beta_1 educ+u
 wage = \beta_0+\delta_0 female+\beta_1 educ+\beta_2 exper+\beta_3 tenure+u
 \]</span></li>
 </ul>
-<div id="073f55c1" class="cell" data-execution_count="18">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>reg <span class="op">=</span> smf.ols(<span class="st">"wage ~ female + educ + exper + tenure"</span>, data<span class="op">=</span>wage1).fit()</span>
-<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>reg.summary2().tables[<span class="dv">1</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="e019cd4f" class="cell" data-execution_count="18">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>reg <span class="op">=</span> smf.ols(<span class="st">"wage ~ female + educ + exper + tenure"</span>, data<span class="op">=</span>wage1).fit()</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>reg.summary2().tables[<span class="dv">1</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="18">
 <div>
 
@@ -1425,9 +1429,13 @@ wage = \beta_0+\delta_0 female+\beta_1 educ+\beta_2 exper+\beta_3 tenure+u
 <li><p>We can say that this difference is due to gender only if <span class="math inline">\(E(u| exper, educ, female, tenure)=0\)</span> (zero conditional mean). This may or may not be true in practice.</p></li>
 <li><p>Imagine a situation where most women work in low wage jobs such as clerical jobs, fruit picking, cafe work, food preparation, elder and child care etc. And sectoral information is missing in our data set so that this information is in the error term. Can we still say that the zero conditional mean assumption holds? What do you conclude for the interpretation of <span class="math inline">\(\delta_0\)</span>?</p></li>
 </ul>
-
-
 </section>
+</section>
+<section id="lab" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> Lab</h1>
+<p>The exercises for this lecture are in <code>lab/lab_ols_short.ipynb</code>.</p>
+
+
 </section>
 
 </main> <!-- /main -->

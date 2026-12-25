@@ -298,6 +298,7 @@ window.Quarto = {
   <li><a href="#f-test-exclusion-restrictions" id="toc-f-test-exclusion-restrictions" class="nav-link" data-scroll-target="#f-test-exclusion-restrictions"><span class="header-section-number">4.1</span> <span class="math inline">\(F\)</span> test: exclusion restrictions</a></li>
   <li><a href="#f-test-general-linear-restrictions" id="toc-f-test-general-linear-restrictions" class="nav-link" data-scroll-target="#f-test-general-linear-restrictions"><span class="header-section-number">4.2</span> <span class="math inline">\(F\)</span> test: general linear restrictions</a></li>
   </ul></li>
+  <li><a href="#lab" id="toc-lab" class="nav-link" data-scroll-target="#lab"><span class="header-section-number">5</span> Lab</a></li>
   </ul>
 </nav>
     </div>
@@ -349,7 +350,8 @@ window.Quarto = {
 <section id="normality-assumption" class="level2" data-number="1.1">
 <h2 data-number="1.1" class="anchored" data-anchor-id="normality-assumption"><span class="header-section-number">1.1</span> Normality assumption</h2>
 <ul>
-<li>Up to here, we showed that the OLS estimators are BLUE. This is useful in describing the precision (mean and variance) of the OLS estimators but not sufficient for <strong>statistical inference</strong>, which requires the full sampling distribution.</li>
+<li><strong>Assumptions 1-5 (Gauss-Markov):</strong> (1) the model is linear in parameters, (2) random sampling, (3) no perfect collinearity, (4) zero conditional mean, <span class="math inline">\(E(u\mid x_1,\dots,x_k)=0\)</span>, (5) homoskedasticity, <span class="math inline">\(Var(u\mid x_1,\dots,x_k)=\sigma^2\)</span>.</li>
+<li>Under these assumptions the OLS estimators are BLUE (best linear unbiased estimators). This is useful in describing the precision (mean and variance) of the OLS estimators but not sufficient for <strong>statistical inference</strong>, which requires the full sampling distribution.</li>
 <li>Gauss-Markov assumptions do not imply a distribution for the OLS estimators. The shape of the distribution of the OLS estimators is determined by the distribution of the error term, <span class="math inline">\(u\)</span>.</li>
 <li><strong>Assumption 6</strong>: We assume that the unobserved error is <strong>normally distributed</strong>.</li>
 <li>The error is independent of independent variables and is normally distributed with zero mean and variance <span class="math inline">\(\sigma^2\)</span>: <span class="math inline">\(u\sim \mathrm{Normal}(0,\sigma^2)\)</span></li>
@@ -381,7 +383,7 @@ window.Quarto = {
 \]</span> A <span class="math inline">\(t\)</span> distribution is similar to a SND, it is heavier in the tails, flatter near the center, and its exact dispersion is dictated by <span class="math inline">\(df\)</span>. When the number of observations is large (<span class="math inline">\(n\ge 40\)</span>) the <span class="math inline">\(t\)</span> distribution is well approximated by the SND.</li>
 <li>What does it mean “normally distributed” with a given mean and sd? Ex. What is the probability that a number we draw from a random process with <span class="math inline">\(mean = 70\)</span> and <span class="math inline">\(sd = 4\)</span> is between <span class="math inline">\(62\)</span> and <span class="math inline">\(78\)</span> (within 2 standard deviations of the mean)?</li>
 </ul>
-<div id="5606fd23" class="cell" data-execution_count="2">
+<div id="1dceaa39" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">1279</span>)</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> rng.normal(loc<span class="op">=</span><span class="dv">70</span>, scale<span class="op">=</span><span class="dv">4</span>, size<span class="op">=</span><span class="dv">10</span>)</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.<span class="bu">round</span>(x, <span class="dv">1</span>))</span>
@@ -404,7 +406,7 @@ window.Quarto = {
 0.947</code></pre>
 </div>
 </div>
-<div id="0dd24ce3" class="cell" data-execution_count="3">
+<div id="65340576" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>sns.histplot(x4, color<span class="op">=</span><span class="st">"darkturquoise"</span>)</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
@@ -418,7 +420,7 @@ window.Quarto = {
 <ul>
 <li>Standardization is just a rescaling:</li>
 </ul>
-<div id="a2caf69e" class="cell" data-execution_count="4">
+<div id="3ab577d9" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>val <span class="op">=</span> np.array([<span class="dv">62</span>, <span class="dv">70</span>, <span class="dv">78</span>])  <span class="co"># mean=70, sd=4</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>vals <span class="op">=</span> (val <span class="op">-</span> <span class="dv">70</span>) <span class="op">/</span> <span class="dv">4</span>         <span class="co"># mean=0, sd=1</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>vals  <span class="co"># How many std deviations each number is far from the mean?</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -456,7 +458,7 @@ t_{\hat \beta_j}=\frac{\hat\beta_j-a}{\mathrm{se}(\hat\beta_j)}
 <p><img src="../graphs/norm_dist_2s.png" class="img-fluid" style="width:60.0%"></p>
 <ul>
 <li>We need such a rule: if observed <span class="math inline">\(t\)</span> statistic is higher than <span class="math inline">\(c\)</span> in absolute value, <span class="math inline">\(|t|&gt;c\)</span>, we reject <span class="math inline">\(H_0\)</span>. In practice, one frequently used value for <span class="math inline">\(c\)</span> is <span class="math inline">\(2\)</span> which corresponds to a 5% significance level.</li>
-<li>Actually by deciding on a critical value, we also decide on <strong>significance level</strong>. Even if we reject <span class="math inline">\(H_0\)</span> (because <span class="math inline">\(|t|&gt;c\)</span>), it is still possible that <span class="math inline">\(H_0\)</span> is true. This probability is equal to the significance level we use.</li>
+<li>Actually by deciding on a critical value, we also decide on <strong>significance level</strong>. Even if we reject <span class="math inline">\(H_0\)</span> (because <span class="math inline">\(|t|&gt;c\)</span>), it is still possible that <span class="math inline">\(H_0\)</span> is true.</li>
 <li>Thus, the <strong>significance level</strong> is <strong>the probability of rejecting <span class="math inline">\(H_0:\beta_j=a\)</span> when it is in fact true.</strong> <span class="math inline">\(\Rightarrow\)</span> The risk we are taking in rejecting <span class="math inline">\(H_0\)</span> when it is in fact true!</li>
 <li><strong>Remark:</strong> By default, <span class="math inline">\(a=0\)</span> and the reported <span class="math inline">\(t\)</span> statistic is equal to <span class="math inline">\(\frac{\hat\beta_j}{\mathrm{se}(\hat\beta_j)}\)</span>, in all(?) modern econometrics software programs.</li>
 </ul>
@@ -466,14 +468,14 @@ t_{\hat \beta_j}=\frac{\hat\beta_j-a}{\mathrm{se}(\hat\beta_j)}
 <ul>
 <li><strong>Example:</strong> Assume that there is a normally distributed random series with <span class="math inline">\(mean=4\)</span> and <span class="math inline">\(sd=1.5\)</span></li>
 </ul>
-<div id="7bc9ecf8" class="cell" data-execution_count="5">
+<div id="5db3d21a" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">1270</span>)</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> rng.normal(loc<span class="op">=</span><span class="dv">4</span>, scale<span class="op">=</span><span class="fl">1.5</span>, size<span class="op">=</span><span class="dv">1000</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <ul>
 <li>We assume that the true mean is unknown to us (econometrician). We want to infer the true mean through the usual <span class="math inline">\(t\)</span> statistic. We try two different values for <span class="math inline">\(a\)</span>: <span class="math inline">\(H_0:\; \text{mean} =3.5\)</span> and <span class="math inline">\(H_0:\; \text{mean} =0\)</span>.</li>
 </ul>
-<div id="3b42bc4b" class="cell" data-execution_count="6">
+<div id="60f4f1c8" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>t1 <span class="op">=</span> (x <span class="op">-</span> <span class="fl">3.5</span>) <span class="op">/</span> <span class="fl">1.5</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(t1.mean())       <span class="co"># mean of t1, should be close to 0 if null is true</span></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(t1.std(ddof<span class="op">=</span><span class="dv">1</span>))</span>
@@ -491,7 +493,7 @@ t_{\hat \beta_j}=\frac{\hat\beta_j-a}{\mathrm{se}(\hat\beta_j)}
 <li><strong>Remark:</strong> In reality, we do not have as many <span class="math inline">\(t\)</span> statistics as above. We have only an estimate and a <span class="math inline">\(t\)</span> statistic for it. We can think that we draw randomly 1 <span class="math inline">\(t\)</span> statistic from both <span class="math inline">\(t_1\)</span> and <span class="math inline">\(t_2\)</span>, this would be our “observed <span class="math inline">\(t\)</span> statistic”.</li>
 <li>When <span class="math inline">\(H_0:\; \text{mean} =3.5\)</span> (case of <span class="math inline">\(t_1\)</span>) most realizations of <span class="math inline">\(t\)</span> statistics are centered around 0.36 (close to zero; the theoretical value is <span class="math inline">\((4-3.5)/1.5\approx 0.33\)</span>), this is why we are likely to observe a <span class="math inline">\(t\)</span> statistic between <span class="math inline">\(-2\)</span> and <span class="math inline">\(2\)</span> (95%). Thus, we are confident in <span class="math inline">\(H_0:\; \text{mean} =3.5\)</span>.</li>
 </ul>
-<div id="1b52f051" class="cell" data-execution_count="7">
+<div id="d46b79af" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(((t1 <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">2.0</span>) <span class="op">&amp;</span> (t1 <span class="op">&lt;=</span> <span class="fl">2.0</span>)).<span class="bu">sum</span>() <span class="op">/</span> <span class="dv">1000</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>0.931</code></pre>
@@ -500,7 +502,7 @@ t_{\hat \beta_j}=\frac{\hat\beta_j-a}{\mathrm{se}(\hat\beta_j)}
 <ul>
 <li>But when <span class="math inline">\(H_0:\; \text{mean} =0\)</span> (case of <span class="math inline">\(t_2\)</span>) most realizations of <span class="math inline">\(t\)</span> statistics are centered around 2.69 (theoretical value <span class="math inline">\(4/1.5\approx 2.7\)</span>), which should not happen if <span class="math inline">\(H_0\)</span> is true. So, we will most likely reject <span class="math inline">\(H_0:\; \text{mean} =0\)</span> because only a small part of “observed <span class="math inline">\(t\)</span> statistic” values is between <span class="math inline">\(-2\)</span> and <span class="math inline">\(2\)</span> (24%; theoretical value <span class="math inline">\(\approx 25\%\)</span>).</li>
 </ul>
-<div id="bda51c3f" class="cell" data-execution_count="8">
+<div id="034bf1ca" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(((t2 <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">2.0</span>) <span class="op">&amp;</span> (t2 <span class="op">&lt;=</span> <span class="fl">2.0</span>)).<span class="bu">sum</span>() <span class="op">/</span> <span class="dv">1000</span>)</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>((t2 <span class="op">&gt;=</span> <span class="fl">2.0</span>).<span class="bu">sum</span>() <span class="op">/</span> <span class="dv">1000</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -512,7 +514,7 @@ t_{\hat \beta_j}=\frac{\hat\beta_j-a}{\mathrm{se}(\hat\beta_j)}
 <li>As a result, we reject easily <span class="math inline">\(H_0:\; \text{mean} =0\)</span> while <span class="math inline">\(H_0:\; \text{mean} =3.5\)</span> cannot be rejected.</li>
 <li>Graphs for <span class="math inline">\(t_1\)</span> and <span class="math inline">\(t_2\)</span></li>
 </ul>
-<div id="7b0260b7" class="cell" data-execution_count="9">
+<div id="4259f0e0" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>sns.histplot(t2, color<span class="op">=</span><span class="st">"yellow"</span>, alpha<span class="op">=</span><span class="fl">0.5</span>, label<span class="op">=</span><span class="st">"t2"</span>, ax<span class="op">=</span>ax)</span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>sns.histplot(t1, color<span class="op">=</span><span class="st">"cyan"</span>, alpha<span class="op">=</span><span class="fl">0.5</span>, label<span class="op">=</span><span class="st">"t1"</span>, ax<span class="op">=</span>ax)</span>
@@ -544,7 +546,7 @@ t_{\hat \beta_j}=\frac{\hat\beta_j-a}{\mathrm{se}(\hat\beta_j)}
 <li>The boundary value that gives an area of 97.5%, under the <span class="math inline">\(t\)</span> distribution, is <span class="math inline">\(1.98\)</span> (we assume <span class="math inline">\(df=120\)</span>)</li>
 </ul></li>
 </ul>
-<div id="352d9177" class="cell" data-execution_count="10">
+<div id="e455e49c" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># stats.t.ppf(0.975, df=120)  # stats.norm.ppf(0.975, loc=0, scale=1)</span></span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>alfa <span class="op">=</span> <span class="dv">5</span> <span class="op">/</span> <span class="dv">100</span></span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(stats.t.ppf(<span class="dv">1</span> <span class="op">-</span> alfa <span class="op">/</span> <span class="dv">2</span>, df<span class="op">=</span><span class="dv">120</span>))  <span class="co"># stats.norm.ppf(0.975, loc=0, scale=1)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -556,10 +558,10 @@ t_{\hat \beta_j}=\frac{\hat\beta_j-a}{\mathrm{se}(\hat\beta_j)}
 <section id="two-sided-alternative-example" class="level2" data-number="2.4">
 <h2 data-number="2.4" class="anchored" data-anchor-id="two-sided-alternative-example"><span class="header-section-number">2.4</span> Two-sided alternative: example</h2>
 <p>Econometric model: <span class="math inline">\(\log(wage) = \beta_0 +\beta_1 educ +\beta_2 exper +\beta_3 tenure +u\)</span></p>
-<div id="075445c5" class="cell" data-execution_count="11">
+<div id="ea144937" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>wage1 <span class="op">=</span> woo.data(<span class="st">"wage1"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div id="55c593fb" class="cell" data-execution_count="12">
+<div id="09084df6" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>reg1 <span class="op">=</span> smf.ols(<span class="st">"lwage ~ educ + exper + tenure"</span>, data<span class="op">=</span>wage1).fit()</span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg1.summary())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -568,8 +570,8 @@ t_{\hat \beta_j}=\frac{\hat\beta_j-a}{\mathrm{se}(\hat\beta_j)}
 Dep. Variable:                  lwage   R-squared:                       0.316
 Model:                            OLS   Adj. R-squared:                  0.312
 Method:                 Least Squares   F-statistic:                     80.39
-Date:                Fri, 11 Dec 2026   Prob (F-statistic):           9.13e-43
-Time:                        02:14:28   Log-Likelihood:                -313.55
+Date:                Fri, 25 Dec 2026   Prob (F-statistic):           9.13e-43
+Time:                        05:38:36   Log-Likelihood:                -313.55
 No. Observations:                 526   AIC:                             635.1
 Df Residuals:                     522   BIC:                             652.2
 Df Model:                           3                                         
@@ -595,7 +597,7 @@ Notes:
 <ul>
 <li><span class="math inline">\(n-(k+1)= 526 - (3+1)=522\)</span>;</li>
 </ul>
-<div id="ff3f49ee" class="cell" data-execution_count="13">
+<div id="e4b82b18" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>df_ex1 <span class="op">=</span> <span class="bu">int</span>(reg1.df_resid)</span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df_ex1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -605,7 +607,7 @@ Notes:
 <ul>
 <li>5% significance level: <span class="math inline">\(c=\)</span> 1.96;</li>
 </ul>
-<div id="f4bf7ccd" class="cell" data-execution_count="14">
+<div id="0e17174d" class="cell" data-execution_count="14">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>alfa <span class="op">=</span> <span class="fl">0.05</span></span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="co"># alfa/2 for 2-sided, alfa for 1-sided</span></span>
 <span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>c_ex1 <span class="op">=</span> stats.t.ppf(<span class="dv">1</span> <span class="op">-</span> alfa <span class="op">/</span> <span class="dv">2</span>, df<span class="op">=</span>df_ex1)</span>
@@ -617,7 +619,7 @@ Notes:
 <ul>
 <li><span class="math inline">\(t_{exper} =\)</span> 0.0041 / 0.0017 <span class="math inline">\(\cong\)</span> 2.4 <span class="math inline">\(&gt; 1.96\)</span>, etc.</li>
 </ul>
-<div id="426ed898" class="cell" data-execution_count="15">
+<div id="4d21ca58" class="cell" data-execution_count="15">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>t_ex1 <span class="op">=</span> reg1.tvalues</span>
 <span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>t_ex1 <span class="op">&gt;</span> c_ex1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="15">
@@ -641,7 +643,7 @@ dtype: bool</code></pre>
 <li>Only <strong>UNDER</strong> <span class="math inline">\(H_0\)</span>, the <span class="math inline">\(t\)</span> statistic has a <span class="math inline">\(t\)</span> distribution with <span class="math inline">\(n-(k+1)\)</span> <span class="math inline">\(df\)</span>. We never know what the true distribution of <span class="math inline">\(\hat \beta\)</span> under <span class="math inline">\(H_1\)</span> !!!</li>
 <li>When we have large number of observations (in practice this means <span class="math inline">\(\ge 40\)</span>) <span class="math inline">\(t\)</span> distribution converges to a std. normal distr. whose <span class="math inline">\(97.5^{th}\)</span> percentile is very close to 2 so that we use the following simple rule of thumb <span class="math inline">\(|t_{\hat \beta_j}| \ge2\)</span> for <span class="math inline">\(t\)</span> tests.</li>
 <li><span class="math inline">\(H_0:\hat \beta_j=0\)</span> is not meaningful. Why? Because hypotheses are about the population parameter <span class="math inline">\(\beta_j\)</span>, not about the sample estimate <span class="math inline">\(\hat\beta_j\)</span> (which varies across samples).</li>
-<li>If we cannot reject <span class="math inline">\(H_0\)</span>, we say: <span class="math inline">\(x_j\)</span> has no partial (ceteris paribus) effect on <span class="math inline">\(y\)</span>.</li>
+<li>If we cannot reject <span class="math inline">\(H_0:\beta_j=0\)</span>, we say: <span class="math inline">\(x_j\)</span> is not statistically significant (at the chosen level). We do not say that <span class="math inline">\(x_j\)</span> has no effect on <span class="math inline">\(y\)</span>.</li>
 </ol>
 </section>
 <section id="two-sided-alternative-rejection-rule" class="level2" data-number="2.6">
@@ -674,7 +676,7 @@ c_{10\%} &lt; c_{5\%} &lt; c_{1\%}
 <p><img src="../graphs/fig4_6.jpg" class="img-fluid" style="width:60.0%"></p>
 <p><strong>Note:</strong> <span class="math inline">\(p\)</span>-value<span class="math inline">\(=P(|X| &gt; 1.85)=2\,P(X &gt; 1.85)=
 2\times 0.036\cong 0.072\)</span>. The probability of observing a <span class="math inline">\(t\)</span> statistic at least as extreme as <span class="math inline">\(1.85\)</span> is 7.2% if <span class="math inline">\(H_0\)</span> is true. So, one can reject <span class="math inline">\(H_0\)</span> at the 10% level but not at the 5%.</p>
-<div id="82ff43b0" class="cell" data-execution_count="16">
+<div id="8fb17a0f" class="cell" data-execution_count="16">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="dv">2</span> <span class="op">*</span> stats.t.sf(<span class="fl">1.85</span>, df<span class="op">=</span><span class="dv">40</span>))  <span class="co"># df=40 as in the figure</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>0.07171068194565827</code></pre>
@@ -688,7 +690,7 @@ c_{10\%} &lt; c_{5\%} &lt; c_{1\%}
 <h2 data-number="3.1" class="anchored" data-anchor-id="confidence-intervals-1"><span class="header-section-number">3.1</span> Confidence intervals</h2>
 <ul>
 <li>If we repeat the process and get a fairly large number of estimates for <span class="math inline">\(\beta_j\)</span> we could construct a confidence interval (CI) for the <strong>unknown population parameter</strong> <span class="math inline">\(\beta_j\)</span> directly. But we have only one sample!</li>
-<li>Once we compute <span class="math inline">\(\hat \sigma\)</span> (an estimate for error variance), we know that <span class="math inline">\((\hat\beta_j-\beta_j)/\mathrm{se}(\hat\beta_j)\)</span> has a <span class="math inline">\(t\)</span> distribution with <span class="math inline">\(n-(k+1)\)</span> df. This means that 95% of the time <span class="math inline">\((\hat\beta_j-\beta_j)/\mathrm{se}(\hat\beta_j)\)</span> will be between <span class="math inline">\(-c\)</span> and <span class="math inline">\(c\)</span> (for large samples <span class="math inline">\(c\approx 2\)</span>). Using this we get 95% CI for <span class="math inline">\(\beta_j\)</span> as: <span class="math display">\[
+<li>Once we compute <span class="math inline">\(\hat \sigma\)</span> (an estimate of the standard deviation of the error), we know that <span class="math inline">\((\hat\beta_j-\beta_j)/\mathrm{se}(\hat\beta_j)\)</span> has a <span class="math inline">\(t\)</span> distribution with <span class="math inline">\(n-(k+1)\)</span> df. This means that 95% of the time <span class="math inline">\((\hat\beta_j-\beta_j)/\mathrm{se}(\hat\beta_j)\)</span> will be between <span class="math inline">\(-c\)</span> and <span class="math inline">\(c\)</span> (for large samples <span class="math inline">\(c\approx 2\)</span>). Using this we get 95% CI for <span class="math inline">\(\beta_j\)</span> as: <span class="math display">\[
 \begin{aligned}
 0.95 &amp;=P\Big(-c\le \frac{\hat \beta_j-\beta_j}{se(\hat \beta_j)} \le c\Big) =
 P\big(-c\times se(\hat \beta_j) \le \hat \beta_j-\beta_j \le c\times se(\hat \beta_j)\big) \\
@@ -712,10 +714,10 @@ P\big(-c\times se(\hat \beta_j) \le \hat \beta_j-\beta_j \le c\times se(\hat \be
 <li>Consider the following model <span class="math display">\[\log{RD}=\beta_0+\beta_1\log(sales)+\beta_2profmarg+u\]</span> where we are explaining R&amp;D expenditures by sales and profit margin (ratio of profits to sales)</li>
 <li>Can we reject <span class="math inline">\(H_0:\beta_0=0\)</span> or <span class="math inline">\(H_0:\beta_1=1\)</span> or <span class="math inline">\(H_0:\beta_2=0\)</span>?</li>
 </ul>
-<div id="9c020a98" class="cell" data-execution_count="17">
+<div id="e200d65c" class="cell" data-execution_count="17">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>rdchem <span class="op">=</span> woo.data(<span class="st">"rdchem"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div id="c367f9f4" class="cell" data-execution_count="18">
+<div id="74a0b832" class="cell" data-execution_count="18">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>reg <span class="op">=</span> smf.ols(<span class="st">"np.log(rd) ~ np.log(sales) + profmarg"</span>, data<span class="op">=</span>rdchem).fit()</span>
 <span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg.summary(slim<span class="op">=</span><span class="va">True</span>).tables[<span class="dv">1</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -734,7 +736,7 @@ profmarg          0.0217      0.013      1.694      0.101      -0.004       0.04
 <li>Please remark that we cannot reject, for instance, <span class="math inline">\(H_0:\beta_1=1\)</span> or <span class="math inline">\(H_0:\beta_1=1.1\)</span>, or <span class="math inline">\(H_0:\beta_1=0.98\)</span>, at the 5% level for the variable <span class="math inline">\(\log(sales)\)</span>.</li>
 <li>Following the same steps, we can show that the CI for variable <span class="math inline">\(profmarg\)</span> is given by (-0.0045, 0.0478). Given that zero is included in the 95% confidence interval, we fail to reject <span class="math inline">\(H_0:\beta_2=0\)</span> at the 5% level.</li>
 </ul>
-<div id="0f59b58b" class="cell" data-execution_count="20">
+<div id="ab7a4601" class="cell" data-execution_count="20">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg.conf_int())            <span class="co"># by default, CI=0.95</span></span>
 <span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg.conf_int(alpha<span class="op">=</span><span class="fl">0.01</span>))  <span class="co"># CI=0.99</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -780,10 +782,10 @@ F=\frac{(SSR_{r} - SSR_{ur})/q}{SSR_{ur}/(n-k-1)}
 <li>When computing the <span class="math inline">\(F\)</span> statistic, make sure that both unrestricted and restricted models are using the same set of observations. Any observation with missing covariates should be discarded. Pay attention to missing values! The formula treats <span class="math inline">\(SSR_r\)</span> and <span class="math inline">\(SSR_{ur}\)</span> (or <span class="math inline">\(R^2_r\)</span> and <span class="math inline">\(R^2_{ur}\)</span>) as if they were computed on the same <span class="math inline">\(n\)</span>.</li>
 <li><strong>SSR</strong> vs.&nbsp;<strong>R-squared</strong> form: When the dependent variable is the same in restricted and unrestricted models we can use both forms. When it is not, we have to use the <strong>SSR form</strong> of the <span class="math inline">\(F\)</span> statistic. Happily, the <code>f_test()</code> method in statsmodels handles all of this, so we do not have to bother with constructing a restricted model, computing <span class="math inline">\(SSR\)</span>s manually, or checking whether the two models share the same dependent variable.</li>
 </ul>
-<div id="ceaa0c3c" class="cell" data-execution_count="21">
+<div id="2056c12d" class="cell" data-execution_count="21">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>mlb1 <span class="op">=</span> woo.data(<span class="st">"mlb1"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div id="2017306f" class="cell" data-execution_count="22">
+<div id="e960dbb7" class="cell" data-execution_count="22">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>reg <span class="op">=</span> smf.ols(<span class="st">"np.log(salary) ~ years + gamesyr + bavg + hrunsyr + rbisyr"</span>, data<span class="op">=</span>mlb1).fit()</span>
 <span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg.summary(slim<span class="op">=</span><span class="va">True</span>).tables[<span class="dv">1</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -800,14 +802,14 @@ rbisyr         0.0108      0.007      1.500      0.134      -0.003       0.025
 </div>
 </div>
 <p>Using <code>f_test()</code>, <span class="math inline">\(F\)</span> testing is as simple as:</p>
-<div id="99dfe658" class="cell" data-execution_count="23">
+<div id="3c0f17ee" class="cell" data-execution_count="23">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg.f_test(<span class="st">"bavg = 0, hrunsyr = 0, rbisyr = 0"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>&lt;F test: F=9.550253521951982, p=4.473708139838231e-06, df_denom=347, df_num=3&gt;</code></pre>
 </div>
 </div>
 <p>The same test by comparing the restricted and unrestricted models:</p>
-<div id="07c60ce8" class="cell" data-execution_count="24">
+<div id="fbc3cfb3" class="cell" data-execution_count="24">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>reg_r <span class="op">=</span> smf.ols(<span class="st">"np.log(salary) ~ years + gamesyr"</span>, data<span class="op">=</span>mlb1).fit()</span>
 <span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>anova_lm(reg_r, reg)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="24">
@@ -859,17 +861,17 @@ rbisyr         0.0108      0.007      1.500      0.134      -0.003       0.025
 <ul>
 <li>Consider the following example <span class="math display">\[
 \log(price) = \beta_0+\beta_1\log(assess)+\beta_2\log(lotsize)+\beta_3\log(sqrft)+\beta_4\, bdrms+u
-\]</span> where <span class="math inline">\(price\)</span> is house price, <span class="math inline">\(assess\)</span> is the assessed housing value (before the house was sold), <span class="math inline">\(lotsize\)</span> is size of the lot, in feet, <span class="math inline">\(sqrft\)</span> is square footage and finally <span class="math inline">\(bdrms\)</span> number of bedrooms.</li>
+\]</span> where <span class="math inline">\(price\)</span> is house price, <span class="math inline">\(assess\)</span> is the assessed housing value (before the house was sold), <span class="math inline">\(lotsize\)</span> is size of the lot, in square feet, <span class="math inline">\(sqrft\)</span> is square footage and finally <span class="math inline">\(bdrms\)</span> number of bedrooms.</li>
 <li>Suppose we would like to test whether the assessed housing price is a rational valuation. If this is the case, then a 1% change in <span class="math inline">\(assess\)</span> should be associated with a 1% change in <span class="math inline">\(price\)</span> and all other factors should be not related with house price, once the assessed value has been controlled for. The rationality assumption would be <span class="math display">\[
 H_0: \beta_1=1,\quad \beta_2=0,\quad \beta_3=0,\quad \beta_4=0
 \]</span></li>
 <li>The last 3 are exclusion restrictions while <span class="math inline">\(\beta_1=1\)</span> is a linear restriction different from exclusion restrictions.</li>
 <li>The simplest way is using <code>f_test()</code></li>
 </ul>
-<div id="f177051f" class="cell" data-execution_count="25">
+<div id="9cacc8c2" class="cell" data-execution_count="25">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>hprice1 <span class="op">=</span> woo.data(<span class="st">"hprice1"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div id="f93b984c" class="cell" data-execution_count="26">
+<div id="2d675f4d" class="cell" data-execution_count="26">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>reg <span class="op">=</span> smf.ols(<span class="st">"lprice ~ lassess + llotsize + lsqrft + bdrms"</span>, data<span class="op">=</span>hprice1).fit()</span>
 <span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg.summary(slim<span class="op">=</span><span class="va">True</span>).tables[<span class="dv">1</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -884,16 +886,20 @@ bdrms          0.0338      0.022      1.531      0.129      -0.010       0.078
 ==============================================================================</code></pre>
 </div>
 </div>
-<div id="4b24d950" class="cell" data-execution_count="27">
+<div id="16e98f3a" class="cell" data-execution_count="27">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg.f_test(<span class="st">"lassess = 1, llotsize = 0, lsqrft = 0, bdrms = 0"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>&lt;F test: F=0.6677721833760389, p=0.6161596292005547, df_denom=83, df_num=4&gt;</code></pre>
 </div>
 </div>
 <p>So we fail to reject <span class="math inline">\(H_0\)</span> at the 5% level.</p>
-
-
 </section>
+</section>
+<section id="lab" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> Lab</h1>
+<p>The exercises for this lecture are in <code>lab/lab_inference_short.ipynb</code>.</p>
+
+
 </section>
 
 </main> <!-- /main -->

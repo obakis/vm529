@@ -419,7 +419,7 @@ window.Quarto = {
 <ul>
 <li>Python looks for a file relative to the <strong>working directory</strong>:</li>
 </ul>
-<div id="16888886" class="cell" data-execution_count="2">
+<div id="c5b051f0" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(os.getcwd())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <ul>
@@ -493,7 +493,7 @@ window.Quarto = {
 <tr class="even">
 <td>Institutions’ APIs</td>
 <td>JSON via a package</td>
-<td>(later)</td>
+<td>(not in these notes)</td>
 </tr>
 </tbody>
 </table>
@@ -507,7 +507,7 @@ window.Quarto = {
 <h1 data-number="4"><span class="header-section-number">4</span> CSV files</h1>
 <section id="reading-a-csv-file" class="level2" data-number="4.1">
 <h2 data-number="4.1" class="anchored" data-anchor-id="reading-a-csv-file"><span class="header-section-number">4.1</span> Reading a CSV file</h2>
-<div id="2f01b011" class="cell" data-execution_count="3">
+<div id="8970b2a4" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>gdp <span class="op">=</span> pl.read_csv(<span class="st">"../data/tur_gdp-un-inf.csv"</span>)</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(gdp.shape)</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>gdp.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -619,7 +619,7 @@ window.Quarto = {
 <ul>
 <li>Check the types in the header row: <code>gdp_gr_1</code>, <code>d_un</code>, … are read as <code>str</code>, not as numbers. Why?</li>
 </ul>
-<div id="00a68928" class="cell" data-execution_count="4">
+<div id="4d969359" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>gdp.select(<span class="st">"year"</span>, <span class="st">"gdp_gr_1"</span>, <span class="st">"d_un"</span>).head(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="3">
 <div><style>
@@ -680,7 +680,7 @@ window.Quarto = {
 <li>This file writes missing values as <code>NA</code>. polars reads <code>NA</code> as text, so the whole column becomes text.</li>
 <li>Tell polars which strings mean “missing”:</li>
 </ul>
-<div id="59fc83d2" class="cell" data-execution_count="5">
+<div id="4b480bce" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>gdp <span class="op">=</span> pl.read_csv(<span class="st">"../data/tur_gdp-un-inf.csv"</span>, null_values<span class="op">=</span><span class="st">"NA"</span>)</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>gdp.schema</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="4">
@@ -707,7 +707,7 @@ window.Quarto = {
 <li>Files written with Turkish (or French, German) settings often use <code>;</code> as separator and <code>,</code> as decimal mark: <code>4,85</code> not <code>4.85</code>.</li>
 <li>We write such a file from our own data and read it back:</li>
 </ul>
-<div id="cf6ef9db" class="cell" data-execution_count="6">
+<div id="25ffad14" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>tmp <span class="op">=</span> tempfile.mkdtemp()</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>path_tr <span class="op">=</span> os.path.join(tmp, <span class="st">"gdp_tr.csv"</span>)</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>gdp.write_csv(path_tr, separator<span class="op">=</span><span class="st">";"</span>, decimal_comma<span class="op">=</span><span class="va">True</span>)</span>
@@ -718,7 +718,7 @@ window.Quarto = {
 1982;3,56335582883138;4,85660976381442;;7,0;-0,0999999999999996;28,4;-5,59999999999999;0,430245503664345;14,44355160342</code></pre>
 </div>
 </div>
-<div id="dab7a6f6" class="cell" data-execution_count="7">
+<div id="b070acef" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>gdp_tr <span class="op">=</span> pl.read_csv(path_tr, separator<span class="op">=</span><span class="st">";"</span>, decimal_comma<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(gdp_tr.equals(gdp))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -744,7 +744,7 @@ window.Quarto = {
 <h1 data-number="5"><span class="header-section-number">5</span> Excel files</h1>
 <section id="a-clean-excel-file" class="level2" data-number="5.1">
 <h2 data-number="5.1" class="anchored" data-anchor-id="a-clean-excel-file"><span class="header-section-number">5.1</span> A clean Excel file</h2>
-<div id="bcfea523" class="cell" data-execution_count="8">
+<div id="b76a690d" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>isgucu <span class="op">=</span> pl.read_excel(<span class="st">"../data/il_isgucu.xlsx"</span>)</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(isgucu.schema)</span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>isgucu.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -836,7 +836,7 @@ window.Quarto = {
 <li>One header row, one table per sheet: <code>pl.read_excel()</code> reads it directly. Default is the first sheet; another sheet: <code>sheet_name="..."</code>.</li>
 <li>Quick check of a panel: how many provinces per year?</li>
 </ul>
-<div id="3ad80157" class="cell" data-execution_count="9">
+<div id="c3422c79" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>isgucu.group_by(<span class="st">"year"</span>).<span class="bu">len</span>().sort(<span class="st">"year"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="8">
 <div><style>
@@ -891,7 +891,7 @@ window.Quarto = {
 </section>
 <section id="dates-and-column-names" class="level2" data-number="5.2">
 <h2 data-number="5.2" class="anchored" data-anchor-id="dates-and-column-names"><span class="header-section-number">5.2</span> Dates and column names</h2>
-<div id="080fa2aa" class="cell" data-execution_count="10">
+<div id="9551abb3" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>corona <span class="op">=</span> pl.read_excel(<span class="st">"../data/corona_tur_10mar-29nis_2020.xlsx"</span>)</span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(corona.schema)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -901,7 +901,7 @@ window.Quarto = {
 <ul>
 <li><code>tarih</code> is read as a date. The column names contain spaces (and one starts with a space, <code>" Toplam Vaka"</code>): rename them before working with them.</li>
 </ul>
-<div id="b6a941c6" class="cell" data-execution_count="11">
+<div id="340551b4" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>corona <span class="op">=</span> corona.rename(</span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"tarih"</span>: <span class="st">"date"</span>, <span class="st">"Yeni Ölüm"</span>: <span class="st">"new_deaths"</span>, <span class="st">"Toplam Ölüm"</span>: <span class="st">"total_deaths"</span>,</span>
 <span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>     <span class="st">"Yeni  Vaka"</span>: <span class="st">"new_cases"</span>, <span class="st">" Toplam Vaka"</span>: <span class="st">"total_cases"</span>,</span>
@@ -977,7 +977,7 @@ window.Quarto = {
 <ul>
 <li><code>il_ihracat.xlsx</code>: exports by province and month, as published (one sheet, 2002–2018). Opened without a header, first five columns:</li>
 </ul>
-<div id="7ca1c84c" class="cell" data-execution_count="12">
+<div id="ff906d6d" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>raw <span class="op">=</span> pl.read_excel(<span class="st">"../data/il_ihracat.xlsx"</span>, has_header<span class="op">=</span><span class="va">False</span>)</span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(raw.shape)</span>
 <span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>raw[:, :<span class="dv">5</span>].head(<span class="dv">8</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1088,7 +1088,7 @@ window.Quarto = {
 </section>
 <section id="cleaning-the-table-step-by-step" class="level2" data-number="5.5">
 <h2 data-number="5.5" class="anchored" data-anchor-id="cleaning-the-table-step-by-step"><span class="header-section-number">5.5</span> Cleaning the table, step by step</h2>
-<div id="86215e24" class="cell" data-execution_count="13">
+<div id="d827c528" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>months <span class="op">=</span> [<span class="st">"jan"</span>, <span class="st">"feb"</span>, <span class="st">"mar"</span>, <span class="st">"apr"</span>, <span class="st">"may"</span>, <span class="st">"jun"</span>,</span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>          <span class="st">"jul"</span>, <span class="st">"aug"</span>, <span class="st">"sep"</span>, <span class="st">"oct"</span>, <span class="st">"nov"</span>, <span class="st">"dec"</span>]</span>
 <span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>names <span class="op">=</span> [<span class="st">"year"</span>, <span class="st">"pr_code"</span>, <span class="st">"pr_name"</span>, <span class="st">"total"</span>] <span class="op">+</span> months</span>
@@ -1266,7 +1266,7 @@ window.Quarto = {
 <ul>
 <li>A cleaning step is correct only if the numbers still add up: the sum over provinces must equal the <code>Toplam</code> row of each year.</li>
 </ul>
-<div id="f38b9ffb" class="cell" data-execution_count="14">
+<div id="abd0dd24" class="cell" data-execution_count="14">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>check <span class="op">=</span> (</span>
 <span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>    exports.group_by(<span class="st">"year"</span>).agg(pl.col(<span class="st">"total"</span>).<span class="bu">sum</span>().alias(<span class="st">"sum_provinces"</span>))</span>
 <span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    .join(official.select(<span class="st">"year"</span>, pl.col(<span class="st">"total"</span>).cast(pl.Float64).alias(<span class="st">"published"</span>)),</span>
@@ -1416,7 +1416,7 @@ window.Quarto = {
 <h1 data-number="6"><span class="header-section-number">6</span> Other sources and formats</h1>
 <section id="parquet-files" class="level2" data-number="6.1">
 <h2 data-number="6.1" class="anchored" data-anchor-id="parquet-files"><span class="header-section-number">6.1</span> Parquet files</h2>
-<div id="0146df63" class="cell" data-execution_count="15">
+<div id="ccf0802c" class="cell" data-execution_count="15">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>pwt <span class="op">=</span> pl.read_parquet(<span class="st">"../data/pwt10.parquet"</span>)</span>
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pwt.shape)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -1427,7 +1427,7 @@ window.Quarto = {
 <li>Parquet stores the column types with the data: no type problems, and fast to read.</li>
 <li>For large files read only what you need. <code>scan_parquet()</code> reads lazily; <code>collect()</code> runs the query:</li>
 </ul>
-<div id="62bd6671" class="cell" data-execution_count="16">
+<div id="0a244e33" class="cell" data-execution_count="16">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>tur <span class="op">=</span> (</span>
 <span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>    pl.scan_parquet(<span class="st">"../data/pwt10.parquet"</span>)</span>
 <span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"country"</span>).cast(pl.String) <span class="op">==</span> <span class="st">"Turkey"</span>)</span>
@@ -1484,7 +1484,7 @@ window.Quarto = {
 <ul>
 <li>The <code>wooldridge</code> package contains the data sets of Wooldridge’s textbook. It returns a pandas data frame; convert it to polars:</li>
 </ul>
-<div id="7b177e04" class="cell" data-execution_count="17">
+<div id="b820330a" class="cell" data-execution_count="17">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>wage1 <span class="op">=</span> pl.from_pandas(woo.data(<span class="st">"wage1"</span>))</span>
 <span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(wage1.shape)</span>
 <span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>woo.data(<span class="st">"wage1"</span>, description<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1533,7 +1533,7 @@ Henry Farber when he and I were colleagues at MIT in 1988.</code></pre>
 <ul>
 <li>The reading functions accept a URL in place of a path. The data files of this course are on the course page:</li>
 </ul>
-<div id="d00d1183" class="cell" data-execution_count="18">
+<div id="6a592369" class="cell" data-execution_count="18">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>gdp_web <span class="op">=</span> pl.read_csv(</span>
 <span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"https://obakis.github.io/vm529/data/tur_gdp-un-inf.csv"</span>, null_values<span class="op">=</span><span class="st">"NA"</span></span>
 <span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1548,7 +1548,7 @@ Henry Farber when he and I were colleagues at MIT in 1988.</code></pre>
 <h1 data-number="7"><span class="header-section-number">7</span> After loading</h1>
 <section id="look-before-you-analyze" class="level2" data-number="7.1">
 <h2 data-number="7.1" class="anchored" data-anchor-id="look-before-you-analyze"><span class="header-section-number">7.1</span> Look before you analyze</h2>
-<div id="cf223ad1" class="cell" data-execution_count="19">
+<div id="fb95beb8" class="cell" data-execution_count="19">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(gdp.shape)          <span class="co"># rows, columns</span></span>
 <span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(gdp.schema)         <span class="co"># types</span></span>
 <span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>gdp.tail(<span class="dv">3</span>)               <span class="co"># the end of the file (totals, footnotes?)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1634,7 +1634,7 @@ Schema({'year': Int64, 'gdp_gr': Float64, 'gdp_gr_1': Float64, 'gdp_gr_2': Float
 </div>
 </div>
 </div>
-<div id="5240cc15" class="cell" data-execution_count="20">
+<div id="f47212e6" class="cell" data-execution_count="20">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>gdp.null_count()          <span class="co"># missing values per column</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="18">
 <div><style>
@@ -1690,7 +1690,7 @@ Schema({'year': Int64, 'gdp_gr': Float64, 'gdp_gr_1': Float64, 'gdp_gr_2': Float
 </div>
 </div>
 </div>
-<div id="0fe063e8" class="cell" data-execution_count="21">
+<div id="dd17c337" class="cell" data-execution_count="21">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>gdp.select(<span class="st">"year"</span>).describe()   <span class="co"># range of years</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="19">
 <div><style>
@@ -1771,7 +1771,7 @@ Schema({'year': Int64, 'gdp_gr': Float64, 'gdp_gr_1': Float64, 'gdp_gr_2': Float
 <ul>
 <li>Save the data you prepared. Never overwrite the raw file: you must be able to redo the preparation from the original.</li>
 </ul>
-<div id="ee1abcfb" class="cell" data-execution_count="22">
+<div id="8bea12a7" class="cell" data-execution_count="22">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>corona.write_parquet(os.path.join(tmp, <span class="st">"corona_clean.parquet"</span>))</span>
 <span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>corona.write_csv(os.path.join(tmp, <span class="st">"corona_clean.csv"</span>))</span>
 <span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">sorted</span>(os.listdir(tmp)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1785,7 +1785,7 @@ Schema({'year': Int64, 'gdp_gr': Float64, 'gdp_gr_1': Float64, 'gdp_gr_2': Float
 </section>
 <section id="a-round-trip-is-not-free" class="level2" data-number="7.4">
 <h2 data-number="7.4" class="anchored" data-anchor-id="a-round-trip-is-not-free"><span class="header-section-number">7.4</span> A round trip is not free</h2>
-<div id="bf580828" class="cell" data-execution_count="23">
+<div id="c702e1af" class="cell" data-execution_count="23">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(corona.schema[<span class="st">"date"</span>])</span>
 <span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>back <span class="op">=</span> pl.read_csv(os.path.join(tmp, <span class="st">"corona_clean.csv"</span>))</span>
 <span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(back.schema[<span class="st">"date"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>

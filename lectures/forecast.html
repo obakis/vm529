@@ -272,9 +272,10 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#forecasting-through-seasonal-adjustment" id="toc-forecasting-through-seasonal-adjustment" class="nav-link active" data-scroll-target="#forecasting-through-seasonal-adjustment"><span class="header-section-number">1</span> Forecasting through seasonal adjustment</a></li>
-  <li><a href="#forecasting-electricity-consumption" id="toc-forecasting-electricity-consumption" class="nav-link" data-scroll-target="#forecasting-electricity-consumption"><span class="header-section-number">2</span> Forecasting electricity consumption</a></li>
-  <li><a href="#forecasting-election-results" id="toc-forecasting-election-results" class="nav-link" data-scroll-target="#forecasting-election-results"><span class="header-section-number">3</span> Forecasting election results</a></li>
+  <li><a href="#forecasting-through-seasonal-adjustment" id="toc-forecasting-through-seasonal-adjustment" class="nav-link active" data-scroll-target="#forecasting-through-seasonal-adjustment"><span class="header-section-number">0.1</span> Forecasting through seasonal adjustment</a></li>
+  <li><a href="#forecasting-electricity-consumption" id="toc-forecasting-electricity-consumption" class="nav-link" data-scroll-target="#forecasting-electricity-consumption"><span class="header-section-number">0.2</span> Forecasting electricity consumption</a></li>
+  <li><a href="#forecasting-election-results" id="toc-forecasting-election-results" class="nav-link" data-scroll-target="#forecasting-election-results"><span class="header-section-number">0.3</span> Forecasting election results</a></li>
+  <li><a href="#lab" id="toc-lab" class="nav-link" data-scroll-target="#lab"><span class="header-section-number">1</span> Lab</a></li>
   </ul>
 </nav>
     </div>
@@ -322,8 +323,8 @@ window.Quarto = {
 <pre><code>polars.config.Config</code></pre>
 </div>
 </div>
-<section id="forecasting-through-seasonal-adjustment" class="level2" data-number="1">
-<h2 data-number="1" class="anchored" data-anchor-id="forecasting-through-seasonal-adjustment"><span class="header-section-number">1</span> Forecasting through seasonal adjustment</h2>
+<section id="forecasting-through-seasonal-adjustment" class="level2" data-number="0.1">
+<h2 data-number="0.1" class="anchored" data-anchor-id="forecasting-through-seasonal-adjustment"><span class="header-section-number">0.1</span> Forecasting through seasonal adjustment</h2>
 <p>TS components:</p>
 <ul>
 <li><p><strong>trend-cycle:</strong> “Trend” is long-term direction while “cycle” refers to deviation from trend due to other factors that are not of fixed period. Length of the current cycle is unknown. Standard models (of exponential smoothing) allow for seasonality (not cyclicity). This is why cycle component is “within” trend component in the standard TS decompositions. Under certain conditions ARIMA models allow for both cyclic and seasonal behavior, but we will follow the standard approach.</p></li>
@@ -338,10 +339,10 @@ y_{t} =  TC_{t} + S_{t} + E_{t} \quad\text{vs}\quad y_{t} = TC_{t} \times S_{t} 
 <li><p>Let us begin by plotting monthly electricity consumption in Turkey from Jan 2010 and December 2017.</p></li>
 <li><p>Create a time series (pandas <code>Series</code> with a monthly date index) using electricity consumption data and plot it</p></li>
 </ul>
-<div id="266bd04d" class="cell" data-execution_count="2">
+<div id="eb442759" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>eldf <span class="op">=</span> pl.read_csv(<span class="st">"../data/elektrik_df.csv"</span>)</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(eldf.head(<span class="dv">3</span>))</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># a monthly date column plays the role of R's ts object</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># a monthly date column</span></span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>eldf <span class="op">=</span> eldf.with_columns(date<span class="op">=</span>pl.date(pl.col(<span class="st">"year"</span>), pl.col(<span class="st">"month"</span>), <span class="dv">1</span>))</span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>el <span class="op">=</span> eldf.to_pandas().set_index(<span class="st">"date"</span>)[<span class="st">"el"</span>].asfreq(<span class="st">"MS"</span>)  <span class="co"># el is a pandas time series now!</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -357,7 +358,7 @@ y_{t} =  TC_{t} + S_{t} + E_{t} \quad\text{vs}\quad y_{t} = TC_{t} \times S_{t} 
 └──────┴───────┴──────────┘</code></pre>
 </div>
 </div>
-<div id="55ce4613" class="cell" data-execution_count="3">
+<div id="debe904c" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>ax.plot(el.index, el, marker<span class="op">=</span><span class="st">"o"</span>, markersize<span class="op">=</span><span class="dv">3</span>)</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"electricity consumption in Turkey: 01.2010 - 12.2017"</span>)</span>
@@ -377,7 +378,7 @@ y_{t} =  TC_{t} + S_{t} + E_{t} \quad\text{vs}\quad y_{t} = TC_{t} \times S_{t} 
 <li><p>Both of these decomposition methods allow us to compute both “seasonal effects” and “seasonally adjusted” series.</p></li>
 <li><p>The basic one is the <code>seasonal_decompose</code> function.</p></li>
 </ul>
-<div id="6540492b" class="cell" data-execution_count="4">
+<div id="4e0dd153" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>el_dec <span class="op">=</span> seasonal_decompose(el, model<span class="op">=</span><span class="st">"additive"</span>)</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>el_dec.plot()</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -392,7 +393,7 @@ y_{t} =  TC_{t} + S_{t} + E_{t} \quad\text{vs}\quad y_{t} = TC_{t} \times S_{t} 
 <ul>
 <li>Seasonally adjusted data can be obtained by subtracting the estimated seasonal component from the original data.</li>
 </ul>
-<div id="2ad246dd" class="cell" data-execution_count="5">
+<div id="7243918f" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>el_sa <span class="op">=</span> el <span class="op">-</span> el_dec.seasonal</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>ax.plot(el.index, el, color<span class="op">=</span><span class="st">"black"</span>, lw<span class="op">=</span><span class="dv">2</span>)</span>
@@ -407,7 +408,7 @@ y_{t} =  TC_{t} + S_{t} + E_{t} \quad\text{vs}\quad y_{t} = TC_{t} \times S_{t} 
 </div>
 </div>
 </div>
-<div id="2ceb9b2b" class="cell" data-execution_count="6">
+<div id="ab8f651b" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>ax.plot(el_dec.seasonal.index, el_dec.seasonal, color<span class="op">=</span><span class="st">"red"</span>, lw<span class="op">=</span><span class="dv">2</span>)</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"seasonal effects"</span>)</span>
@@ -423,7 +424,7 @@ y_{t} =  TC_{t} + S_{t} + E_{t} \quad\text{vs}\quad y_{t} = TC_{t} \times S_{t} 
 <ul>
 <li>But what is going on behind the scenes? To understand it, let us try to get seasonal effects manually. For this we will use again the OLS regression where we computed a linear trend. In reality, the underlying trend is almost never linear. But, this illustrates the idea.</li>
 </ul>
-<div id="f9357971" class="cell" data-execution_count="7">
+<div id="243ec431" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(eldf.tail(<span class="dv">3</span>))</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>eldf <span class="op">=</span> eldf.with_row_index(<span class="st">"tr"</span>, offset<span class="op">=</span><span class="dv">1</span>)</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(eldf.head(<span class="dv">3</span>))</span>
@@ -461,7 +462,7 @@ Intercept  1.802556e+07
 tr         8.289175e+04  </code></pre>
 </div>
 </div>
-<div id="c000a8e9" class="cell" data-execution_count="8">
+<div id="be1d13fd" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>ax.plot(el.index, el, marker<span class="op">=</span><span class="st">"o"</span>, markersize<span class="op">=</span><span class="dv">3</span>)</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>ax.plot(fit_el.index, fit_el, color<span class="op">=</span><span class="st">"red"</span>, lw<span class="op">=</span><span class="dv">2</span>)</span>
@@ -478,7 +479,7 @@ tr         8.289175e+04  </code></pre>
 <ul>
 <li>First, we will get residuals (detrended data) from this regression.</li>
 </ul>
-<div id="2f5befa0" class="cell" data-execution_count="9">
+<div id="99e0b8e2" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>eldf <span class="op">=</span> eldf.with_columns(resid<span class="op">=</span>pl.Series(reg_t.resid.to_numpy()))</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>ax.plot(eldf[<span class="st">"tr"</span>], eldf[<span class="st">"resid"</span>], marker<span class="op">=</span><span class="st">"o"</span>, markersize<span class="op">=</span><span class="dv">3</span>)</span>
@@ -496,7 +497,7 @@ tr         8.289175e+04  </code></pre>
 <li>Then, we will find the mean value of “residuals” for each month (optionally, we will normalize these mean values so that their mean is zero).</li>
 <li>For computing mean values for each month we will use again a simple regression</li>
 </ul>
-<div id="ab7e6c2c" class="cell" data-execution_count="10">
+<div id="ae419c1b" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># eldf.group_by("month").agg(pl.col("resid").mean())</span></span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>reg_r <span class="op">=</span> smf.ols(<span class="st">"resid ~ C(month)"</span>, data<span class="op">=</span>eldf.to_pandas()).fit()</span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg_r.summary2().tables[<span class="dv">1</span>])</span>
@@ -715,13 +716,13 @@ C(month)[T.12] -4.421287e+05  8.371223e+05  </code></pre>
 <ul>
 <li>Subtracting these monthly averages from the original series will yield the seasonally adjusted series.</li>
 </ul>
-<div id="8cf19ad3" class="cell" data-execution_count="11">
+<div id="87f41823" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>el_sa2 <span class="op">=</span> (eldf[<span class="st">"el"</span>] <span class="op">-</span> eldf[<span class="st">"mon_ef"</span>]).to_pandas().set_axis(el.index)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <ul>
 <li>Comparing the “manual way” with the <code>seasonal_decompose</code> function we see almost no differences</li>
 </ul>
-<div id="68dba4d5" class="cell" data-execution_count="12">
+<div id="c7b549d9" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>ax.plot(el_sa.index, el_sa, color<span class="op">=</span><span class="st">"black"</span>, lw<span class="op">=</span><span class="dv">2</span>)</span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>ax.plot(el_sa2.index, el_sa2, color<span class="op">=</span><span class="st">"red"</span>, lw<span class="op">=</span><span class="dv">2</span>)</span>
@@ -735,15 +736,15 @@ C(month)[T.12] -4.421287e+05  8.371223e+05  </code></pre>
 </div>
 </div>
 </section>
-<section id="forecasting-electricity-consumption" class="level2" data-number="2">
-<h2 data-number="2" class="anchored" data-anchor-id="forecasting-electricity-consumption"><span class="header-section-number">2</span> Forecasting electricity consumption</h2>
+<section id="forecasting-electricity-consumption" class="level2" data-number="0.2">
+<h2 data-number="0.2" class="anchored" data-anchor-id="forecasting-electricity-consumption"><span class="header-section-number">0.2</span> Forecasting electricity consumption</h2>
 <ul>
 <li><p>TS decomposition can also be used for forecasting. To forecast a time series, we separately forecast the seasonal component, and the trend/cycle component.</p></li>
 <li><p>In the simplest version, we assume that the seasonal component is unchanging.</p></li>
 <li><p>How to make predictions with seasonal data? The idea is to use trend + seasonal effects.</p></li>
 <li><p>Let us use data from 2010 to 2016 to predict year 2017 (last 12 months).</p></li>
 </ul>
-<div id="b34f79b1" class="cell" data-execution_count="13">
+<div id="4264eb50" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>eldf <span class="op">=</span> pl.read_csv(<span class="st">"../data/elektrik_df.csv"</span>)</span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>eldf2 <span class="op">=</span> eldf.<span class="bu">filter</span>(pl.col(<span class="st">"year"</span>) <span class="op">!=</span> <span class="dv">2017</span>).with_row_index(<span class="st">"tr"</span>, offset<span class="op">=</span><span class="dv">1</span>)</span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(eldf2.tail(<span class="dv">3</span>))</span>
@@ -769,7 +770,7 @@ C(month)[T.12] -4.421287e+05  8.371223e+05  </code></pre>
 └─────┴──────┴───────┴──────────┘</code></pre>
 </div>
 </div>
-<div id="992d8c3b" class="cell" data-execution_count="14">
+<div id="5ffef026" class="cell" data-execution_count="14">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>el15 <span class="op">=</span> el[el.index.year <span class="op">&gt;=</span> <span class="dv">2015</span>]  <span class="co"># get last 3 years of original data</span></span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">4</span>))</span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>ax.plot(el15.index, el15, color<span class="op">=</span><span class="st">"black"</span>, lw<span class="op">=</span><span class="dv">2</span>)</span>
@@ -786,12 +787,12 @@ C(month)[T.12] -4.421287e+05  8.371223e+05  </code></pre>
 <ul>
 <li>The question is how is this successful compared to the famous exponential smoothing methods such as Holt-Winters? Let us check…</li>
 </ul>
-<div id="56f0baca" class="cell" data-execution_count="15">
+<div id="5d55188c" class="cell" data-execution_count="15">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>el2 <span class="op">=</span> el[el.index.year <span class="op">&lt;=</span> <span class="dv">2016</span>]  <span class="co"># use data between 2010 Jan - 2016 Dec.</span></span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>hw <span class="op">=</span> ExponentialSmoothing(el2, trend<span class="op">=</span><span class="st">"add"</span>, seasonal<span class="op">=</span><span class="st">"add"</span>,</span>
 <span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>                          seasonal_periods<span class="op">=</span><span class="dv">12</span>).fit(smoothing_seasonal<span class="op">=</span><span class="fl">1.0</span>)</span>
 <span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="co"># additive trend and seasonal effects; the seasonal parameter is fixed at 1,</span></span>
-<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="co"># as gamma=TRUE in R's HoltWinters (leave it out to estimate it)</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="co"># leave smoothing_seasonal out to estimate it</span></span>
 <span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>el_fct_hw <span class="op">=</span> hw.forecast(<span class="dv">12</span>)  <span class="co"># 12 is the # of periods to forecast</span></span>
 <span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">4</span>))</span>
 <span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>ax.plot(el15.index, el15, color<span class="op">=</span><span class="st">"black"</span>, lw<span class="op">=</span><span class="dv">2</span>)</span>
@@ -818,7 +819,7 @@ C(month)[T.12] -4.421287e+05  8.371223e+05  </code></pre>
 \]</span></p>
 <p>Applying these formulas to the above forecasts:</p></li>
 </ul>
-<div id="6e5d8324" class="cell" data-execution_count="16">
+<div id="7a96eb02" class="cell" data-execution_count="16">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> MSE(y, yhat):</span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.<span class="bu">sum</span>((y <span class="op">-</span> yhat) <span class="op">**</span> <span class="dv">2</span>) <span class="op">/</span> <span class="bu">len</span>(y)</span>
 <span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -846,14 +847,14 @@ C(month)[T.12] -4.421287e+05  8.371223e+05  </code></pre>
 </div>
 </div>
 </section>
-<section id="forecasting-election-results" class="level2" data-number="3">
-<h2 data-number="3" class="anchored" data-anchor-id="forecasting-election-results"><span class="header-section-number">3</span> Forecasting election results</h2>
+<section id="forecasting-election-results" class="level2" data-number="0.3">
+<h2 data-number="0.3" class="anchored" data-anchor-id="forecasting-election-results"><span class="header-section-number">0.3</span> Forecasting election results</h2>
 <ul>
 <li><p>On 14 May 2023, like most citizens I was waiting for the results of the presidential election.</p></li>
 <li><p>Since the results are learned slowly, it was not certain whether one of candidates could win the election in the first round (get more than 50 % threshold).</p></li>
 <li><p>While waiting for the preliminary results which were available towards midnight, I conducted a forecasting exercise:</p></li>
 </ul>
-<div id="2adf00d4" class="cell" data-execution_count="17">
+<div id="c1394761" class="cell" data-execution_count="17">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pl.read_csv(<span class="st">"../data/ballot14may23.csv"</span>)</span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> df.with_columns(</span>
 <span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    rte1<span class="op">=</span>pl.when(pl.int_range(pl.<span class="bu">len</span>()) <span class="op">&lt;</span> <span class="dv">15</span>).then(pl.col(<span class="st">"rte"</span>))  <span class="co"># first 15 obs.</span></span>
@@ -887,7 +888,7 @@ C(month)[T.12] -4.421287e+05  8.371223e+05  </code></pre>
 </div>
 </div>
 </div>
-<div id="2503fbb6" class="cell" data-execution_count="18">
+<div id="a042f83c" class="cell" data-execution_count="18">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>d15 <span class="op">=</span> df.head(<span class="dv">15</span>).to_pandas()</span>
 <span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>reg <span class="op">=</span> smf.ols(<span class="st">"rte1 ~ ballot_open + I(ballot_open**2)"</span>, data<span class="op">=</span>d15).fit()</span>
 <span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg.summary())</span>
@@ -906,8 +907,8 @@ C(month)[T.12] -4.421287e+05  8.371223e+05  </code></pre>
 Dep. Variable:                   rte1   R-squared:                       0.995
 Model:                            OLS   Adj. R-squared:                  0.995
 Method:                 Least Squares   F-statistic:                     1316.
-Date:                Fri, 11 Dec 2026   Prob (F-statistic):           8.72e-15
-Time:                        02:14:07   Log-Likelihood:                 10.412
+Date:                Fri, 25 Dec 2026   Prob (F-statistic):           8.72e-15
+Time:                        05:37:54   Log-Likelihood:                 10.412
 No. Observations:                  15   AIC:                            -14.82
 Df Residuals:                      12   BIC:                            -12.70
 Df Model:                           2                                         
@@ -939,7 +940,7 @@ strong multicollinearity or other numerical problems.
 </div>
 </div>
 </div>
-<div id="68bd2ac9" class="cell" data-execution_count="19">
+<div id="ff454a18" class="cell" data-execution_count="19">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># cubic regression splines with k basis functions (no penalty)</span></span>
 <span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cr_predict(x, y, k, xnew):</span>
 <span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>    X <span class="op">=</span> patsy.dmatrix(<span class="ss">f"cr(x, df=</span><span class="sc">{</span>k<span class="sc">}</span><span class="ss">)"</span>, {<span class="st">"x"</span>: x}, return_type<span class="op">=</span><span class="st">"dataframe"</span>)</span>
@@ -952,7 +953,7 @@ strong multicollinearity or other numerical problems.
 <span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>p3 <span class="op">=</span> cr_predict(x15, y15, <span class="dv">4</span>, ac)</span>
 <span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>p4 <span class="op">=</span> cr_predict(x15, y15, <span class="dv">5</span>, ac)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div id="b484c23d" class="cell" data-execution_count="20">
+<div id="396581f3" class="cell" data-execution_count="20">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
 <span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>ax.scatter(df[<span class="st">"ballot_open"</span>], df[<span class="st">"rte"</span>], color<span class="op">=</span><span class="st">"black"</span>)</span>
 <span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>ax.scatter(df[<span class="st">"ballot_open"</span>], df[<span class="st">"rte1"</span>], color<span class="op">=</span><span class="st">"blue"</span>)</span>
@@ -970,6 +971,10 @@ strong multicollinearity or other numerical problems.
 </div>
 </div>
 </div>
+</section>
+<section id="lab" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Lab</h1>
+<p>The exercises for this lecture are in <code>lab/lab_forecast.ipynb</code>.</p>
 
 
 </section>

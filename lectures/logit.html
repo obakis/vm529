@@ -303,6 +303,7 @@ window.Quarto = {
   <li><a href="#lpm-vs-logit-vs-probit-mroz-comparison" id="toc-lpm-vs-logit-vs-probit-mroz-comparison" class="nav-link" data-scroll-target="#lpm-vs-logit-vs-probit-mroz-comparison"><span class="header-section-number">4.10</span> LPM vs Logit vs Probit: MROZ Comparison</a></li>
   <li><a href="#quick-reference-table-binary-outcomes" id="toc-quick-reference-table-binary-outcomes" class="nav-link" data-scroll-target="#quick-reference-table-binary-outcomes"><span class="header-section-number">4.11</span> Quick Reference Table (Binary Outcomes)</a></li>
   </ul></li>
+  <li><a href="#lab" id="toc-lab" class="nav-link" data-scroll-target="#lab"><span class="header-section-number">5</span> Lab</a></li>
   </ul>
 </nav>
     </div>
@@ -426,7 +427,7 @@ P(y=1 \mid \mathbf{x}) = \beta_0 + \beta_1 x_1 + \dots + \beta_k x_k
 <section id="lpm-example-mortgage-denial-hmda" class="level2" data-number="2.2">
 <h2 data-number="2.2" class="anchored" data-anchor-id="lpm-example-mortgage-denial-hmda"><span class="header-section-number">2.2</span> LPM Example: Mortgage Denial (HMDA)</h2>
 <p>Assessing whether an applicant’s mortgage application has been accepted (<code>deny = no</code>) or denied (<code>deny = yes</code>) depends on <code>pirat</code>, the size of the anticipated total monthly loan payments relative to the applicant’s income.</p>
-<div id="a12a1681" class="cell" data-execution_count="2">
+<div id="aa3d8b83" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>hmda <span class="op">=</span> pl.read_csv(<span class="st">"../data/hmda.csv"</span>)</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(hmda.head(<span class="dv">3</span>))</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>hmda <span class="op">=</span> hmda.with_columns(deny<span class="op">=</span>(pl.col(<span class="st">"deny"</span>) <span class="op">==</span> <span class="st">"yes"</span>).cast(pl.Int64))</span>
@@ -488,7 +489,7 @@ P(y=1 \mid \mathbf{x}) = \beta_0 + \beta_1 x_1 + \dots + \beta_k x_k
 </div>
 </div>
 <p>A 1 percentage point increase in <code>pirat</code> leads to an increase in the probability of a loan denial by 0.604 <span class="math inline">\(\times 0.01 \approx\)</span> 0.6 percentage points.</p>
-<div id="6fea5560" class="cell" data-execution_count="3">
+<div id="3be11b4e" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="dv">4</span>))</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>sns.regplot(data<span class="op">=</span>hmda_pd, x<span class="op">=</span><span class="st">"pirat"</span>, y<span class="op">=</span><span class="st">"deny"</span>, ci<span class="op">=</span><span class="va">None</span>, ax<span class="op">=</span>ax,</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>            scatter_kws<span class="op">=</span>{<span class="st">"s"</span>: <span class="dv">10</span>, <span class="st">"color"</span>: <span class="st">"black"</span>})</span>
@@ -506,7 +507,7 @@ P(y=1 \mid \mathbf{x}) = \beta_0 + \beta_1 x_1 + \dots + \beta_k x_k
 </div>
 </div>
 <p>Now add race to the model:</p>
-<div id="a6f4bdfe" class="cell" data-execution_count="4">
+<div id="9973aa04" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>hmda <span class="op">=</span> hmda.rename({<span class="st">"afam"</span>: <span class="st">"black"</span>})</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>hmda_pd <span class="op">=</span> hmda.to_pandas()</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>lpm2 <span class="op">=</span> smf.ols(<span class="st">"deny ~ pirat + black"</span>, data<span class="op">=</span>hmda_pd).fit()</span>
@@ -573,7 +574,7 @@ P(y=1 \mid \mathbf{x}) = \beta_0 + \beta_1 x_1 + \dots + \beta_k x_k
 <h2 data-number="3.1" class="anchored" data-anchor-id="lpm-shortcoming-1-fitted-values-outside-01"><span class="header-section-number">3.1</span> LPM Shortcoming 1: Fitted Values Outside <span class="math inline">\([0,1]\)</span></h2>
 <ul>
 <li>OLS makes no guarantee that <span class="math inline">\(0 \leq \hat{y}_i \leq 1\)</span></li>
-<li>In MROZ: 16 predicted probabilities <span class="math inline">\(&lt;0\)</span>, 17 predicted <span class="math inline">\(&gt;1\)</span> (33/753 total)</li>
+<li>In the MROZ data (labor force participation of 753 married women; used again at the end of this page): 16 predicted probabilities <span class="math inline">\(&lt;0\)</span>, 17 predicted <span class="math inline">\(&gt;1\)</span> (33/753 total)</li>
 <li><strong>Why it matters:</strong> Probabilities outside <span class="math inline">\([0,1]\)</span> are nonsensical for prediction.</li>
 <li><strong>Why it’s often okay:</strong> We usually care about <em>partial effects</em>, not individual predictions. The LPM approximates the true probability well in the middle of the <span class="math inline">\(\mathbf{x}\)</span> distribution.</li>
 <li>Extrapolating to extreme <span class="math inline">\(\mathbf{x}\)</span> values is dangerous in any linear model.</li>
@@ -702,7 +703,7 @@ P(y=1 \mid \mathbf{x}) = G(\beta_0 + \mathbf{x}\beta)
 </section>
 <section id="logit-example-mortgage-denial-hmda" class="level2" data-number="4.6">
 <h2 data-number="4.6" class="anchored" data-anchor-id="logit-example-mortgage-denial-hmda"><span class="header-section-number">4.6</span> Logit Example: Mortgage Denial (HMDA)</h2>
-<div id="9699af5a" class="cell" data-execution_count="5">
+<div id="4ca6538b" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># HMDA already loaded above</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>reg_log <span class="op">=</span> smf.logit(<span class="st">"deny ~ pirat"</span>, data<span class="op">=</span>hmda_pd).fit(disp<span class="op">=</span><span class="dv">0</span>)</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>reg_log.summary2().tables[<span class="dv">1</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -751,7 +752,7 @@ P(y=1 \mid \mathbf{x}) = G(\beta_0 + \mathbf{x}\beta)
 <li><span class="math inline">\(\hat{\beta}_{\text{pirat}} = 5.885\)</span>. A one-unit increase in the P/I ratio increases the <em>log-odds</em> of denial by 5.885. On the odds scale: <span class="math inline">\(\exp(5.885) \approx 359.5\)</span>.</li>
 <li>A <em>one percentage point</em> increase (<span class="math inline">\(\Delta x = 0.01\)</span>) changes log-odds by <span class="math inline">\(0.05885\)</span>, giving an odds ratio of <span class="math inline">\(\exp(0.05885) \approx 1.061\)</span>: the odds of denial increase about 6.1% per percentage point.</li>
 </ul>
-<div id="e7db6346" class="cell" data-execution_count="6">
+<div id="694d0102" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="dv">4</span>))</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>sns.regplot(data<span class="op">=</span>hmda_pd, x<span class="op">=</span><span class="st">"pirat"</span>, y<span class="op">=</span><span class="st">"deny"</span>, logistic<span class="op">=</span><span class="va">True</span>, ci<span class="op">=</span><span class="va">None</span>, ax<span class="op">=</span>ax,</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>            scatter_kws<span class="op">=</span>{<span class="st">"s"</span>: <span class="dv">10</span>, <span class="st">"color"</span>: <span class="st">"black"</span>})</span>
@@ -767,7 +768,7 @@ P(y=1 \mid \mathbf{x}) = G(\beta_0 + \mathbf{x}\beta)
 </div>
 </div>
 <p>Adding race as a control:</p>
-<div id="0666b58e" class="cell" data-execution_count="7">
+<div id="5917610d" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>reg_log2 <span class="op">=</span> smf.logit(<span class="st">"deny ~ pirat + black"</span>, data<span class="op">=</span>hmda_pd).fit(disp<span class="op">=</span><span class="dv">0</span>)</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>reg_log2.summary2().tables[<span class="dv">1</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="7">
@@ -831,7 +832,7 @@ P(y=1 \mid \mathbf{x}) = G(\beta_0 + \mathbf{x}\beta)
 <p>To compute predicted probabilities from a logit model, use the formula <span class="math display">\[
 P(y=1 \mid \mathbf{x}) = G(\beta_0 + \mathbf{x}\beta) = \frac{\exp(\beta_0+\mathbf{x}\beta)}{1+\exp(\beta_0+\mathbf{x}\beta)}.
 \]</span></p>
-<div id="4bf1eef6" class="cell" data-execution_count="8">
+<div id="61622244" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> pr(x1, x2):</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> reg_log2.params</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    num <span class="op">=</span> np.exp(b[<span class="st">"Intercept"</span>] <span class="op">+</span> b[<span class="st">"pirat"</span>] <span class="op">*</span> x1 <span class="op">+</span> b[<span class="st">"black[T.yes]"</span>] <span class="op">*</span> x2)</span>
@@ -860,7 +861,7 @@ P(y=1 \mid \mathbf{x}) = G(\beta_0 + \mathbf{x}\beta) = \frac{\exp(\beta_0+\math
 </section>
 <section id="probit-example-mortgage-denial-hmda" class="level2" data-number="4.8">
 <h2 data-number="4.8" class="anchored" data-anchor-id="probit-example-mortgage-denial-hmda"><span class="header-section-number">4.8</span> Probit Example: Mortgage Denial (HMDA)</h2>
-<div id="261dba6e" class="cell" data-execution_count="9">
+<div id="6524ca37" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>reg_pro <span class="op">=</span> smf.probit(<span class="st">"deny ~ pirat + black"</span>, data<span class="op">=</span>hmda_pd).fit(disp<span class="op">=</span><span class="dv">0</span>)</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>reg_pro.summary2().tables[<span class="dv">1</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="9">
@@ -913,7 +914,7 @@ P(y=1 \mid \mathbf{x}) = G(\beta_0 + \mathbf{x}\beta) = \frac{\exp(\beta_0+\math
 </div>
 </div>
 </div>
-<div id="436fea6e" class="cell" data-execution_count="10">
+<div id="a2e2d665" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>predictions <span class="op">=</span> reg_pro.predict(newdata)</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.diff(predictions))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -923,7 +924,7 @@ P(y=1 \mid \mathbf{x}) = G(\beta_0 + \mathbf{x}\beta) = \frac{\exp(\beta_0+\math
 </section>
 <section id="computing-the-ape-for-pirat-logit" class="level2" data-number="4.9">
 <h2 data-number="4.9" class="anchored" data-anchor-id="computing-the-ape-for-pirat-logit"><span class="header-section-number">4.9</span> Computing the APE for pirat (Logit)</h2>
-<div id="996cfa6c" class="cell" data-execution_count="11">
+<div id="84cff7e3" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>p_hat <span class="op">=</span> reg_log2.predict()</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>marg_eff_pirat <span class="op">=</span> reg_log2.params[<span class="st">"pirat"</span>] <span class="op">*</span> p_hat <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> p_hat)</span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>APE_pirat <span class="op">=</span> marg_eff_pirat.mean()</span>
@@ -943,7 +944,7 @@ P(y=1 \mid \mathbf{x}) = G(\beta_0 + \mathbf{x}\beta) = \frac{\exp(\beta_0+\math
 </section>
 <section id="lpm-vs-logit-vs-probit-mroz-comparison" class="level2" data-number="4.10">
 <h2 data-number="4.10" class="anchored" data-anchor-id="lpm-vs-logit-vs-probit-mroz-comparison"><span class="header-section-number">4.10</span> LPM vs Logit vs Probit: MROZ Comparison</h2>
-<div id="12a560e6" class="cell" data-execution_count="12">
+<div id="86faa01c" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>mroz <span class="op">=</span> woo.data(<span class="st">"mroz"</span>)</span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>f <span class="op">=</span> <span class="st">"inlf ~ nwifeinc + educ + exper + I(exper**2) + age + kidslt6 + kidsge6"</span></span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>lpm <span class="op">=</span> smf.ols(f, data<span class="op">=</span>mroz).fit()</span>
@@ -1014,9 +1015,13 @@ kidslt6 -0.257754   0.031942</code></pre>
 <li>Use <code>get_margeff(at="overall")</code> in statsmodels for logit/probit (add <code>dummy=True</code> for discrete changes of 0/1 variables). It handles the derivatives and the delta-method SEs.</li>
 <li><strong>Golden rule:</strong> Model choice matters less than correctly specifying the conditional mean and reporting <strong>average partial effects</strong> on the original probability scale.</li>
 </ul>
-
-
 </section>
+</section>
+<section id="lab" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> Lab</h1>
+<p>The exercises for this lecture are in <code>lab/lab_logit.ipynb</code>.</p>
+
+
 </section>
 
 </main> <!-- /main -->

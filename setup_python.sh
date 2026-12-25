@@ -13,7 +13,7 @@
 # ---- Degistirilebilir ayarlar ---------------------------------------
 install_path="$HOME/tools"      # Quarto'nun kurulacagi klasor
 work_path="$HOME/work"          # ders klasorlerinin klasoru
-python_version="3.13"
+python_version="3.14"
 # ---------------------------------------------------------------------
 
 set -e
