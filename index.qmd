@@ -40,15 +40,15 @@ Ders notlarına sol menüden de ulaşabilirsiniz.
 | Hafta | Konu | Ders notu | Veri |
 |-------|------|-----------|------|
 | 1 | Jupyter ile dinamik doküman oluşturma; veri yükleme | [Not](lectures/io.qmd) | [tur_gdp-un-inf.csv](data/tur_gdp-un-inf.csv), [il_isgucu.xlsx](data/il_isgucu.xlsx), [il_ihracat.xlsx](data/il_ihracat.xlsx), [corona_tur_10mar-29nis_2020.xlsx](data/corona_tur_10mar-29nis_2020.xlsx), [pwt10.parquet](data/pwt10.parquet) |
-| 2 | Polars ile veri dönüştürme ve temizleme | [Not](lectures/polars.qmd) | [pwt10.parquet](data/pwt10.parquet) |
+| 2 | Polars ile veri dönüştürme ve temizleme | [Not](lectures/polars.qmd) | [pwt10.parquet](data/pwt10.parquet), [gapminder.csv](data/gapminder.csv) |
 | 3 | Keşifsel veri analizi | [Not](lectures/descriptives.qmd) | [vdem1.parquet](data/vdem1.parquet) |
 | 4 | Çoklu regresyon analizi | [Not](lectures/ols_short.qmd) | `wooldridge` paketi (dosya gerekmez) |
-| 5 | Klasik çıkarım: teori ve uygulama | [Not](lectures/inference_short.qmd) | `wooldridge` paketi (dosya gerekmez) |
+| 5 | Klasik çıkarım: teori ve uygulama | [Not](lectures/inference_short.qmd) | `wooldridge` paketi, [vdem2.parquet](data/vdem2.parquet) |
 | 6 | **Ara Teslim Sunumları** |  |  |
 | 7 | Modern çıkarım: Bootstrap ve permutasyon testleri | [Not](lectures/resampling.qmd) | [Auto.csv](data/Auto.csv), [Beerwings.csv](data/Beerwings.csv), [mtcars.csv](data/mtcars.csv) |
 | 8 | Zaman serileri ile basit tahmin (trend ve mevsimsellik) | [Not](lectures/forecast.qmd) | [elektrik_df.csv](data/elektrik_df.csv), [ballot14may23.csv](data/ballot14may23.csv) |
 | 9 | Lojistik regresyon | [Not](lectures/logit.qmd) | [hmda.csv](data/hmda.csv), `wooldridge` paketi |
-| 10 | Panel veri analizi | [Not](lectures/panel.qmd) | `wooldridge` paketi (dosya gerekmez) |
+| 10 | Panel veri analizi | [Not](lectures/panel.qmd) | `wooldridge` paketi, [vdem2.parquet](data/vdem2.parquet) |
 | 11 | **Dönem projesi sunumları** |  |  |
 
 
