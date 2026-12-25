@@ -220,7 +220,6 @@ ul.task-list li input[type="checkbox"] {
 
 
 <p>Ders izlencesi (syllabus): <a href="syllabus_tr.pdf">Türkçe</a> · <a href="syllabus.pdf">English</a> · <a href="syllabus_fr.pdf">Français</a></p>
-<p>Kaynak dosyalar (veri, notebook’lar, kurulum dosyaları): <a href="https://github.com/obakis/vm529" class="uri">https://github.com/obakis/vm529</a></p>
 <section id="başlarken" class="level2">
 <h2 class="anchored" data-anchor-id="başlarken">Başlarken</h2>
 <p>İlk derste aşağıdaki adımları birlikte yapacağız.</p>
@@ -244,14 +243,13 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="haftalık-program" class="level2">
 <h2 class="anchored" data-anchor-id="haftalık-program">Haftalık program</h2>
-<p>Ders notlarına sol menüden de ulaşabilirsiniz. Lab dosyasının ilk hücresi, veri dosyalarının nereye konacağını söyler.</p>
+<p>Ders notlarına sol menüden de ulaşabilirsiniz.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
 <th>Hafta</th>
 <th>Konu</th>
 <th>Ders notu</th>
-<th>Lab</th>
 <th>Veri</th>
 </tr>
 </thead>
@@ -260,35 +258,30 @@ ul.task-list li input[type="checkbox"] {
 <td>1</td>
 <td>Jupyter ile dinamik doküman oluşturma; veri yükleme</td>
 <td><a href="./lectures/io.html">Not</a></td>
-<td><a href="lab/lab_io.ipynb" download="lab_io.ipynb">lab_io.ipynb</a></td>
 <td><a href="data/tur_gdp-un-inf.csv">tur_gdp-un-inf.csv</a>, <a href="data/il_isgucu.xlsx">il_isgucu.xlsx</a>, <a href="data/il_ihracat.xlsx">il_ihracat.xlsx</a>, <a href="data/corona_tur_10mar-29nis_2020.xlsx">corona_tur_10mar-29nis_2020.xlsx</a>, <a href="data/pwt10.parquet">pwt10.parquet</a></td>
 </tr>
 <tr class="even">
 <td>2</td>
 <td>Polars ile veri dönüştürme ve temizleme</td>
 <td><a href="./lectures/polars.html">Not</a></td>
-<td><a href="lab/lab_polars.ipynb" download="lab_polars.ipynb">lab_polars.ipynb</a></td>
 <td><a href="data/pwt10.parquet">pwt10.parquet</a></td>
 </tr>
 <tr class="odd">
 <td>3</td>
 <td>Keşifsel veri analizi</td>
 <td><a href="./lectures/descriptives.html">Not</a></td>
-<td><a href="lab/lab_descriptives.ipynb" download="lab_descriptives.ipynb">lab_descriptives.ipynb</a></td>
 <td><a href="data/vdem1.parquet">vdem1.parquet</a></td>
 </tr>
 <tr class="even">
 <td>4</td>
 <td>Çoklu regresyon analizi</td>
 <td><a href="./lectures/ols_short.html">Not</a></td>
-<td><a href="lab/lab_ols_short.ipynb" download="lab_ols_short.ipynb">lab_ols_short.ipynb</a></td>
 <td><code>wooldridge</code> paketi (dosya gerekmez)</td>
 </tr>
 <tr class="odd">
 <td>5</td>
 <td>Klasik çıkarım: teori ve uygulama</td>
 <td><a href="./lectures/inference_short.html">Not</a></td>
-<td><a href="lab/lab_inference_short.ipynb" download="lab_inference_short.ipynb">lab_inference_short.ipynb</a></td>
 <td><code>wooldridge</code> paketi (dosya gerekmez)</td>
 </tr>
 <tr class="even">
@@ -296,34 +289,29 @@ ul.task-list li input[type="checkbox"] {
 <td><strong>Ara Teslim Sunumları</strong></td>
 <td></td>
 <td></td>
-<td></td>
 </tr>
 <tr class="odd">
 <td>7</td>
 <td>Modern çıkarım: Bootstrap ve permutasyon testleri</td>
 <td><a href="./lectures/resampling.html">Not</a></td>
-<td><a href="lab/lab_resampling.ipynb" download="lab_resampling.ipynb">lab_resampling.ipynb</a></td>
 <td><a href="data/Auto.csv">Auto.csv</a>, <a href="data/Beerwings.csv">Beerwings.csv</a>, <a href="data/mtcars.csv">mtcars.csv</a></td>
 </tr>
 <tr class="even">
 <td>8</td>
 <td>Zaman serileri ile basit tahmin (trend ve mevsimsellik)</td>
 <td><a href="./lectures/forecast.html">Not</a></td>
-<td><a href="lab/lab_forecast.ipynb" download="lab_forecast.ipynb">lab_forecast.ipynb</a></td>
 <td><a href="data/elektrik_df.csv">elektrik_df.csv</a>, <a href="data/ballot14may23.csv">ballot14may23.csv</a></td>
 </tr>
 <tr class="odd">
 <td>9</td>
 <td>Lojistik regresyon</td>
 <td><a href="./lectures/logit.html">Not</a></td>
-<td><a href="lab/lab_logit.ipynb" download="lab_logit.ipynb">lab_logit.ipynb</a></td>
 <td><a href="data/hmda.csv">hmda.csv</a>, <code>wooldridge</code> paketi</td>
 </tr>
 <tr class="even">
 <td>10</td>
 <td>Panel veri analizi</td>
 <td><a href="./lectures/panel.html">Not</a></td>
-<td><a href="lab/lab_panel.ipynb" download="lab_panel.ipynb">lab_panel.ipynb</a></td>
 <td><code>wooldridge</code> paketi (dosya gerekmez)</td>
 </tr>
 <tr class="odd">
@@ -331,7 +319,66 @@ ul.task-list li input[type="checkbox"] {
 <td><strong>Dönem projesi sunumları</strong></td>
 <td></td>
 <td></td>
-<td></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="ek-uygulamalar-isteğe-bağlı" class="level2">
+<h2 class="anchored" data-anchor-id="ek-uygulamalar-isteğe-bağlı">Ek uygulamalar (isteğe bağlı)</h2>
+<p>Aşağıdaki uygulamalar, zaman kaldığında derste yapılacak veya isteyen öğrenciler tarafından kullanılabilecektir. Değerlendirmeye dahil değildir. Dosyanın ilk hücresi, veri dosyalarının nereye konacağını söyler.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Uygulama</th>
+<th>İlgili hafta</th>
+<th>Dosya</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Jupyter ile dinamik doküman oluşturma; veri yükleme</td>
+<td>1</td>
+<td><a href="lab/lab_io.ipynb" download="lab_io.ipynb">lab_io.ipynb</a></td>
+</tr>
+<tr class="even">
+<td>Polars ile veri dönüştürme ve temizleme</td>
+<td>2</td>
+<td><a href="lab/lab_polars.ipynb" download="lab_polars.ipynb">lab_polars.ipynb</a></td>
+</tr>
+<tr class="odd">
+<td>Keşifsel veri analizi</td>
+<td>3</td>
+<td><a href="lab/lab_descriptives.ipynb" download="lab_descriptives.ipynb">lab_descriptives.ipynb</a></td>
+</tr>
+<tr class="even">
+<td>Çoklu regresyon analizi</td>
+<td>4</td>
+<td><a href="lab/lab_ols_short.ipynb" download="lab_ols_short.ipynb">lab_ols_short.ipynb</a></td>
+</tr>
+<tr class="odd">
+<td>Klasik çıkarım: teori ve uygulama</td>
+<td>5</td>
+<td><a href="lab/lab_inference_short.ipynb" download="lab_inference_short.ipynb">lab_inference_short.ipynb</a></td>
+</tr>
+<tr class="even">
+<td>Modern çıkarım: Bootstrap ve permutasyon testleri</td>
+<td>7</td>
+<td><a href="lab/lab_resampling.ipynb" download="lab_resampling.ipynb">lab_resampling.ipynb</a></td>
+</tr>
+<tr class="odd">
+<td>Zaman serileri ile basit tahmin (trend ve mevsimsellik)</td>
+<td>8</td>
+<td><a href="lab/lab_forecast.ipynb" download="lab_forecast.ipynb">lab_forecast.ipynb</a></td>
+</tr>
+<tr class="even">
+<td>Lojistik regresyon</td>
+<td>9</td>
+<td><a href="lab/lab_logit.ipynb" download="lab_logit.ipynb">lab_logit.ipynb</a></td>
+</tr>
+<tr class="odd">
+<td>Panel veri analizi</td>
+<td>10</td>
+<td><a href="lab/lab_panel.ipynb" download="lab_panel.ipynb">lab_panel.ipynb</a></td>
 </tr>
 </tbody>
 </table>
