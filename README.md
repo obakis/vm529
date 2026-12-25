@@ -5,7 +5,7 @@ Ders sayfası: <https://obakis.github.io/vm529>
 ## Klasörler
 
 - `lectures/` : ders notları (`.qmd`)
-- `lab/` : uygulama dosyaları (`.ipynb`)
+- `lab/` : isteğe bağlı ek uygulamalar (`.ipynb`)
 - `data/` : veri dosyaları
 - `graphs/` : ders notlarındaki şekiller
 - `test/` : ilk hafta kurulum test dosyaları
