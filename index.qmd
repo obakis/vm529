@@ -60,7 +60,7 @@ hücresi, veri dosyalarının nereye konacağını söyler.
 
 | Alıştırma | İlgili hafta | Dosya |
 |---|---|---|
-| Jupyter ile dinamik doküman oluşturma; veri yükleme | 1 | [lab_io.ipynb](lab/lab_io.ipynb){download="lab_io.ipynb"} |
+| Veri yükleme, tablo temizleme | 2 | [lab_io.ipynb](lab/lab_io.ipynb){download="lab_io.ipynb"} |
 | Polars ile veri dönüştürme ve temizleme | 2 | [lab_polars.ipynb](lab/lab_polars.ipynb){download="lab_polars.ipynb"} |
 | Keşifsel veri analizi | 3 | [lab_descriptives.ipynb](lab/lab_descriptives.ipynb){download="lab_descriptives.ipynb"} |
 | Çoklu regresyon analizi | 4 | [lab_ols_short.ipynb](lab/lab_ols_short.ipynb){download="lab_ols_short.ipynb"} |
