@@ -48,7 +48,7 @@ Ders notlarına sol menüden de ulaşabilirsiniz.
 | 7 | Modern çıkarım: Bootstrap ve permutasyon testleri | [Not](lectures/resampling.qmd) | [Auto.csv](data/Auto.csv), [Beerwings.csv](data/Beerwings.csv), [mtcars.csv](data/mtcars.csv) |
 | 8 | Zaman serileri ile basit tahmin (trend ve mevsimsellik) | [Not](lectures/forecast.qmd) | [elektrik_df.csv](data/elektrik_df.csv), [ballot14may23.csv](data/ballot14may23.csv) |
 | 9 | Lojistik regresyon | [Not](lectures/logit.qmd) | [hmda.csv](data/hmda.csv), `wooldridge` paketi |
-| 10 | Panel veri analizi | [Not](lectures/panel.qmd) | `wooldridge` paketi, [vdem2.parquet](data/vdem2.parquet) |
+| 10 | Panel veri analizi | [Not](lectures/panel_short.qmd) | `wooldridge` paketi, [vdem2.parquet](data/vdem2.parquet) |
 | 11 | **Dönem projesi sunumları** |  |  |
 
 
@@ -68,7 +68,7 @@ hücresi, veri dosyalarının nereye konacağını söyler.
 | Modern çıkarım: Bootstrap ve permutasyon testleri | 7 | [lab_resampling.ipynb](lab/lab_resampling.ipynb){download="lab_resampling.ipynb"} |
 | Zaman serileri ile basit tahmin (trend ve mevsimsellik) | 8 | [lab_forecast.ipynb](lab/lab_forecast.ipynb){download="lab_forecast.ipynb"} |
 | Lojistik regresyon | 9 | [lab_logit.ipynb](lab/lab_logit.ipynb){download="lab_logit.ipynb"} |
-| Panel veri analizi | 10 | [lab_panel.ipynb](lab/lab_panel.ipynb){download="lab_panel.ipynb"} |
+| Panel veri analizi | 10 | [lab_panel_short.ipynb](lab/lab_panel_short.ipynb){download="lab_panel_short.ipynb"} |
 
 ## Kaynaklar
 

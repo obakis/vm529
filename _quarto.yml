@@ -55,7 +55,7 @@ website:
           - text: "9 · Lojistik regresyon"
             href: lectures/logit.qmd
           - text: "10 · Panel veri analizi"
-            href: lectures/panel.qmd
+            href: lectures/panel_short.qmd
 
 format:
   html:

@@ -502,4 +502,4 @@ print("theta:", reg_re.theta.iloc[0, 0])
 
 # Lab
 
-The exercises for this lecture are in `lab/lab_panel.ipynb`.
+The exercises for this lecture are in `lab/lab_panel_short.ipynb`.
