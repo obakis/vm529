@@ -22,7 +22,10 @@ pl.Config.set_tbl_rows(20)
 
 ## Normality assumption
 
-- Up to here, we showed that the OLS estimators are BLUE. This is useful in describing the
+- **Assumptions 1-5 (Gauss-Markov):** (1) the model is linear in parameters, (2) random sampling, (3) no perfect
+  collinearity, (4) zero conditional mean, $E(u\mid x_1,\dots,x_k)=0$, (5) homoskedasticity,
+  $Var(u\mid x_1,\dots,x_k)=\sigma^2$.
+- Under these assumptions the OLS estimators are BLUE (best linear unbiased estimators). This is useful in describing the
   precision (mean and variance) of the OLS estimators but not sufficient for **statistical inference**,
   which requires the full sampling distribution.
 - Gauss-Markov assumptions do not imply a distribution for the OLS estimators.
@@ -151,7 +154,7 @@ If we use a continuous density function we get the following:
   $|t|>c$, we reject $H_0$. In practice, one frequently used value for $c$ is $2$ which corresponds
   to a 5% significance level.
 - Actually by deciding on a critical value, we also decide on **significance level**.
-  Even if we reject $H_0$ (because $|t|>c$), it is still possible that $H_0$ is true. This probability is equal to the significance level we use.
+  Even if we reject $H_0$ (because $|t|>c$), it is still possible that $H_0$ is true.
 - Thus, the **significance level** is **the probability of rejecting $H_0:\beta_j=a$ when it is in fact true.** $\Rightarrow$ The risk we are taking in rejecting $H_0$ when it is in fact true!
 - **Remark:** By default, $a=0$ and
   the reported $t$ statistic is equal to $\frac{\hat\beta_j}{\mathrm{se}(\hat\beta_j)}$,
@@ -295,7 +298,7 @@ t_ex1 > c_ex1
    the following simple rule
    of thumb $|t_{\hat \beta_j}| \ge2$ for $t$ tests.
 4. $H_0:\hat \beta_j=0$ is not meaningful. Why? Because hypotheses are about the population parameter $\beta_j$, not about the sample estimate $\hat\beta_j$ (which varies across samples).
-5. If we cannot reject $H_0$, we say: $x_j$ has no partial (ceteris paribus) effect on $y$.
+5. If we cannot reject $H_0:\beta_j=0$, we say: $x_j$ is not statistically significant (at the chosen level). We do not say that $x_j$ has no effect on $y$.
 
 ## Two-sided alternative: rejection rule
 
@@ -357,7 +360,7 @@ print(2 * stats.t.sf(1.85, df=40))  # df=40 as in the figure
 
 - If we repeat the process and get a fairly large number of estimates for $\beta_j$
   we could construct a confidence interval (CI) for the **unknown population parameter** $\beta_j$ directly. But we have only one sample!
-- Once we compute $\hat \sigma$ (an estimate for error variance), we know that $(\hat\beta_j-\beta_j)/\mathrm{se}(\hat\beta_j)$ has a $t$ distribution with $n-(k+1)$ df. This means that
+- Once we compute $\hat \sigma$ (an estimate of the standard deviation of the error), we know that $(\hat\beta_j-\beta_j)/\mathrm{se}(\hat\beta_j)$ has a $t$ distribution with $n-(k+1)$ df. This means that
   95% of the time
   $(\hat\beta_j-\beta_j)/\mathrm{se}(\hat\beta_j)$ will be between $-c$ and $c$ (for large samples $c\approx 2$). Using this we get 95% CI for $\beta_j$ as:
   $$
@@ -503,7 +506,7 @@ It is also possible to test for general linear restrictions apart from exclusion
   $$
   \log(price) = \beta_0+\beta_1\log(assess)+\beta_2\log(lotsize)+\beta_3\log(sqrft)+\beta_4\, bdrms+u
   $$
-  where $price$ is house price, $assess$ is the assessed housing value (before the house was sold), $lotsize$ is size of the lot, in feet, $sqrft$ is square footage and finally $bdrms$ number of bedrooms.
+  where $price$ is house price, $assess$ is the assessed housing value (before the house was sold), $lotsize$ is size of the lot, in square feet, $sqrft$ is square footage and finally $bdrms$ number of bedrooms.
 - Suppose we would like to test whether the assessed housing price is a rational valuation.
   If this is the case, then a 1% change in $assess$ should be associated with a 1% change
   in $price$ and all other factors should be not related with house price, once the assessed value has been controlled for. The rationality assumption would be
@@ -528,3 +531,7 @@ print(reg.f_test("lassess = 1, llotsize = 0, lsqrft = 0, bdrms = 0"))
 ```
 
 So we fail to reject $H_0$ at the 5% level.
+
+# Lab
+
+The exercises for this lecture are in `lab/lab_inference_short.ipynb`.

@@ -105,7 +105,7 @@ my_project/
 | Large data sets, your own saved data | Parquet | `pl.read_parquet()`, `pl.scan_parquet()` |
 | Textbook data | Python package | `woo.data()` + `pl.from_pandas()` |
 | Files on the web | CSV/Excel at a URL | same functions |
-| Institutions' APIs | JSON via a package | (later) |
+| Institutions' APIs | JSON via a package | (not in these notes) |
 
 - Whatever the source, the result is a polars **DataFrame**: rows are observations, columns are variables, every column has one type.
 - Loading is not finished when the file is read. It is finished when the types, the units and the missing values are what you think they are.

@@ -14,7 +14,7 @@ $install_path   = "C:\tools"                  # araclarin kurulacagi klasor
 $work_path      = "C:\work"                   # ders klasorlerinin klasoru
 $fallback_inst  = "$env:ProgramData\tools"    # C:\ yazilamazsa
 $fallback_work  = "$env:USERPROFILE\work"
-$python_version = "3.13"
+$python_version = "3.14"
 $tinytex_timeout_sec = 900                    # TinyTeX icin en fazla bekleme
 # ---------------------------------------------------------------------
 

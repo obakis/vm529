@@ -43,7 +43,7 @@ PanelOLS.from_formula("y ~ x + EntityEffects", data=pdat)
   $$
   y_{it} =\beta _{0}+\lambda_t+ \beta _{1}x_{1it}+ \beta _{2}x_{2it}+\dots +\underbrace{a_{i}+u_{it}}_{v_{it}}
   $$
-  where $\lambda_t$ is a shorthand for all year dummies: $\delta _{0}year_2+\delta _{1}year_3\dots $.
+  where $\lambda_t$ is a shorthand for all year dummies: $\delta _{0}year_2+\delta _{1}year_3+\dots$.
 - $v_{it}$ is the composite error term consisting of a time-constant ($a_i$) and a time-variable component ($u_{it}$). Usually, the last one is known as the "idiosyncratic shock".
 - the *unobserved effect* ($a_i$) is the main reason of *unobserved
   heterogeneity*. It represents all factors that are constant but unobservable to the econometrician.
@@ -125,7 +125,7 @@ dvr.summary2().tables[1].iloc[[0, 1, 2, 44, 45, 46, 47]]
 ## FD estimator
 
 - If the explanatory variable changes over time, instead of estimating $a_i$
-  directly using the model, $y_{it} =\beta _{0}+a_{i}+\delta _{0}d2_t+\beta _{1}x_{it}+u_{it} $,
+  directly using the model, $y_{it} =\beta _{0}+a_{i}+\delta _{0}d2_t+\beta _{1}x_{it}+u_{it}$,
   a second option is to eliminate it:
   $$
   \begin{aligned}
@@ -211,8 +211,8 @@ print(reg5.summary.tables[1])
   \end{aligned}
   $$
   where $\bar{y}_{i}=T^{-1}\sum_{t=1}^{T}y_{it}$ is a "time
-  average" for unit $i$. Similarly for $\bar{x}_{i}$ and $
-  \bar{u}_{i}$.
+  average" for unit $i$. Similarly for $\bar{x}_{i}$ and
+  $\bar{u}_{i}$.
 
 - The average value for all year dummies is the same and equal to $1/T$.  As a result year dummies
   are in fact constants and are dropped from the between model.
@@ -239,8 +239,8 @@ print(reg5.summary.tables[1])
 - An interesting algebraic fact is that FD and FE are numerically identical when $T=2$.
 
 - Like FD, FE allows arbitrary correlation between $x_{it}$
-  and $a_{i}$, but it requires a strict exogeneity assumption with respect to $
-  \{u_{it}\}$. As with FD, a sufficient condition is
+  and $a_{i}$, but it requires a strict exogeneity assumption with respect to
+  $\{u_{it}\}$. As with FD, a sufficient condition is
   $$
   \begin{aligned}
   Cov(x_{is},u_{it})=0\text{, }s,t=1,...,T.
@@ -261,8 +261,8 @@ print(dvr3.summary.tables[1])  # both hidden; non-clustered std. errors
 
 ## Returns to union membership and marriage
 
-- `wagepan`: Working men from 1980 to 1987, so eight years. $N=545$. Use $
-  lwage$ as the dependent variable and standard panel data methods.
+- `wagepan`: Working men from 1980 to 1987, so eight years. $N=545$. Use
+  $lwage$ as the dependent variable and standard panel data methods.
   $$
   lwage_{it} = \beta_0+\beta_1educ_{it}+\beta_2exper_{it}+\beta_3married_{it}+\beta_4 union_{it}+
   \delta_t +a_i+u_{it}
@@ -335,7 +335,7 @@ print(reg_fe.summary.tables[1])
     \Delta \text{lwage}_{it} = \alpha + \sum_{s=1981}^{1987} \delta_s D_{s} + \dots
     $$
   - For every observation, exactly one $D_s$ equals 1, so $\sum_s D_s = \mathbf{1}$.
-  - Therefore $\alpha$ and the seven $\delta_s$ are perfectly collinear (dummy‑variable trap). One dummy must be dropped (`fixest` in R removes `year::1987`).
+  - Therefore $\alpha$ and the seven $\delta_s$ are perfectly collinear (dummy‑variable trap). One dummy must be dropped.
   - **Takeaway:** With $T$ periods after differencing you can include *at most* $T-1$ dummies if an intercept is present.
 
   **Toy illustration** (2 individuals, 3 years: 1980--1982). After differencing we lose 1980 and try to use both 1981 and 1982 dummies with an intercept.
@@ -417,8 +417,8 @@ print(fit.rsquared, fit.resid.abs().max())  # R-squared: 1, residuals: 0
   convincing. This is because more is taken out of $a_{i}$ as we add
   time-constant variables.
 
-- The serial correlation in $
-  \{v_{it}\}$ ($\rho$) is also known as **intraclass correlation**. It is  the proportion of total variance in dependent variable that is due to $a_i$s.
+- The serial correlation in
+  $\{v_{it}\}$ ($\rho$) is also known as **intraclass correlation**. It is  the proportion of the variance of the composite error $v_{it}$ that is due to $a_i$.
   $$
   \begin{aligned}
   Corr(v_{it},v_{is})=\frac{\sigma_{a}^{2}}{\sigma_{a}^{2}+\sigma_{u}^{2}}
@@ -500,3 +500,6 @@ print("theta:", reg_re.theta.iloc[0, 0])
   $\Rightarrow$ firms judge married and unionized men as more stable or reliable and pay them
   higher wages.
 
+# Lab
+
+The exercises for this lecture are in `lab/lab_panel.ipynb`.

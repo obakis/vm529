@@ -428,13 +428,13 @@ print(smf.ols("wage ~ educ + exper", data=wage1).fit().params)
 
 ## Causality problem through MRM: ZCMA
 
-- Unfortunately, not all variables we want to control for are available. Typically \(IQ\) (ability) is missing. It stays in \(u\):
+- Unfortunately, not all variables we want to control for are available. Typically $IQ$ (ability) is missing. It stays in $u$:
 
   $$
   wage = \beta_0+\beta_1 educ + \beta_2 Exper + u
   $$
 
-- ZCMA implies \(E(u\mid educ, Exper)=0\): the *average* ability level is the same at all education and experience levels (not that every individual has the same ability). For example,
+- ZCMA implies $E(u\mid educ, Exper)=0$: the *average* ability level is the same at all education and experience levels (not that every individual has the same ability). For example,
 
   $$
   E(IQ \mid educ=5, Exper=10) = E(IQ \mid educ=15, Exper=10) = E(IQ).
@@ -442,7 +442,7 @@ print(smf.ols("wage ~ educ + exper", data=wage1).fit().params)
 
 - If ability is correlated with education, experience, or any other regressor, we cannot, *in general*, get unbiased estimates of all parameters. And since ability is unobserved, we can never know for sure whether it is balanced across education--experience combinations.
 
-- In the fertilizer example, fertilizer levels are chosen independently of other factors (especially land quality), so \(E(u\mid x)=0\) holds by construction. This is the power of *randomization*.
+- In the fertilizer example, fertilizer levels are chosen independently of other factors (especially land quality), so $E(u\mid x)=0$ holds by construction. This is the power of *randomization*.
 
 - Since randomization is rarely possible in the social sciences, we need other strategies. Panel data methods and difference-in-differences are two options: both use within-unit variation over time to difference out time-invariant omitted factors like ability.
 
@@ -459,7 +459,6 @@ colGPA = \beta_0 + \beta_1\, hsGPA + \beta_2\, ACT + u
 $$
 
 ```{python}
-#| include: false
 gpa1 = woo.data("gpa1")
 ```
 
@@ -496,7 +495,7 @@ $\widehat{colGPA}$ = `{python} f"{reg.params['Intercept']:.2f}"` + `{python} f"{
   $\Rightarrow R^2=1$: a perfect fit,   $y_i=\hat y_i,\; \forall i$.
 
   $\Rightarrow R^2=0$: an extreme poor fit,   $\hat y_i=\bar y
-  =\beta_0,\; \forall i$. No relationship between $x$ and $y$: knowing $x$ does not help in predicting $y$ at all.
+  =\hat\beta_0,\; \forall i$. No relationship between $x$ and $y$: knowing $x$ does not help in predicting $y$ at all.
 
 ## Example: simple vs. multiple regression
 
@@ -739,3 +738,6 @@ reg.summary2().tables[1]
   And sectoral information is missing in our data set so that this information is in the error term.
   Can we still say that the zero conditional mean assumption holds? What do you conclude for the interpretation of $\delta_0$?
 
+# Lab
+
+The exercises for this lecture are in `lab/lab_ols_short.ipynb`.

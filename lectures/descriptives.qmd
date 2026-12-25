@@ -378,7 +378,7 @@ counts_dec.pivot(on="dem_group", index=["decade", "income_group"], values="n").f
 )
 ```
 
-- **IR application:** track how the joint distribution of income and regime type has shifted across decades --- e.g., has the share of the "Low income + Liberal democracy" cell grown or shrunk?
+- **IR application:** track how the joint distribution of income and regime type has shifted across decades --- e.g., has the share of the "Middle income + Liberal democracy" cell grown or shrunk?
 
 ## Quantile Analysis: Distribution of Democracy
 

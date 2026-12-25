@@ -133,7 +133,7 @@ lpm2.summary2().tables[1]
 ## LPM Shortcoming 1: Fitted Values Outside $[0,1]$
 
 - OLS makes no guarantee that $0 \leq \hat{y}_i \leq 1$
-- In MROZ: 16 predicted probabilities $<0$, 17 predicted $>1$ (33/753 total)
+- In the MROZ data (labor force participation of 753 married women; used again at the end of this page): 16 predicted probabilities $<0$, 17 predicted $>1$ (33/753 total)
 - **Why it matters:** Probabilities outside $[0,1]$ are nonsensical for prediction.
 - **Why it's often okay:** We usually care about *partial effects*, not individual predictions. The LPM approximates the true probability well in the middle of the $\mathbf{x}$ distribution.
 - Extrapolating to extreme $\mathbf{x}$ values is dangerous in any linear model.
@@ -374,3 +374,6 @@ print(logi.get_margeff(at="overall").summary_frame().loc[["educ", "kidslt6"]].il
 - Use `get_margeff(at="overall")` in statsmodels for logit/probit (add `dummy=True` for discrete changes of 0/1 variables). It handles the derivatives and the delta-method SEs.
 - **Golden rule:** Model choice matters less than correctly specifying the conditional mean and reporting **average partial effects** on the original probability scale.
 
+# Lab
+
+The exercises for this lecture are in `lab/lab_logit.ipynb`.

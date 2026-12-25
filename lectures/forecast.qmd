@@ -65,7 +65,7 @@ TS components:
 ```{python}
 eldf = pl.read_csv("../data/elektrik_df.csv")
 print(eldf.head(3))
-# a monthly date column plays the role of R's ts object
+# a monthly date column
 eldf = eldf.with_columns(date=pl.date(pl.col("year"), pl.col("month"), 1))
 el = eldf.to_pandas().set_index("date")["el"].asfreq("MS")  # el is a pandas time series now!
 ```
@@ -216,7 +216,7 @@ el2 = el[el.index.year <= 2016]  # use data between 2010 Jan - 2016 Dec.
 hw = ExponentialSmoothing(el2, trend="add", seasonal="add",
                           seasonal_periods=12).fit(smoothing_seasonal=1.0)
 # additive trend and seasonal effects; the seasonal parameter is fixed at 1,
-# as gamma=TRUE in R's HoltWinters (leave it out to estimate it)
+# leave smoothing_seasonal out to estimate it
 el_fct_hw = hw.forecast(12)  # 12 is the # of periods to forecast
 fig, ax = plt.subplots(figsize=(10, 4))
 ax.plot(el15.index, el15, color="black", lw=2)
@@ -326,3 +326,6 @@ ax.set_ylim(45, 60)
 plt.show()
 ```
 
+# Lab
+
+The exercises for this lecture are in `lab/lab_forecast.ipynb`.

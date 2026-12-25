@@ -58,7 +58,7 @@ Ders notlarımız standart `pyproject.toml` dosyasına göre hazırlanmıştır.
   Ancak `.qmd` dosyalarında "Preview" (önizleme) butonunu görebilmek ve
   rapor derleyebilmek için şu 3 adımı tamamlamanız şarttır:
   1. Quarto CLI Kurulumu: quarto.org adresinden sisteminize Quarto ana
-     programını indirin (setup_python.txt bunu zaten yapıyor).
+     programını indirin (notes_setup.txt bunu zaten yapıyor).
   2. VS Code Eklentileri: Extensions (Ctrl+Shift+X) sekmesinden şu 3 eklentiyi
      kurun:
      - Python (Microsoft)

@@ -29,18 +29,7 @@ model = smf.ols("y ~ x", data=df).fit()
 print(model.summary().tables[1])
 ```
 
-## 3. Interactive Chart (`plotly`)
-```{python}
-import plotly.express as px
-
-fig = px.scatter(
-    df, x="x", y="y", trendline="ols",
-    title="OLS Regression Fit (Interactive Plotly Output)"
-)
-fig.show()
-```
-
-## 4. For Word od PDF use below
+## 3. Figure (`seaborn`; works for HTML, Word and PDF)
 
 ```{python}
 import matplotlib.pyplot as plt
